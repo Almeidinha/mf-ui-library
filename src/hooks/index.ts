@@ -1,6 +1,7 @@
 export * from "./useBreakpoint";
 export * from "./useControllableState";
 export * from "./useDebounce";
+export * from "./useFetchData";
 export * from "./useIsMobile";
 export * from "./useKeyDown";
 export * from "./useLockBodyScroll";
@@ -8,4 +9,5 @@ export * from "./useMediaQuery";
 export * from "./useMergedRefs";
 export * from "./useOnClickOutside";
 export * from "./useRepositionOnScroll";
+export * from "./useToggle";
 export * from "./useWindowEvent";
