@@ -4,7 +4,7 @@ import { shadowXl } from "foundation/shadows";
 import { DialogFocusContext, useDialogFocus } from "hooks/useDialogFocus";
 import React, { HTMLAttributes, ReactNode, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
-import styled, { css, keyframes } from "styled-components";
+import { css, keyframes, styled } from "styled-components";
 
 const grow = keyframes`
   from { transform: scale(.96); opacity: .96; }

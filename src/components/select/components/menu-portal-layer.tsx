@@ -155,6 +155,8 @@ export function MenuPortalLayer({
   useRepositionOnScroll({
     enabled: open && !disablePortal,
     onReposition: updatePosition,
+    anchorRef,
+    panelRef,
   });
 
   const portalStyle: CSSProperties | undefined = disablePortal

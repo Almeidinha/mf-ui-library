@@ -3,7 +3,7 @@ import { Flex } from "components/layout";
 import { Label } from "components/typography";
 import { Borders, Icons, Surface } from "foundation/colors";
 import { Margin, Padding } from "foundation/spacing";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { DEFAULT_ROW_HEIGHT, menuPositionType } from "../types";
 

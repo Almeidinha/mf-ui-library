@@ -23,7 +23,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 import {
   DEFAULT_PLACEHOLDER,
@@ -211,7 +211,9 @@ function getSingleValueOption<T>(
   }
 
   const key = getOptionKey(value);
-  return safeArray(options).find((option) => getOptionKey(option.value) === key);
+  return safeArray(options).find(
+    (option) => getOptionKey(option.value) === key,
+  );
 }
 
 function renderSingleValueContent<T>(params: {
@@ -240,7 +242,9 @@ function renderSingleValueContent<T>(params: {
   }
 
   if (!option && !isFocused && searchText.length === 0) {
-    return <Placeholder>{defaultTo(placeholder, DEFAULT_PLACEHOLDER)}</Placeholder>;
+    return (
+      <Placeholder>{defaultTo(placeholder, DEFAULT_PLACEHOLDER)}</Placeholder>
+    );
   }
 
   if (!option) {
@@ -276,7 +280,9 @@ function renderMultiValueContent<T>(params: {
   } = params;
 
   if (valueOptions.length === 0 && !isFocused && searchText.length === 0) {
-    return <Placeholder>{defaultTo(placeholder, DEFAULT_PLACEHOLDER)}</Placeholder>;
+    return (
+      <Placeholder>{defaultTo(placeholder, DEFAULT_PLACEHOLDER)}</Placeholder>
+    );
   }
 
   return valueOptions.map((option) => (
@@ -289,7 +295,6 @@ function renderMultiValueContent<T>(params: {
     />
   ));
 }
-
 
 const ValueImpl = <T,>({
   options = [],

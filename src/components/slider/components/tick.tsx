@@ -2,7 +2,7 @@ import { Surface } from "foundation/colors";
 import { Margin } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { memo, ReactNode } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 type SliderItem = {
   value: number;

@@ -27,6 +27,7 @@ jobs:
       - run: pnpm test:lint
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm test:package
       # Trusted publishing requires npm >=11.5.1; the Node 22 bundled npm is older.
       - name: Install npm with trusted publishing support
         run: npm install --global npm@11 --registry=https://registry.npmjs.org/

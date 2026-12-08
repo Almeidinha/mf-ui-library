@@ -15,12 +15,12 @@ import {
 import { applyProps, getOtherChildren, getSlot, Slot } from "helpers/slots";
 import { useControllableState } from "hooks";
 import React, { InputHTMLAttributes } from "react";
-import { DateObject } from "react-multi-date-picker";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { IconMinor } from "../../icon";
 import { InputField as InputFieldBase } from "../../input-field";
 import { CustomCalendar } from "../components";
+import { DateObject, type DateObjectInstance } from "../datePickerVendor";
 
 const InputDatePicker = styled.div`
   position: relative;
@@ -139,15 +139,17 @@ export function datePickerFactory<T>({
       return !isNil(date) && !empty(date);
     }
 
-    const handleChange = (selectedDates: DateObject | DateObject[] | null) => {
+    const handleChange = (
+      selectedDates: DateObjectInstance | DateObjectInstance[] | null,
+    ) => {
       const date = first(toArray(selectedDates));
       const change = fromDate(date?.toDate());
 
-      onChange(change);
-
-      if (isNil(isOpen)) {
-        setOpen(false);
+      if (disabled) {
+        return;
       }
+      onChange(change);
+      setOpen(false);
     };
 
     const controls = getSlot<ControlsSlotProps>(ControlsSlot, children);
@@ -159,7 +161,9 @@ export function datePickerFactory<T>({
         ...childProps,
         onClick: (event: React.MouseEvent<HTMLElement, MouseEvent>) => {
           childProps.onClick?.(event);
-          setOpen(!is(open));
+          if (!disabled && !event.defaultPrevented) {
+            setOpen(!is(open));
+          }
         },
         role: "combobox",
       }))
@@ -191,6 +195,7 @@ export function datePickerFactory<T>({
             onChange={() => undefined}
             onClick={() => setOpen(!open)}
             label={label}
+            disabled={disabled}
             $disabled={Boolean(disabled)}
           >
             <InputField.Icon>
@@ -233,7 +238,7 @@ export function datePickerFactory<T>({
 
   return ConcreteDatePicker;
 
-  function toDateObject(date: T): DateObject {
+  function toDateObject(date: T): DateObjectInstance {
     return new DateObject(toDate(date));
   }
 

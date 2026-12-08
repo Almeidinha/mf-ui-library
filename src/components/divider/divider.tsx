@@ -1,7 +1,7 @@
 import { FC } from "@helpers";
 import { Borders } from "foundation/colors";
 import { toCssSize } from "helpers/css-helpers";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export type DividerDirection = "horizontal" | "vertical";
 
@@ -23,7 +23,8 @@ const DividerLine = styled.div.attrs<{
   width: ${({ $direction }) => ($direction === "horizontal" ? "100%" : "1px")};
   height: ${({ $direction }) => ($direction === "horizontal" ? "1px" : "auto")};
   min-width: ${({ $direction }) => ($direction === "horizontal" ? "0" : "1px")};
-  min-height: ${({ $direction }) => ($direction === "horizontal" ? "1px" : "0")};
+  min-height: ${({ $direction }) =>
+    $direction === "horizontal" ? "1px" : "0"};
 `;
 
 export type DividerProps = {

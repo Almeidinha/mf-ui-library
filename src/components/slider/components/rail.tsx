@@ -2,7 +2,7 @@ import { Surface } from "foundation/colors";
 import { FC } from "helpers/generic-types";
 import { memo } from "react";
 import { GetRailProps } from "react-compound-slider";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 interface IRailComponent {
   getRailProps: GetRailProps;

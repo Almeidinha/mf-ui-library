@@ -1,5 +1,5 @@
 import { FC } from "@helpers";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import {
   FlagProps,

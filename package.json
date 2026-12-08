@@ -1,6 +1,6 @@
 {
   "name": "@almeidinha/mf-ui",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -11,7 +11,57 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./button": {
+      "types": "./dist/button.d.ts",
+      "import": "./dist/button.mjs",
+      "require": "./dist/button.js"
+    },
+    "./select": {
+      "types": "./dist/select.d.ts",
+      "import": "./dist/select.mjs",
+      "require": "./dist/select.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "import": "./dist/date-picker.mjs",
+      "require": "./dist/date-picker.js"
+    },
+    "./chart": {
+      "types": "./dist/chart.d.ts",
+      "import": "./dist/chart.mjs",
+      "require": "./dist/chart.js"
+    },
+    "./data-grid": {
+      "types": "./dist/data-grid.d.ts",
+      "import": "./dist/data-grid.mjs",
+      "require": "./dist/data-grid.js"
+    },
+    "./data-table": {
+      "types": "./dist/data-table.d.ts",
+      "import": "./dist/data-table.mjs",
+      "require": "./dist/data-table.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.mjs",
+      "require": "./dist/icons.js"
+    },
+    "./hooks": {
+      "types": "./dist/hooks.d.ts",
+      "import": "./dist/hooks.mjs",
+      "require": "./dist/hooks.js"
+    },
+    "./foundation": {
+      "types": "./dist/foundation.d.ts",
+      "import": "./dist/foundation.mjs",
+      "require": "./dist/foundation.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "import": "./dist/theme.mjs",
+      "require": "./dist/theme.js"
+    }
   },
   "files": [
     "dist"
@@ -30,7 +80,8 @@
     "lint:fix:all": "npm run lint:fix",
     "lint:format": "prettier --write \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test:lint": "node scripts/check-eslint-config.mjs"
+    "test:lint": "node scripts/check-eslint-config.mjs",
+    "test:package": "node scripts/check-package.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -42,11 +93,14 @@
   "peerDependencies": {
     "react": "^18 || ^19",
     "react-dom": "^18 || ^19",
-    "styled-components": "^6"
+    "styled-components": ">=6.0.0 <6.3.10 || ^6.3.11"
   },
   "dependencies": {
     "date-fns": "^4.1.0",
+    "lodash": "^4.17.23",
     "react-compound-slider": "^3.4.0",
+    "react-date-object": "2.1.9",
+    "react-multi-date-picker": "^4.5.2",
     "react-virtuoso": "^4.18.3",
     "recharts": "^3.8.0"
   },
@@ -75,6 +129,7 @@
     "@typescript-eslint/parser": "^8.56.1",
     "@vitest/browser-playwright": "4.0.18",
     "@vitest/coverage-v8": "4.0.18",
+    "esbuild": "0.27.3",
     "eslint": "^9.38.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -87,17 +142,13 @@
     "jest-axe": "^10.0.0",
     "jiti": "^2.6.1",
     "jsdom": "^28.1.0",
-    "lodash": "^4.17.23",
-    "node": "^25.7.0",
     "playwright": "^1.58.2",
     "prettier": "^3.8.1",
     "react": "^19.2.4",
-    "react-date-object": "2.1.9",
     "react-dom": "^19.2.4",
     "react-hook-form": "^7.71.1",
-    "react-multi-date-picker": "^4.5.2",
     "storybook": "^10.2.8",
-    "styled-components": "^6.3.9",
+    "styled-components": "^6.3.11",
     "ts-node": "^10.9.2",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",

@@ -3,7 +3,7 @@ import { Label } from "components/typography";
 import { Padding } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { useCallback, useMemo } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { SliderComponent } from "./components/slider-component";
 import { SliderInputs } from "./components/slider-inputs";
@@ -19,12 +19,18 @@ export type SliderProps = {
   onKeyUp?: (value: number) => void;
 };
 
-const ComponentWrapper = styled(Flex).attrs({ align: "center", justify: "space-around" })`
+const ComponentWrapper = styled(Flex).attrs({
+  align: "center",
+  justify: "space-around",
+})`
   gap: 12px;
   flex-wrap: nowrap;
 `;
 
-const SlideWrapper = styled(Flex).attrs({ align: "center", justify: "space-around" })`
+const SlideWrapper = styled(Flex).attrs({
+  align: "center",
+  justify: "space-around",
+})`
   gap: 12px;
   width: 100%;
 `;

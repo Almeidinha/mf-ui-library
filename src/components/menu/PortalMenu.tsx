@@ -10,7 +10,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import {
   computeAnchoredPosition,
@@ -164,6 +164,8 @@ export const PortalMenu = ({
   useRepositionOnScroll({
     enabled: open,
     onReposition: updatePosition,
+    anchorRef,
+    panelRef,
   });
 
   const handleSelect = (_: unknown, item: MenuItem) => {

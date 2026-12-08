@@ -1,7 +1,7 @@
 import { Body, Heading3 } from "components/typography";
 import { Margin } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 interface ILeftRightLayoutGeneratorProps {
   columns?: number;

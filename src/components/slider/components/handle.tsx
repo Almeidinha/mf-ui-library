@@ -1,7 +1,7 @@
 import { Actions } from "foundation/colors";
 import { FC } from "helpers/generic-types";
 import { HTMLAttributes, memo } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 type SliderItem = {
   id: string;

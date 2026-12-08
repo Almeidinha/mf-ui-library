@@ -1,0 +1,88 @@
+import {
+  Actions,
+  Borders,
+  Focus,
+  Interactive,
+  Surface,
+} from "foundation/colors";
+import { Margin } from "foundation/spacing";
+import { styled } from "styled-components";
+
+import { checkSvg, indeterminateSvg } from "./helpers";
+
+export const StyledCheckbox = styled.input.withConfig({
+  shouldForwardProp: (prop) => !["indeterminate"].includes(prop),
+})<{
+  $error?: boolean;
+}>`
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin: ${Margin.none};
+  cursor: pointer;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    box-sizing: border-box;
+    border: 2px solid
+      ${({ $error }) =>
+        $error ? Borders.Critical.Default : Interactive.Default.Disabled};
+    background: ${({ $error }) =>
+      $error ? Surface.Critical.Muted : Surface.Default.Default};
+  }
+
+  &:checked::before,
+  &:indeterminate::before {
+    background: ${({ $error }) =>
+      $error ? Actions.Critical.Default : Interactive.Default.Default};
+    border-color: ${({ $error }) =>
+      $error ? Actions.Critical.Default : Interactive.Default.Default};
+  }
+
+  &:checked::after {
+    content: "";
+    position: absolute;
+    background-image: url("${checkSvg}");
+    background-repeat: no-repeat;
+    width: 16px;
+    height: 16px;
+    left: 3px;
+    top: 4px;
+  }
+
+  &:indeterminate::after {
+    content: "";
+    position: absolute;
+    background-image: url("${indeterminateSvg}");
+    background-repeat: no-repeat;
+    width: 14px;
+    height: 16px;
+    left: 4px;
+    top: 8px;
+  }
+
+  &:focus-visible::before {
+    outline: 2px solid ${Focus.Default};
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+
+  &:disabled::before {
+    background: ${Surface.Default.Muted};
+    border-color: ${Borders.Default.Default};
+  }
+
+  &:disabled:checked::before,
+  &:disabled:indeterminate::before {
+    background: ${Interactive.Default.Disabled};
+    border-color: ${Borders.Default.Dark};
+  }
+`;

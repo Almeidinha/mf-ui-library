@@ -4,7 +4,7 @@ import { Gap, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { clamp } from "helpers/numbers";
 import React from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 type StepStatus = "inactive" | "active" | "completed" | "error";
 export type StepperOrientation = "horizontal" | "vertical";

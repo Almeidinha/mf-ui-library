@@ -3,7 +3,7 @@ import { shadowMd } from "foundation/shadows";
 import { Padding } from "foundation/spacing";
 import { isNilOrEmpty, safeArray } from "helpers/safe-navigation";
 import { useCallback, useMemo, useRef, useState } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { IOption, MenuComponentProps } from "../select/types";
 import { ROW_HEIGHT } from "./helper";
@@ -58,7 +58,6 @@ function buildPathIndex<T>(
   dfs(options, []);
   return index;
 }
-
 
 export const MenuListExpanded = <T,>({
   options,

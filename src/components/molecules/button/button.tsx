@@ -5,7 +5,7 @@ import { forwardRef } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { is, isDefined } from "helpers/safe-navigation";
 import React, { ComponentType } from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 import {
   BUTTON_FRAME_BLOCKED_PROPS,

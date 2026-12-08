@@ -2,7 +2,7 @@ import { Actions } from "foundation/colors";
 import { FC } from "helpers/generic-types";
 import { memo } from "react";
 import { GetTrackProps, SliderItem } from "react-compound-slider";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 interface ITrackComponent {
   source: SliderItem;

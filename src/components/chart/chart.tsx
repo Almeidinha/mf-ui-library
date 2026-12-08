@@ -25,7 +25,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import type {
   ChartPieVariant,

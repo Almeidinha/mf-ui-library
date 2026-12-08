@@ -11,7 +11,7 @@ import {
 } from "helpers/slots";
 import { toKebabCase } from "helpers/strings";
 import { HTMLAttributes, useId } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const CardHeadingActionSlot: SlotComponent = (props) => {
   return props.children;

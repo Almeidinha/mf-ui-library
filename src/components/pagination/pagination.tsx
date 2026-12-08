@@ -11,7 +11,7 @@ import { If } from "helpers/nothing";
 import { clamp } from "helpers/numbers";
 import { isNil } from "helpers/safe-navigation";
 import { KeyboardEvent, useEffect, useState } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 10;

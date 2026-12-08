@@ -1,7 +1,4 @@
-import { Flex } from "components/layout";
 import { CardFrameV2 } from "components/shared-styled-components";
-import { Heading3 } from "components/typography";
-import { Margin, Padding } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { is } from "helpers/safe-navigation";
@@ -14,25 +11,11 @@ import {
   ReactNode,
   useId,
 } from "react";
-import styled from "styled-components";
 
+import { CardHeading, CardHeadingText, joinIds } from "../card.shared";
 import { CardAlertBannerSlot } from "./card-alert-banner-slot";
 import { CardControlsSlot } from "./card-controls-slot";
 import { CardHeadingActionSlot, CardSectionSlot } from "./card-section-slot";
-
-const CardHeading = styled(Flex).attrs({ justify: "space-between" })`
-  margin: ${Margin.none} ${Margin.l} ${Margin.none} ${Margin.l};
-  padding-top: ${Padding.l};
-`;
-
-const CardHeadingText = styled(Heading3)`
-  margin-bottom: ${Margin.none};
-`;
-
-function joinIds(...ids: Array<string | undefined>) {
-  const value = ids.filter(Boolean).join(" ");
-  return value || undefined;
-}
 
 function parseCardChildren(children?: ReactNode) {
   const items = Children.toArray(children);
@@ -136,6 +119,9 @@ export const Card: FC<ICardProps, SubComponents> = ({
 };
 
 Card.Section = CardSectionSlot;
+
 Card.Controls = CardControlsSlot;
+
 Card.HeadingAction = CardHeadingActionSlot;
+
 Card.AlertBanner = CardAlertBannerSlot;

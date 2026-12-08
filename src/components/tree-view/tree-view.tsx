@@ -3,7 +3,7 @@ import { Card } from "components/card";
 import { Button } from "components/molecules/button";
 import { useControllableState } from "hooks/useControllableState";
 import React, { JSX, useEffect, useId, useMemo, useState } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { TreeNode } from "./components/tree-node";
 import {

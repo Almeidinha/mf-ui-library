@@ -11,7 +11,7 @@ import {
 } from "foundation/typography/text-aspect-flags";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import React, { HTMLAttributes } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export type ITextComponentProps = TextAspectProps & {
   emphasis?: boolean;

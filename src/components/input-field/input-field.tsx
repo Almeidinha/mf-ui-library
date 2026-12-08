@@ -8,7 +8,7 @@ import { If } from "helpers/nothing";
 import { is, isDefined, isEmpty } from "helpers/safe-navigation";
 import { getSlot, Slot } from "helpers/slots";
 import { InputHTMLAttributes, useId } from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 import { Flex } from "../layout";
 import { LabeledInput } from "./components";

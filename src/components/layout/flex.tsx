@@ -1,7 +1,7 @@
 import { is, isDefined } from "@helpers";
 import { SPACING } from "foundation/spacing/spacing";
 import React, { forwardRef } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 type FlexAlign = "flex-start" | "center" | "flex-end";
 type FlexJustify =

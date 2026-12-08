@@ -6,7 +6,7 @@ import { TypographyStyles } from "foundation/typography";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { is } from "helpers/safe-navigation";
 import { HTMLAttributes } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const LabelFrame = styled(Flex)<{
   $disabled: boolean;
@@ -28,8 +28,7 @@ const LabelFrame = styled(Flex)<{
 const LabelText = styled(Label)<{
   $disabled: boolean;
 }>`
-  color: ${(props) =>
-    props.$disabled ? TextColors.Soft : TextColors.Default};
+  color: ${(props) => (props.$disabled ? TextColors.Soft : TextColors.Default)};
 `;
 
 interface IProps extends HTMLAttributes<HTMLLabelElement>, PropsWithChildren {

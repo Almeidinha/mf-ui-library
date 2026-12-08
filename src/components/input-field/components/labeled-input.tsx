@@ -4,7 +4,7 @@ import { Margin } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { safeArray } from "helpers/safe-navigation";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const HTMLLabel = styled.div`
   all: unset;

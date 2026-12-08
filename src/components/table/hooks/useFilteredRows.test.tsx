@@ -169,3 +169,28 @@ describe("useFilteredRows", () => {
     expect(result.current).toHaveLength(3);
   });
 });
+
+it("does not index row values when searching is inactive or uses a predicate", () => {
+  const readValue = vi.fn(() => "Value");
+  const rows = [
+    {
+      id: 1,
+      get value() {
+        return readValue();
+      },
+    },
+  ];
+  type Props = {
+    filter: string | ((row: (typeof rows)[number]) => boolean) | undefined;
+  };
+  const initialProps: Props = { filter: undefined };
+  const { rerender } = renderHook(
+    ({ filter }: Props) => useFilteredRows(rows, { fn: filter }),
+    { initialProps },
+  );
+  expect(readValue).not.toHaveBeenCalled();
+  rerender({ filter: (row) => row.id === 1 });
+  expect(readValue).not.toHaveBeenCalled();
+  rerender({ filter: "value" });
+  expect(readValue).toHaveBeenCalledTimes(1);
+});

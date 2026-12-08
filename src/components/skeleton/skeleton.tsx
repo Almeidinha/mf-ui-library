@@ -1,7 +1,7 @@
 import { Surface } from "foundation/colors";
 import { toCssSize } from "helpers/css-helpers";
 import React from "react";
-import styled, { css, keyframes } from "styled-components";
+import { css, keyframes, styled } from "styled-components";
 
 type SkeletonVariant = "text" | "circular" | "rectangular" | "rounded";
 type SkeletonAnimation = "pulse" | "wave" | false;

@@ -7,7 +7,7 @@ import { FC } from "helpers/generic-types";
 import { If, Nothing } from "helpers/nothing";
 import { isDefined, isEmpty } from "helpers/safe-navigation";
 import { useCallback, useMemo, useState } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const HelpMessage = styled(Label)`
   margin-top: ${Margin.xxs};

@@ -18,7 +18,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { OptionItem } from "../select/components/helpers";
 import { IOption, SelectLabelComponent } from "../select/types";
@@ -95,7 +95,6 @@ function computeSubmenuPosition(args: {
 
   return { top, left, maxHeight };
 }
-
 
 const OptionMultiLevelExpandedComponentImpl = <T,>({
   selected,

@@ -1,6 +1,6 @@
 import { Borders, Surface } from "foundation/colors";
 import { forwardRef } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { IMenuContainerProps, menuPositionType } from "../types";
 import { topPosition } from "../utils";

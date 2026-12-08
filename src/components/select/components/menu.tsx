@@ -7,15 +7,9 @@ import {
   isNil,
   safeArray,
 } from "helpers/safe-navigation";
-import {
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import {
   DEFAULT_EMPTY_TEXT,
@@ -45,7 +39,6 @@ const MENU_BOTTOM_SPACER = 4;
 const MenuFooterSpacer = styled.div`
   height: ${MENU_BOTTOM_SPACER}px;
 `;
-
 
 export const Menu = <T,>(props: MenuComponentProps<T>) => {
   const {
@@ -87,7 +80,10 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
       return baseOptions;
     }
 
-    return [{ ...expandedParent, isParent: true }, ...safeArray(expandedParent.options)];
+    return [
+      { ...expandedParent, isParent: true },
+      ...safeArray(expandedParent.options),
+    ];
   }, [baseOptions, expandedParent, isMultiLevel]);
 
   const listRef = useRef<VirtuosoHandle | null>(null);
@@ -150,11 +146,11 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
           : [...value, nextValue];
 
         onSelect(values, option);
-      return;
-    }
+        return;
+      }
 
-    onSelect(nextValue, option);
-  },
+      onSelect(nextValue, option);
+    },
     [getOptionKey, isMulti, onSelect, value],
   );
 

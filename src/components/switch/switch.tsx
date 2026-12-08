@@ -5,7 +5,7 @@ import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
 import React, { InputHTMLAttributes, useId } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const Container = styled.label`
   display: flex;

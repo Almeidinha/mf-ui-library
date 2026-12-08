@@ -271,12 +271,10 @@ describe("useDataTable source isolation", () => {
 
   it("exposes loading and clears it if a replacement source fails", async () => {
     const firstSource: DataTableDataSource<Row> = {
-      getRows: vi
-        .fn()
-        .mockResolvedValue({
-          rows: [{ id: 1, name: "First", role: "user" }],
-          totalRows: 1,
-        }),
+      getRows: vi.fn().mockResolvedValue({
+        rows: [{ id: 1, name: "First", role: "user" }],
+        totalRows: 1,
+      }),
     };
     let rejectRequest!: (reason: Error) => void;
     const secondSource: DataTableDataSource<Row> = {
@@ -377,4 +375,19 @@ describe("useDataTable sorting", () => {
     expect(result.current.sortField).toBeNull();
     expect(result.current.visibleRows).toEqual(rows);
   });
+});
+
+it("keeps selection commands stable across unrelated renders", () => {
+  const rows: Row[] = [{ id: 1, name: "Ada", role: "admin" }];
+  const onSelectedRowsChange = vi.fn();
+  const { result, rerender } = renderHook(() =>
+    useDataTable({ rows, columns, rowKey: "id", onSelectedRowsChange }),
+  );
+  const setSelectedKeys = result.current.setSelectedKeys;
+  rerender();
+  expect(result.current.setSelectedKeys).toBe(setSelectedKeys);
+  act(() => setSelectedKeys([1]));
+  expect(result.current.selectedKeys).toEqual([1]);
+  expect(result.current.setSelectedKeys).toBe(setSelectedKeys);
+  expect(onSelectedRowsChange).toHaveBeenCalledWith([1], rows);
 });

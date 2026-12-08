@@ -1,6 +1,6 @@
 import { Borders, Surface } from "foundation/colors/color-guidelines";
 import React, { forwardRef } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { LayoutPrimitiveProps, mergeSx, SystemRoot } from "./system";
 

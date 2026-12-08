@@ -13,7 +13,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { Tab as TabBase, TabProps } from "./components";
 import { useRovingTabListKeyDown } from "./hooks/useRovingTabListKeyDown";

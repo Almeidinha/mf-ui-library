@@ -1,7 +1,7 @@
 import { Flex } from "@components";
 import { FC, isDefined } from "@helpers";
 import { Caption, Label } from "components/typography";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { Margin } from "../../spacing";
 import { GRAY, WHITE } from "../base-palette";

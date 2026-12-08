@@ -4,7 +4,7 @@ import { Checkbox } from "components/checkbox";
 import { Label } from "components/typography";
 import { Margin } from "foundation/spacing";
 import React from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const Text = styled(Label)`
   margin-left: ${Margin.xs};

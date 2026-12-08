@@ -4,14 +4,7 @@ import {
   paginateRows,
 } from "helpers/table-helpers";
 import useDebounce from "hooks/useDebounce";
-import React, {
-  ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { getColumnId, isActionsColumn } from "./dataTable.shared";
 import {
@@ -21,161 +14,33 @@ import {
   normalizeAdvancedFilterValue,
 } from "./dataTableAdvancedFilters.shared";
 import {
-  createDataTableDataSourceCache,
-  scopeDataTableDataSourceCache,
-  serializeDataTableGetRowsParams,
-} from "./dataTableDataSource";
+  buildDefaultOrder,
+  buildDefaultPinnedColumns,
+  buildDefaultVisibility,
+  EMPTY_PINNED_COLUMNS,
+  getColumnRawValue,
+  getRowKeyValue,
+  isRegularColumn,
+  normalizePinnedColumns,
+  normalizeSearchValue,
+  normalizeServerFilters,
+  readStoredState,
+} from "./dataTableState.shared";
 import {
   DataTableAdvancedFilter,
   DataTableColumn,
   DataTableColumnVisibility,
   DataTableGetRowsParams,
-  DataTableGetRowsResponse,
   DataTablePin,
   DataTablePinnedColumns,
   DataTableRegularColumn,
-  DataTableServerFilter,
   SortDirection,
   UseDataTableProps,
   UseDataTableResult,
 } from "./types";
-
-function readStoredState(storageKey?: string) {
-  if (!storageKey || typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) {
-      return null;
-    }
-
-    return JSON.parse(raw) as {
-      columnVisibility?: DataTableColumnVisibility;
-      columnOrder?: string[];
-      pinnedColumns?: DataTablePinnedColumns;
-    };
-  } catch {
-    return null;
-  }
-}
-
-function getRowKeyValue<T extends Record<string, unknown>>(
-  row: T,
-  rowKey: keyof T | ((row: T) => React.Key),
-): React.Key {
-  if (typeof rowKey === "function") {
-    return rowKey(row);
-  }
-  return row[rowKey] as React.Key;
-}
-
-function isRegularColumn<T extends Record<string, unknown>>(
-  column: DataTableColumn<T>,
-): column is DataTableRegularColumn<T> {
-  return column.type !== "actions";
-}
-
-function getColumnFieldValue<T extends Record<string, unknown>>(
-  row: T,
-  column: DataTableRegularColumn<T>,
-) {
-  return row[column.field as keyof T];
-}
-
-function getColumnRawValue<T extends Record<string, unknown>>(
-  row: T,
-  column: DataTableRegularColumn<T>,
-): React.ReactNode {
-  const fieldValue = getColumnFieldValue(row, column);
-
-  if (column.valueGetter) {
-    return column.valueGetter(fieldValue, row);
-  }
-
-  return fieldValue as React.ReactNode;
-}
-
-function normalizeSearchValue(value: ReactNode) {
-  return normalizeAdvancedFilterValue(value);
-}
-
-function normalizeServerFilters(filters: DataTableAdvancedFilter[]) {
-  return filters.map<DataTableServerFilter>(
-    ({ field, operator, value, connector }) => ({
-      field,
-      operator,
-      value,
-      connector,
-    }),
-  );
-}
-
-function buildDefaultVisibility<T extends Record<string, unknown>>(
-  columns: DataTableColumn<T>[],
-  defaultVisibility?: DataTableColumnVisibility,
-): DataTableColumnVisibility {
-  return columns.reduce<DataTableColumnVisibility>((acc, column) => {
-    const field = getColumnId(column);
-    acc[field] = defaultVisibility?.[field] ?? true;
-    return acc;
-  }, {});
-}
-
-function buildDefaultOrder<T extends Record<string, unknown>>(
-  columns: DataTableColumn<T>[],
-  defaultOrder?: string[],
-) {
-  const fields = columns.map(getColumnId);
-  const fieldSet = new Set(fields);
-
-  if (!defaultOrder?.length) {
-    return fields;
-  }
-
-  const validDefaultOrder = defaultOrder.filter((field) => fieldSet.has(field));
-  const validDefaultOrderSet = new Set(validDefaultOrder);
-  const missingFields = fields.filter(
-    (field) => !validDefaultOrderSet.has(field),
-  );
-
-  return [...validDefaultOrder, ...missingFields];
-}
-
-function normalizePinnedColumns(
-  order: string[],
-  pinned?: Partial<DataTablePinnedColumns>,
-): DataTablePinnedColumns {
-  const orderSet = new Set(order);
-  const left = (pinned?.left ?? []).filter((field) => orderSet.has(field));
-  const leftSet = new Set(left);
-  const right = (pinned?.right ?? []).filter(
-    (field) => orderSet.has(field) && !leftSet.has(field),
-  );
-
-  return { left, right };
-}
-
-function buildDefaultPinnedColumns<T extends Record<string, unknown>>(
-  columns: DataTableColumn<T>[],
-  order: string[],
-  defaultPinnedColumns?: Partial<DataTablePinnedColumns>,
-): DataTablePinnedColumns {
-  const defaultLeft = defaultPinnedColumns?.left ?? [];
-  const defaultRight = defaultPinnedColumns?.right ?? [];
-
-  const actionFields = columns
-    .filter((column) => column.type === "actions")
-    .map((column) => String(column.field));
-
-  return normalizePinnedColumns(order, {
-    left: defaultLeft,
-    right: [...defaultRight, ...actionFields],
-  });
-}
-
-const EMPTY_PINNED_COLUMNS: DataTablePinnedColumns = { left: [], right: [] };
+import { useDataTableDataSource } from "./useDataTableDataSource";
+import { useDataTablePersistence } from "./useDataTablePersistence";
+import { useDataTableSelection } from "./useDataTableSelection";
 
 export function useDataTable<T extends Record<string, unknown>>(
   props: UseDataTableProps<T>,
@@ -286,42 +151,6 @@ export function useDataTable<T extends Record<string, unknown>>(
   const [advancedFilters, setAdvancedFilters] = useState<
     DataTableAdvancedFilter[]
   >([]);
-  const [serverResponse, setServerResponse] = useState(() => ({
-    dataSource,
-    rows,
-    totalRows: rows.length,
-  }));
-  const serverRows =
-    serverResponse.dataSource === dataSource ? serverResponse.rows : rows;
-  const serverTotalRows =
-    serverResponse.dataSource === dataSource
-      ? serverResponse.totalRows
-      : rows.length;
-  const [loading, setLoading] = useState(() => Boolean(dataSource));
-  const requestVersionRef = useRef(0);
-  const requestScope = useMemo(
-    () => ({
-      dataSource,
-      pendingRequests: new Map<string, Promise<DataTableGetRowsResponse<T>>>(),
-    }),
-    [dataSource],
-  );
-
-  const defaultDataSourceCache = useMemo(
-    () =>
-      dataSource
-        ? createDataTableDataSourceCache<T>({
-            ttl: dataSourceCacheTtl,
-          })
-        : null,
-    [dataSourceCacheTtl, dataSource],
-  );
-  const dataSourceCache = useMemo(() => {
-    const cache = providedDataSourceCache ?? defaultDataSourceCache;
-    return dataSource && cache
-      ? scopeDataTableDataSourceCache(cache, dataSource)
-      : null;
-  }, [dataSource, providedDataSourceCache, defaultDataSourceCache]);
   const isSearchPending = isServerData && search !== debouncedSearch;
 
   const [internalSortField, setInternalSortField] = useState<string | null>(
@@ -331,9 +160,6 @@ export function useDataTable<T extends Record<string, unknown>>(
     useState<SortDirection>("NONE");
   const [page, setPageState] = useState(0);
   const [pageSize, setPageSizeState] = useState(defaultPageSize);
-  const [internalSelectedKeys, setInternalSelectedKeys] = useState<React.Key[]>(
-    [],
-  );
 
   const [internalColumnVisibility, setInternalColumnVisibility] = useState(
     () => defaultVisibilityState,
@@ -348,8 +174,6 @@ export function useDataTable<T extends Record<string, unknown>>(
   const sortField =
     controlledSortField !== undefined ? controlledSortField : internalSortField;
   const sortDirection = controlledSortDirection ?? internalSortDirection;
-  const selectedKeys = selectedRows ?? internalSelectedKeys;
-  const selectedKeySet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
 
   const columnVisibility = columnManagementEnabled
     ? (controlledColumnVisibility ?? internalColumnVisibility)
@@ -369,34 +193,13 @@ export function useDataTable<T extends Record<string, unknown>>(
     [enabledColumns],
   );
 
-  React.useEffect(() => {
-    if (
-      !columnManagementEnabled ||
-      !props.storageKey ||
-      typeof window === "undefined"
-    ) {
-      return;
-    }
-
-    try {
-      window.localStorage.setItem(
-        props.storageKey,
-        JSON.stringify({
-          columnVisibility,
-          columnOrder,
-          pinnedColumns,
-        }),
-      );
-    } catch {
-      // ignore storage failures
-    }
-  }, [
-    columnManagementEnabled,
+  useDataTablePersistence(
     props.storageKey,
+    columnManagementEnabled,
     columnVisibility,
     columnOrder,
     pinnedColumns,
-  ]);
+  );
 
   const setSort = (nextField: string | null, nextDirection: SortDirection) => {
     if (controlledSortField === undefined) {
@@ -441,19 +244,6 @@ export function useDataTable<T extends Record<string, unknown>>(
 
     setPageSizeState(nextPageSize);
     setPageState(0);
-  };
-
-  const setSelectedKeys = (keys: React.Key[]) => {
-    if (selectedRows === undefined) {
-      setInternalSelectedKeys(keys);
-    }
-
-    const nextKeySet = new Set(keys);
-
-    onSelectedRowsChange?.(
-      keys,
-      sourceRows.filter((row) => nextKeySet.has(getRowKeyValue(row, rowKey))),
-    );
   };
 
   const setColumnVisibility = (nextVisibility: DataTableColumnVisibility) => {
@@ -714,92 +504,27 @@ export function useDataTable<T extends Record<string, unknown>>(
     ],
   );
 
-  const cachedServerResponse = useMemo(
-    () => (dataSource ? dataSourceCache?.get(serverQuery) : undefined),
-    [dataSource, dataSourceCache, serverQuery],
-  );
-  const sourceRows = isServerData
-    ? (cachedServerResponse?.rows ?? serverRows)
-    : rows;
-  const resolvedLoading = isServerData
-    ? (loading || serverResponse.dataSource !== dataSource) &&
-      !cachedServerResponse
-    : false;
-
-  useEffect(() => {
-    requestVersionRef.current += 1;
-  }, [dataSource, serverQuery]);
-
-  useEffect(() => {
-    if (!dataSource || isSearchPending || cachedServerResponse) {
-      return;
-    }
-
-    const requestKey = serializeDataTableGetRowsParams(serverQuery);
-    const requestVersion = requestVersionRef.current;
-    const abortController =
-      typeof AbortController === "undefined" ? null : new AbortController();
-    const params: DataTableGetRowsParams = abortController
-      ? {
-          ...serverQuery,
-          signal: abortController.signal,
-        }
-      : serverQuery;
-
-    const existingRequest = requestScope.pendingRequests.get(requestKey);
-    const request =
-      existingRequest ??
-      dataSource
-        .getRows(params)
-        .then((response) => ({
-          rows: response.rows,
-          totalRows: response.totalRows,
-        }))
-        .finally(() => {
-          if (requestScope.pendingRequests.get(requestKey) === request) {
-            requestScope.pendingRequests.delete(requestKey);
-          }
-        });
-
-    requestScope.pendingRequests.set(requestKey, request);
-
-    let active = true;
-    request
-      .then((response) => {
-        if (!active || requestVersionRef.current !== requestVersion) {
-          return;
-        }
-        dataSourceCache?.set(serverQuery, response);
-
-        setServerResponse({ dataSource, ...response });
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active || requestVersionRef.current !== requestVersion) {
-          return;
-        }
-
-        setServerResponse((previous) =>
-          previous.dataSource === dataSource
-            ? previous
-            : { dataSource, rows: [], totalRows: 0 },
-        );
-        setLoading(false);
-      });
-
-    return () => {
-      active = false;
-      requestScope.pendingRequests.delete(requestKey);
-      abortController?.abort();
-    };
-  }, [
-    cachedServerResponse,
+  const {
+    sourceRows,
+    serverTotalRows,
+    loading: resolvedLoading,
+    setLoading,
+  } = useDataTableDataSource({
+    rows,
     dataSource,
-    dataSourceCache,
-    isSearchPending,
     serverQuery,
-    requestScope,
-  ]);
+    isSearchPending,
+    providedDataSourceCache,
+    dataSourceCacheTtl,
+  });
+
+  const { selectedKeys, selectedKeySet, setSelectedKeys } =
+    useDataTableSelection({
+      selectedRows,
+      onSelectedRowsChange,
+      rowKey,
+      sourceRows,
+    });
 
   const filteredRows = useMemo(() => {
     if (isServerData) {
@@ -918,9 +643,7 @@ export function useDataTable<T extends Record<string, unknown>>(
 
   const visibleRows = pagination.rows;
   const safePage = pagination.pageIndex;
-  const totalRows = isServerData
-    ? (cachedServerResponse?.totalRows ?? serverTotalRows)
-    : sortedRows.length;
+  const totalRows = isServerData ? serverTotalRows : sortedRows.length;
   const totalPages = pagination.pageCount;
 
   const visibleKeys = useMemo(

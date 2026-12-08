@@ -7,7 +7,7 @@ import { Gap, Padding } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { If, Nothing } from "helpers/nothing";
 import { is, isNilOrEmpty, safeCallback } from "helpers/safe-navigation";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import {
   AlertLevelProps,

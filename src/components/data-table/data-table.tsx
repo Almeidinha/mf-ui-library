@@ -19,7 +19,7 @@ import { Gap, Padding } from "foundation/spacing";
 import { toCssSize } from "helpers/css-helpers";
 import { If } from "helpers/nothing";
 import React from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import type {
   GroupedBodyEntry,
@@ -163,8 +163,7 @@ export function DataTable<T extends Record<string, unknown>>(
   const tableCssVariables: DataTableCssVariables = React.useMemo(
     () => ({
       "--data-table-cell-padding": getDataTableCellPadding(size),
-      "--data-table-header-divider-inset":
-        getDataTableHeaderDividerInset(size),
+      "--data-table-header-divider-inset": getDataTableHeaderDividerInset(size),
       "--data-table-shell-padding": getDataTableShellPadding(size),
     }),
     [size],
@@ -532,14 +531,14 @@ export function DataTable<T extends Record<string, unknown>>(
         </TableSibling>
       </If>
 
-        <TableFrame
-          $responsive={isResponsive}
-          $borderTop={searchable || manageColumns}
-          $borderBottom={paginated}
-          $minHeight={toCssSize(minTableHeight)}
-          $maxHeight={toCssSize(maxTableHeight)}
-          style={tableCssVariables}
-        >
+      <TableFrame
+        $responsive={isResponsive}
+        $borderTop={searchable || manageColumns}
+        $borderBottom={paginated}
+        $minHeight={toCssSize(minTableHeight)}
+        $maxHeight={toCssSize(maxTableHeight)}
+        style={tableCssVariables}
+      >
         <TableScroll>
           <Table
             $cellBorders={cellBorderMode}

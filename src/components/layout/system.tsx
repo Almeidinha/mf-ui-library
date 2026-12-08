@@ -1,6 +1,6 @@
 import { Breakpoint, breakpoints } from "foundation/breakpoints";
 import React from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const BREAKPOINT_KEYS = new Set<Breakpoint>(breakpoints.keys);
 const UNIT_LESS_PROPERTIES = new Set([

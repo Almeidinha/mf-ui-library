@@ -1,4 +1,5 @@
 import { compareValues } from "@helpers";
+import { useMemo } from "react";
 
 type SortableValue = string | number | boolean | null | undefined | Date;
 export type SortGetter<D> = (row: D) => SortableValue;
@@ -9,22 +10,27 @@ export interface ISort<D> {
 }
 
 export function useSortedRows<D>(data: D[], sort: ISort<D>[]) {
-  return sort.reduce((acc, el) => {
-    const next = ([] as D[]).concat(acc);
-
-    next.sort((a: D, b: D) => {
-      const result = compareValues(el.getter(a), el.getter(b));
-
-      switch (el.direction) {
-        case "ASC":
-          return result;
-        case "DESC":
-          return -result;
-        default:
-          return 0;
+  return useMemo(() => {
+    // Later criteria were applied last by the stable-sort pipeline and have
+    // higher priority. Preserve that contract with one comparator.
+    const criteria = sort
+      .filter(({ direction }) => direction !== "NONE")
+      .slice()
+      .reverse();
+    if (criteria.length === 0) {
+      return data;
+    }
+    return [...data].sort((a, b) => {
+      for (const criterion of criteria) {
+        const compared = compareValues(
+          criterion.getter(a),
+          criterion.getter(b),
+        );
+        if (compared !== 0) {
+          return criterion.direction === "DESC" ? -compared : compared;
+        }
       }
+      return 0;
     });
-
-    return next;
-  }, data);
+  }, [data, sort]);
 }

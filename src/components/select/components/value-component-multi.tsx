@@ -1,7 +1,7 @@
 import { Tag } from "components/tag";
 import { Padding } from "foundation/spacing";
 import { JSX, memo } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { IValueComponentMultiProps, SelectLabelComponent } from "../types";
 import { SelectLabel } from "./helpers";
@@ -16,7 +16,6 @@ const TagContainer = styled(Tag)`
     padding: ${Padding.none};
   }
 `;
-
 
 const ValueComponentMultiImpl = <T,>({
   option,

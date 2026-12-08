@@ -1,7 +1,7 @@
 import { Borders, Surface } from "foundation/colors";
 import { FC } from "helpers/generic-types";
 import { useState } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 type ThumbnailSize = "small" | "medium" | "large";
 

@@ -2,7 +2,7 @@ import { Borders, Focus, Surface, TextColors } from "foundation/colors";
 import { shadow } from "foundation/shadows";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export const CardFrame = styled.section.withConfig({
   shouldForwardProp: (prop) => !["column"].includes(prop),
@@ -92,7 +92,9 @@ export const NativeSelect = styled.select`
   background-position:
     calc(100% - 16px) calc(50% - 2px),
     calc(100% - 11px) calc(50% - 2px);
-  background-size: 5px 5px, 5px 5px;
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
   color: ${TextColors.Default};
   cursor: pointer;

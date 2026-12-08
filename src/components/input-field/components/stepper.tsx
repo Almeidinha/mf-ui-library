@@ -2,7 +2,7 @@ import { Flex } from "components/layout";
 import { Icons, Surface } from "foundation/colors";
 import { Gap } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const Controls = styled.div`
   display: flex;
@@ -15,7 +15,10 @@ const Controls = styled.div`
   }
 `;
 
-const ButtonBox = styled(Flex).attrs({ align: "center", justify: "space-around" })`
+const ButtonBox = styled(Flex).attrs({
+  align: "center",
+  justify: "space-around",
+})`
   background: ${Surface.Neutral.Default};
   width: 18px;
   height: 14px;

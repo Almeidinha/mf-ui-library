@@ -2,7 +2,7 @@ import { Button } from "components/molecules/button";
 import { Gap, Padding } from "foundation/spacing";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { ModalBase, ModalBaseProps } from "./modal-base";
 

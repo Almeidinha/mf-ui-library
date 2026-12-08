@@ -112,3 +112,16 @@ describe("useFilteredRows", () => {
     expect(result.current).toEqual(SORTED);
   });
 });
+
+it("memoizes sorted output and leaves the caller's rows untouched", () => {
+  const getter = vi.fn((row: { value: number }) => row.value);
+  const rows = [{ value: 2 }, { value: 1 }];
+  const sort = [{ direction: "ASC" as const, getter }];
+  const { result, rerender } = renderHook(() => useSortedRows(rows, sort));
+  const first = result.current;
+  const calls = getter.mock.calls.length;
+  rerender();
+  expect(result.current).toBe(first);
+  expect(getter).toHaveBeenCalledTimes(calls);
+  expect(rows.map((row) => row.value)).toEqual([2, 1]);
+});

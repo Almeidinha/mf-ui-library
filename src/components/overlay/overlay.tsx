@@ -1,7 +1,7 @@
 import { Background } from "foundation/colors";
 import { useLockBodyScroll } from "hooks/useLockBodyScroll";
 import React from "react";
-import styled, { css, keyframes } from "styled-components";
+import { css, keyframes, styled } from "styled-components";
 
 const fadeIn = keyframes`
   from { opacity: .4; }

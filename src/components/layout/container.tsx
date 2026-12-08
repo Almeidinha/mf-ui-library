@@ -1,6 +1,6 @@
 import { Breakpoint, breakpoints } from "foundation/breakpoints";
 import React, { forwardRef } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { LayoutPrimitiveProps, mergeSx, SystemRoot } from "./system";
 

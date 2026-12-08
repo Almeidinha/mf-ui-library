@@ -5,7 +5,7 @@ import { FC, PropsWithChildren } from "helpers/generic-types";
 import { Nothing } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
 import { forwardRef, HTMLAttributes } from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 export type TabProps = PropsWithChildren<
   HTMLAttributes<HTMLDivElement> & {

@@ -4,7 +4,7 @@ import { Gap, Padding } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { defaultTo } from "helpers/safe-navigation";
 import React from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export interface IRadioOption {
   value: string;

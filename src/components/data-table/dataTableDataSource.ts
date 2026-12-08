@@ -4,6 +4,8 @@ import type {
   DataTableGetRowsResponse,
 } from "./types";
 
+export const DEFAULT_DATA_TABLE_DATA_SOURCE_CACHE_MAX_ENTRIES = 100;
+
 export const DEFAULT_DATA_TABLE_DATA_SOURCE_CACHE_TTL = 5 * 60 * 1000;
 
 type CacheEntry<T extends Record<string, unknown>> = {
@@ -24,12 +26,33 @@ export function serializeDataTableGetRowsParams(
 
 export function createDataTableDataSourceCache<
   T extends Record<string, unknown>,
->(options?: { ttl?: number }): DataTableDataSourceCache<T> {
+>(options?: {
+  ttl?: number;
+  maxEntries?: number;
+}): DataTableDataSourceCache<T> {
   const ttl = options?.ttl ?? DEFAULT_DATA_TABLE_DATA_SOURCE_CACHE_TTL;
+  const maxEntries =
+    options?.maxEntries ?? DEFAULT_DATA_TABLE_DATA_SOURCE_CACHE_MAX_ENTRIES;
+  if (!Number.isInteger(maxEntries) || maxEntries < 0) {
+    throw new RangeError("maxEntries must be a non-negative integer");
+  }
   const entries = new Map<string, CacheEntry<T>>();
+  const remove = (key: string) => {
+    entries.delete(key);
+    cacheOwners.get(cache)?.delete(key);
+  };
+  const prune = () => {
+    const now = Date.now();
+    entries.forEach((entry, key) => {
+      if (entry.expiresAt <= now) {
+        remove(key);
+      }
+    });
+  };
 
-  return {
+  const cache: DataTableDataSourceCache<T> = {
     get(params) {
+      prune();
       const key = serializeDataTableGetRowsParams(params);
       const entry = entries.get(key);
 
@@ -37,23 +60,32 @@ export function createDataTableDataSourceCache<
         return undefined;
       }
 
-      if (entry.expiresAt <= Date.now()) {
-        entries.delete(key);
-        return undefined;
-      }
-
+      // Refresh insertion order on reads for least-recently-used eviction.
+      entries.delete(key);
+      entries.set(key, entry);
       return entry.value;
     },
     set(params, value) {
-      entries.set(serializeDataTableGetRowsParams(params), {
-        value,
-        expiresAt: getExpiresAt(ttl),
-      });
+      prune();
+      if (maxEntries === 0) {
+        return;
+      }
+      const key = serializeDataTableGetRowsParams(params);
+      remove(key);
+      entries.set(key, { value, expiresAt: getExpiresAt(ttl) });
+      while (entries.size > maxEntries) {
+        const oldest = entries.keys().next().value;
+        if (oldest !== undefined) {
+          remove(oldest);
+        }
+      }
     },
     clear() {
       entries.clear();
+      cacheOwners.get(cache)?.clear();
     },
   };
+  return cache;
 }
 
 // Custom caches may be shared and need not implement clear(). Track query
@@ -87,7 +119,12 @@ export function scopeDataTableDataSourceCache<
     },
     set(params, value) {
       cache.set(params, value);
-      queryOwners.set(serializeDataTableGetRowsParams(params), dataSource);
+      const key = serializeDataTableGetRowsParams(params);
+      if (cache.get(params)) {
+        queryOwners.set(key, dataSource);
+      } else {
+        queryOwners.delete(key);
+      }
     },
     clear() {
       cache.clear?.();

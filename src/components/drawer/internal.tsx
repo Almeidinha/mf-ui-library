@@ -7,7 +7,7 @@ import { If } from "helpers/nothing";
 import { DialogFocusContext } from "hooks/useDialogFocus";
 import { RefObject, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import styled, { css, RuleSet } from "styled-components";
+import { css, RuleSet, styled } from "styled-components";
 
 import { usePresence } from "./hooks/usePresence";
 import { useTemporaryDrawerFocus } from "./hooks/useTemporaryDrawerFocus";

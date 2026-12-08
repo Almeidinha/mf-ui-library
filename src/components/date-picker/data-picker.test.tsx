@@ -1,11 +1,16 @@
 import { isNil } from "@helpers";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 
 import { DatePicker, DatePickerUTC } from "./index";
 
 describe("DatePicker", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2024, 0, 15, 12));
+  });
+  afterEach(() => vi.useRealTimers());
   describe("Controls", () => {
     it("renders the controls you pass with the role button", () => {
       render(
@@ -138,7 +143,10 @@ describe("DatePicker", () => {
         );
       });
 
-      test.todo("formats the value with a default");
+      it("formats an uncontrolled default value", () => {
+        render(<DatePicker defaultValue="2024-01-15" label="Date" />);
+        expect(screen.getByRole("combobox")).toHaveValue("15/01/2024");
+      });
 
       it("opens the calendar on click", async () => {
         render(<DatePicker />);
@@ -153,10 +161,29 @@ describe("DatePicker", () => {
         ).toBeInTheDocument();
       });
 
-      test.todo("renders the given label");
-      test.todo("you can override the placeholder");
-      test.todo("you can mark the input required");
-      test.todo("you can mark the input disabled");
+      it("renders the given label", () => {
+        render(<DatePicker label="Appointment date" />);
+        expect(screen.getByRole("combobox")).toHaveAccessibleName(
+          "Appointment date",
+        );
+      });
+      it("accepts a custom placeholder", () => {
+        render(<DatePicker placeholder="Choose an appointment" />);
+        expect(
+          screen.getByPlaceholderText("Choose an appointment"),
+        ).toBeInTheDocument();
+      });
+      it("marks required inputs", () => {
+        render(<DatePicker required />);
+        expect(screen.getByRole("combobox")).toBeRequired();
+      });
+      it("disables the input and prevents opening", async () => {
+        render(<DatePicker disabled />);
+        const input = screen.getByRole("combobox");
+        expect(input).toBeDisabled();
+        await userEvent.click(input);
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
 
       it("the input respects the required property", async () => {
         render(
@@ -227,9 +254,69 @@ describe("DatePicker", () => {
   });
 
   describe("Calendar", () => {
-    test.todo("disables dates in the given min and max range");
-    test.todo("disables dates when isAvailable is false for those dates");
-    test.todo("calls onChange when the selected date changes");
+    it("prevents selecting dates outside min and max bounds", async () => {
+      const onChange = vi.fn();
+      render(
+        <DatePicker
+          defaultOpen
+          min="2024-01-10"
+          max="2024-01-20"
+          onChange={onChange}
+        />,
+      );
+      const dialog = within(
+        screen.getByRole("dialog", { name: "Choose date" }),
+      );
+      await userEvent.click(dialog.getByText("9"));
+      await userEvent.click(dialog.getByText("21"));
+      expect(onChange).not.toHaveBeenCalled();
+      await userEvent.click(dialog.getByText("10"));
+      expect(onChange).toHaveBeenCalledWith("2024-01-10");
+    });
+    it("prevents selecting unavailable dates", async () => {
+      const onChange = vi.fn();
+      render(
+        <DatePicker
+          defaultOpen
+          isAvailable={({ date }) => date !== "2024-01-16"}
+          onChange={onChange}
+        />,
+      );
+      const dialog = within(
+        screen.getByRole("dialog", { name: "Choose date" }),
+      );
+      await userEvent.click(dialog.getByText("16"));
+      expect(onChange).not.toHaveBeenCalled();
+      await userEvent.click(dialog.getByText("17"));
+      expect(onChange).toHaveBeenCalledWith("2024-01-17");
+    });
+    it("requests closing a controlled calendar while leaving visibility to its parent", async () => {
+      const onOpenChange = vi.fn();
+      const onChange = vi.fn();
+      render(
+        <DatePicker isOpen onOpenChange={onOpenChange} onChange={onChange} />,
+      );
+      await userEvent.click(
+        within(screen.getByRole("dialog", { name: "Choose date" })).getByText(
+          "18",
+        ),
+      );
+      expect(onChange).toHaveBeenCalledWith("2024-01-18");
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+      expect(
+        screen.getByRole("dialog", { name: "Choose date" }),
+      ).toBeInTheDocument();
+    });
+    it("emits changes, updates the input, and closes after selecting a date", async () => {
+      const onChange = vi.fn();
+      render(<DatePicker defaultOpen onChange={onChange} label="Date" />);
+      await userEvent.click(
+        within(screen.getByRole("dialog", { name: "Date" })).getByText("18"),
+      );
+      expect(onChange).toHaveBeenCalledWith("2024-01-18");
+      expect(screen.getByRole("combobox")).toHaveValue("18/01/2024");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 
   it("formats keeps the same date regardless of timezone", () => {

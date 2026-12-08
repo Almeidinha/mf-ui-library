@@ -1,17 +1,16 @@
 import { forwardRef, isDefined } from "@helpers";
-import {
-  Actions,
-  Borders,
-  Focus,
-  Interactive,
-  Surface,
-} from "foundation/colors";
-import { Margin } from "foundation/spacing";
 import { useMergedRefs } from "hooks";
-import React, { useCallback, useEffect, useRef } from "react";
-import styled from "styled-components";
+import React, { useCallback, useRef } from "react";
+import { styled } from "styled-components";
 
-import { checkSvg, indeterminateSvg } from "./helpers";
+import { nextCheckboxState, useCheckboxIndeterminate } from "./checkbox.shared";
+import { StyledCheckbox as BaseCheckbox } from "./checkbox.styles";
+
+const StyledCheckbox = styled(BaseCheckbox)`
+  &:disabled::after {
+    opacity: 0.7;
+  }
+`;
 
 type BaseProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -34,104 +33,11 @@ export type CheckboxPropsThreeState = BaseProps & {
 
 export type CheckboxProps = CheckboxPropsTwoState | CheckboxPropsThreeState;
 
-const StyledCheckbox = styled.input.withConfig({
-  shouldForwardProp: (prop) => !["indeterminate"].includes(prop),
-})<{
-  $error?: boolean;
-}>`
-  appearance: none;
-  -webkit-appearance: none;
-  position: relative;
-  width: 22px;
-  height: 22px;
-  margin: ${Margin.none};
-  cursor: pointer;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 4px;
-    box-sizing: border-box;
-    border: 2px solid
-      ${({ $error }) =>
-        $error ? Borders.Critical.Default : Interactive.Default.Disabled};
-    background: ${({ $error }) =>
-      $error ? Surface.Critical.Muted : Surface.Default.Default};
-  }
-
-  &:checked::before,
-  &:indeterminate::before {
-    background: ${({ $error }) =>
-      $error ? Actions.Critical.Default : Interactive.Default.Default};
-    border-color: ${({ $error }) =>
-      $error ? Actions.Critical.Default : Interactive.Default.Default};
-  }
-
-  &:checked::after {
-    content: "";
-    position: absolute;
-    background-image: url("${checkSvg}");
-    background-repeat: no-repeat;
-    width: 16px;
-    height: 16px;
-    left: 3px;
-    top: 4px;
-  }
-
-  &:indeterminate::after {
-    content: "";
-    position: absolute;
-    background-image: url("${indeterminateSvg}");
-    background-repeat: no-repeat;
-    width: 14px;
-    height: 16px;
-    left: 4px;
-    top: 8px;
-  }
-
-  &:focus-visible::before {
-    outline: 2px solid ${Focus.Default};
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-  }
-
-  &:disabled::before {
-    background: ${Surface.Default.Muted};
-    border-color: ${Borders.Default.Default};
-  }
-
-  &:disabled:checked::before,
-  &:disabled:indeterminate::before {
-    background: ${Interactive.Default.Disabled};
-    border-color: ${Borders.Default.Dark};
-  }
-
-  &:disabled::after {
-    opacity: 0.7;
-  }
-`;
-
 function isThreeStateProps(
   props: CheckboxProps,
 ): props is CheckboxPropsThreeState {
   return props.indeterminate === true;
 }
-
-const getNextThreeStateValue = (
-  current: boolean | undefined,
-): boolean | undefined => {
-  if (current === false) {
-    return true;
-  }
-  if (current === true) {
-    return undefined;
-  }
-  return false;
-};
 
 const CheckboxImpl = (
   { error, disabled, checked, ...rest }: CheckboxProps,
@@ -141,14 +47,7 @@ const CheckboxImpl = (
   const mergedRef = useMergedRefs(internalRef, forwardedRef);
   const isThreeState = isThreeStateProps(rest);
 
-  useEffect(() => {
-    const element = internalRef.current;
-    if (!element) {
-      return;
-    }
-
-    element.indeterminate = isThreeState && checked === undefined;
-  }, [checked, isThreeState]);
+  useCheckboxIndeterminate(internalRef, isThreeState, checked);
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -157,7 +56,7 @@ const CheckboxImpl = (
       }
 
       if (isThreeState) {
-        rest.onChange(getNextThreeStateValue(checked));
+        rest.onChange(nextCheckboxState(checked));
       } else {
         rest.onChange(e.target.checked);
       }

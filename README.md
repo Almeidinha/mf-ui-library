@@ -41,6 +41,63 @@ Helpers remain internal to the repo and are not part of the public package API.
 
 The source uses TypeScript path aliases (e.g. `@foundations`, `@helpers`, `components/...`) for local development. Those are resolved at build time.
 
+## Focused imports and bundle size
+
+The package root remains supported. Applications can also import focused entry
+points to avoid loading unrelated components:
+
+```tsx
+import { Button } from "@almeidinha/mf-ui/button";
+import { BellIcon } from "@almeidinha/mf-ui/icons";
+import { useToggle } from "@almeidinha/mf-ui/hooks";
+```
+
+Other entry points are `select`, `date-picker`, `chart`, `data-grid`, `data-table`,
+`foundation`, and `theme`. Use named icon components such as `BellIcon` and
+`ArrowRightMinorIcon` for tree shaking; `Icon.Bell` and `IconMinor.ArrowRight`
+remain supported for compatibility.
+
+React, React DOM, and styled-components are external peers. Calendar, lodash,
+charting, slider, and virtualization packages are declared runtime dependencies
+and remain external to the build. Consumers install them automatically. Both
+ESM and CommonJS output share chunks, so copy the entire `dist/` directory when
+using the build directly. styled-components 6.3.10 has an upstream Node import
+bug; use another supported v6 release (development and package tests use 6.3.11).
+
+To verify the actual npm artifact in temporary React 18 and React 19 consumers:
+
+```bash
+pnpm build
+pnpm test:package
+```
+
+This packs locally without publishing, installs only the package and its peers,
+and checks native ESM, CommonJS, subpath imports, consumer TypeScript declarations,
+ref lifecycle behavior, and the size of a single-icon bundle. It requires network
+access to install dependencies and removes its temporary consumers afterward.
+
+## Component compatibility and migration
+
+`Card` and `Checkbox` retain their existing exports and contracts. New code can
+use `CardV2` and `CheckboxV2`; there is no scheduled removal of the legacy names.
+Both versions now share their common presentation and behavior internally.
+
+- `Card` omits loose children when sections exist. `CardV2` preserves loose
+  children alongside sections. Move loose content into explicit `Card.Section`
+  slots before migrating if the ordering matters. Switch all compound slots to
+  the corresponding V2 slots together; slot identities are version-specific.
+- `Checkbox` retains its legacy controlled behavior. `CheckboxV2` supports
+  `defaultChecked` for uncontrolled inputs. With `indeterminate`, the cycle is
+  `false → true → undefined → false`; an explicitly supplied `checked={undefined}`
+  represents a controlled mixed state. Pass `onChange` to update controlled values.
+
+The default server-data cache keeps up to 100 query responses, evicts the least
+recently used entry, and prunes expired responses on reads and writes. Customize
+`createDataTableDataSourceCache({ ttl, maxEntries })` for different limits;
+`maxEntries: 0` disables storage. Custom cache implementations own their eviction
+policy. Cache identity follows the `dataSource` object, which should remain
+stable between renders for the same backend.
+
 ## Development guide
 
 ### Prerequisites
@@ -106,21 +163,21 @@ with ESM, CommonJS, and TypeScript declarations.
 
 1. Update `package.json` to a new, unpublished version. For future minor releases,
    run `pnpm version minor --no-git-tag-version`. The current release has already
-   been bumped to `2.1.0`, so skip this step when releasing it.
+   been bumped to `2.1.1`, so skip this step when releasing it.
 2. Commit the version change and any release changes, then tag that commit.
 3. Push the commit and the specific release tag to trigger publishing.
 
-For the current `2.1.0` release, after reviewing and committing the other changes:
+For the current `2.1.1` release, after reviewing and committing the other changes:
 
 ```bash
 git add package.json README.md
-git commit -m "release: v2.1.0"
-git tag v2.1.0
+git commit -m "release: v2.1.1"
+git tag v2.1.1
 git push origin main
-git push origin v2.1.0
+git push origin v2.1.1
 ```
 
-For future releases, replace `2.1.0` in the commit message and tag with the version
+For future releases, replace `2.1.1` in the commit message and tag with the version
 in `package.json`. Commit `pnpm-lock.yaml` too if dependency changes updated it;
 a package version bump alone does not require a pnpm lockfile change. Push only
 the release tag you intend to publish, rather than all local tags.
@@ -148,10 +205,10 @@ After pushing the tag, check the **Publish** run in the repository's **Actions**
 tab. Once it succeeds, verify the release:
 
 ```bash
-pnpm view @almeidinha/mf-ui@2.1.0 version
+pnpm view @almeidinha/mf-ui@2.1.1 version
 ```
 
-The tag must match the package version (`v2.1.0` for `2.1.0`). npm does not allow
+The tag must match the package version (`v2.1.1` for `2.1.1`). npm does not allow
 republishing an existing version. If validation or publishing fails, inspect the
 workflow logs before creating another release; first check whether the version
 was already published.
@@ -214,11 +271,11 @@ pnpm lint:format
 
 ```tsx
 import styled from "styled-components";
-import { Borders, Padding, Surface } from "@almeidinha/mfui";
+import { Borders, Padding, Surface } from "@almeidinha/mf-ui";
 
 export const Panel = styled.div`
   background: ${Surface.Default.Default};
-  border: 1px solid ${Borders.Default.Subdued};
+  border: 1px solid ${Borders.Default.Muted};
   padding: ${Padding.m};
 `;
 ```

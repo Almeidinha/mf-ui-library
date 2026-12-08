@@ -1,10 +1,7 @@
 import "@testing-library/jest-dom";
 
 import { toHaveNoViolations } from "jest-axe";
-import * as React from "react";
 import { expect } from "vitest";
-
-(globalThis as unknown as Record<string, unknown>)["React"] = React;
 
 if (typeof globalThis.ResizeObserver === "undefined") {
   globalThis.ResizeObserver = class ResizeObserver {

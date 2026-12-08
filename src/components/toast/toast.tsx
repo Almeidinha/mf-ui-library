@@ -17,7 +17,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import styled, { css, RuleSet } from "styled-components";
+import { css, RuleSet, styled } from "styled-components";
 
 type ToastViewportLayerProps = {
   children: ReactNode;
@@ -310,7 +310,6 @@ export const ToastViewportLayer: FC<ToastViewportLayerProps> = ({
   if (typeof document === "undefined") {
     return null;
   }
-  console.log("Creating portal for ToastViewportLayer, container:");
 
   return createPortal(children, container ?? document.body);
 };

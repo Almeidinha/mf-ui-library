@@ -8,7 +8,7 @@ import {
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { Calendar } from "react-multi-date-picker";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 /**
  * For a reasonable description of the class names etc,

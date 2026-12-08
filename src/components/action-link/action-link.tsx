@@ -1,7 +1,7 @@
 import { Interactive } from "foundation/colors";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { AnchorHTMLAttributes } from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 export const HTMLAnchor = styled.a<{
   $disabled: boolean;

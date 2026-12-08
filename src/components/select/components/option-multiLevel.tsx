@@ -5,7 +5,7 @@ import { TypographyStyles } from "foundation/typography";
 import { If } from "helpers/nothing";
 import { is, isNilOrEmpty } from "helpers/safe-navigation";
 import { JSX, memo, useCallback } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { IOption, SelectLabelComponent } from "../types";
 import { getOptionState } from "../utils";
@@ -35,7 +35,6 @@ const ParentLabel = styled.div`
 const ValueLabel = styled(Label)`
   padding-left: ${Padding.xs};
 `;
-
 
 const OptionMultiLevelComponentImp = <T,>({
   active,

@@ -9,7 +9,7 @@ import { isDefined } from "helpers/safe-navigation";
 import { getOtherChildren, getSlot, Slot } from "helpers/slots";
 import { toKebabCase } from "helpers/strings";
 import { HTMLAttributes } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export class CardHeadingActionSlot extends Slot {}
 

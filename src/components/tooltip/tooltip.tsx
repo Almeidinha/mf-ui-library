@@ -17,7 +17,7 @@ import {
   useEffect,
   useId,
 } from "react";
-import styled, { css, keyframes, RuleSet } from "styled-components";
+import { css, keyframes, RuleSet, styled } from "styled-components";
 
 type Position =
   | "top"

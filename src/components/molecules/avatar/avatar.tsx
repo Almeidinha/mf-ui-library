@@ -4,7 +4,7 @@ import { Margin } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { If, Nothing } from "helpers/nothing";
 import { isDefined, isEmpty, isNil } from "helpers/safe-navigation";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { Flex } from "../../layout/";
 import {
@@ -13,7 +13,10 @@ import {
   getValuesBySize,
 } from "./avatar-size-flags";
 
-const Container = styled(Flex).attrs({ align: "center", justify: "space-around" })``;
+const Container = styled(Flex).attrs({
+  align: "center",
+  justify: "space-around",
+})``;
 
 const Circle = styled.div<{ size: string }>`
   width: ${({ size }) => size};

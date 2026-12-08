@@ -1,35 +1,18 @@
-import { Flex } from "components/layout";
 import { CardFrame } from "components/shared-styled-components";
-import { Heading3 } from "components/typography";
-import { Margin, Padding } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { isDefined, isEmpty } from "helpers/safe-navigation";
 import { getOtherChildren, getSlot, getSlots } from "helpers/slots";
 import { toKebabCase } from "helpers/strings";
 import { HTMLAttributes, useId } from "react";
-import styled from "styled-components";
 
+import { CardHeading, CardHeadingText, joinIds } from "./card.shared";
 import {
   CardAlertBannerSlot,
   CardControlsSlot,
   CardHeadingActionSlot,
   CardSectionSlot,
 } from "./components";
-
-const CardHeading = styled(Flex).attrs({ justify: "space-between" })`
-  margin: ${Margin.none} ${Margin.l} ${Margin.none} ${Margin.l};
-  padding-top: ${Padding.l};
-`;
-
-const CardHeadingText = styled(Heading3)`
-  margin-bottom: ${Margin.none};
-`;
-
-function joinIds(...ids: Array<string | undefined>) {
-  const value = ids.filter(Boolean).join(" ");
-  return value || undefined;
-}
 
 export interface ICardProps
   extends HTMLAttributes<HTMLDivElement>, PropsWithChildren {
@@ -89,6 +72,9 @@ export const Card: FC<ICardProps, SubComponents> = ({
 };
 
 Card.Section = CardSectionSlot;
+
 Card.Controls = CardControlsSlot;
+
 Card.HeadingAction = CardHeadingActionSlot;
+
 Card.AlertBanner = CardAlertBannerSlot;

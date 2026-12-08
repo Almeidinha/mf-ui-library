@@ -2,7 +2,7 @@ import { Actions, Surface } from "foundation/colors";
 import { FC } from "helpers/generic-types";
 import { clamp } from "helpers/numbers";
 import { is } from "helpers/safe-navigation";
-import styled, { css, keyframes } from "styled-components";
+import { css, keyframes, styled } from "styled-components";
 
 const shimmer = keyframes`
   0%   { transform: translateX(-120%); }

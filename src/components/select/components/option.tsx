@@ -2,7 +2,7 @@ import { Label } from "components/typography";
 import { Padding } from "foundation/spacing";
 import { is } from "helpers/safe-navigation";
 import { JSX, memo, useCallback } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { IOption, SelectLabelComponent } from "../types";
 import { getOptionState } from "../utils";
@@ -23,7 +23,6 @@ export type OptionComponentProps<T> = {
 const ValueLabel = styled(Label)`
   padding-left: ${Padding.xs};
 `;
-
 
 const OptionComponentImpl = <T,>({
   active,

@@ -7,7 +7,7 @@ import { If } from "helpers/nothing";
 import { clamp } from "helpers/numbers";
 import { defaultTo } from "helpers/safe-navigation";
 import type { ReactNode } from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 export type MobileStepperVariant = "text" | "dots" | "progress";
 

@@ -2,7 +2,7 @@ import { Flex } from "components/layout";
 import { Padding } from "foundation/spacing";
 import { PropsWithChildren } from "helpers/generic-types";
 import { SlotComponent } from "helpers/slots";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const ControlsFrame = styled(Flex)`
   justify-content: end;

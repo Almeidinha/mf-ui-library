@@ -1,7 +1,7 @@
 import debounce from "lodash/debounce.js";
 import first from "lodash/first.js";
 import isFunction from "lodash/isFunction.js";
-import isObject from "lodash/isObject";
+import isObject from "lodash/isObject.js";
 import isString from "lodash/isString.js";
 import uniqueId from "lodash/uniqueId.js";
 

@@ -16,7 +16,7 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import styled, { css, RuleSet } from "styled-components";
+import { css, RuleSet, styled } from "styled-components";
 
 import {
   AccordionContextValue,

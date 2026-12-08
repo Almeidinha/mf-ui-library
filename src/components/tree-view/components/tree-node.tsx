@@ -10,7 +10,7 @@ import { Margin, Padding } from "foundation/spacing";
 import { If } from "helpers/nothing";
 import { is, isDefined } from "helpers/safe-navigation";
 import React from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 import { hasCustomParentIcons, runLabelAction } from "../helper";
 import { CheckboxState, TreeItemProps } from "../types";

@@ -7,33 +7,24 @@ export interface IFilter<D> {
 }
 
 export function useFilteredRows<D>(data: D[], state: IFilter<D>): D[] {
-  // first memorize the data in fuzzy filterable form
-  // ie turn each object into a flat array of strings
-  const filterableData = useMemo(() => {
-    return data.map((el) => {
-      return flatValues(el);
-    });
-  }, [data]);
-
   const filter = state.fn;
-
-  if (isNil(filter)) {
-    return data;
-  }
-
-  if (isString(filter)) {
-    if (isEmpty(filter)) {
+  const needsIndex = isString(filter) && !isEmpty(filter);
+  const filterableData = useMemo(
+    () => (needsIndex ? data.map(flatValues) : []),
+    [data, needsIndex],
+  );
+  return useMemo(() => {
+    if (isNil(filter) || (isString(filter) && isEmpty(filter))) {
       return data;
     }
-
-    const match = state.mode === "fuzzy" ? fuzzyMatch : exactMatch;
-
-    return data.filter((_, index) =>
-      filterableData[index].some((el) => match(el, filter)),
-    );
-  }
-
-  return data.filter(filter);
+    if (isString(filter)) {
+      const match = state.mode === "fuzzy" ? fuzzyMatch : exactMatch;
+      return data.filter((_, index) =>
+        filterableData[index].some((value) => match(value, filter)),
+      );
+    }
+    return data.filter(filter);
+  }, [data, filter, filterableData, state.mode]);
 }
 
 // "exact" retains case-insensitive substring matching, treating input literally.

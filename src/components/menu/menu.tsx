@@ -2,7 +2,7 @@ import { If } from "@helpers";
 import { IOption } from "components/select";
 import { defaultGetOptionKey } from "components/select/utils";
 import React, { useMemo, useRef } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { Placement } from "../../helpers/portal-position";
 import { PortalMenu } from "./PortalMenu";

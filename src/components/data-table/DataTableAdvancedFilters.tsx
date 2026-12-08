@@ -14,7 +14,7 @@ import { uniqueId } from "helpers/safe-navigation";
 import useDebounce from "hooks/useDebounce";
 import { useOnClickOutside } from "hooks/useOnClickOutside";
 import { useEffect, useMemo, useState } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { getColumnId } from "./dataTable.shared";
 import {
@@ -142,7 +142,9 @@ export function DataTableAdvancedFilters<T extends Record<string, unknown>>({
       };
     });
 
-    const changed = nextFilters.some((filter, index) => filter !== filters[index]);
+    const changed = nextFilters.some(
+      (filter, index) => filter !== filters[index],
+    );
 
     if (changed) {
       onChange(nextFilters);

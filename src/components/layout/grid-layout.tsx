@@ -1,5 +1,5 @@
 import { FC, PropsWithChildren } from "@helpers";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 export type GridProps = PropsWithChildren<{
   columns?: number;

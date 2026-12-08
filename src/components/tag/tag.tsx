@@ -3,7 +3,7 @@ import { Padding } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import React, { HTMLAttributes } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import { CloseButton, TagLabel } from "./components";
 

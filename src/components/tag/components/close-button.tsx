@@ -3,7 +3,7 @@ import { Focus, Icons, Surface } from "foundation/colors";
 import { FC } from "helpers/generic-types";
 import { is } from "helpers/safe-navigation";
 import React, { ButtonHTMLAttributes } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 interface CloseButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ariaLabel?: string;

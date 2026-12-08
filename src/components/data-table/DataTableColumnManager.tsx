@@ -22,7 +22,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 import {
   DataTableColumn,

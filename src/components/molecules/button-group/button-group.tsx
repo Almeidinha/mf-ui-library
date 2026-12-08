@@ -1,6 +1,6 @@
 import { Borders } from "foundation/colors";
 import React from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 import { Button, ButtonProps } from "../button";
 

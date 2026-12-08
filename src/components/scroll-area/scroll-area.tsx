@@ -12,7 +12,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import styled, { css } from "styled-components";
+import { css, styled } from "styled-components";
 
 type ScrollAreaProps = Omit<
   ComponentPropsWithoutRef<"div">,

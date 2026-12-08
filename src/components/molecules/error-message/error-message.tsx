@@ -4,7 +4,7 @@ import { Body } from "components/typography";
 import { Icons, TextColors } from "foundation/colors";
 import { Margin } from "foundation/spacing";
 import React from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 const ErrorMessageWrapper = styled(Flex)`
   margin: ${Margin.xxs} ${Margin.none} ${Margin.xxs};

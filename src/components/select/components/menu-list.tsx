@@ -13,7 +13,7 @@ import {
   safeArray,
 } from "helpers/safe-navigation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 import {
   DEFAULT_EMPTY_TEXT,
@@ -53,7 +53,9 @@ const MenuListFrame = styled.div<{ $height?: number }>`
   ${shadowMd};
 `;
 
-const MenuRow = styled(Flex).attrs({ justify: "space-between" })<{ $active?: boolean }>`
+const MenuRow = styled(Flex).attrs({ justify: "space-between" })<{
+  $active?: boolean;
+}>`
   border: none;
   text-align: left;
   padding: ${Padding.s};
@@ -109,7 +111,6 @@ type RowProps<T> = Omit<MenuComponentProps<T>, "onSelect" | "open"> & {
   handleClick: (option: IOption<T>) => void;
 };
 
-
 const Row = <T,>({
   index,
   value,
@@ -159,7 +160,6 @@ const Row = <T,>({
     </MenuRow>
   );
 };
-
 
 export const MenuList = <T,>({
   open,

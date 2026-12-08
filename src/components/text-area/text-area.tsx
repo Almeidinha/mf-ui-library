@@ -4,7 +4,7 @@ import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { isDefined } from "helpers/safe-navigation";
 import { forwardRef, TextareaHTMLAttributes, useId } from "react";
-import styled from "styled-components";
+import { styled } from "styled-components";
 
 type TextAreaResize = "none" | "vertical" | "horizontal" | "both";
 
