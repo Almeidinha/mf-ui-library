@@ -27,6 +27,15 @@ jobs:
       - run: pnpm test:lint
       - run: pnpm test
       - run: pnpm build
+      - name: Verify npm authentication
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The MF_UI_PUBLISH_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+          npm whoami --registry=https://registry.npmjs.org/
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.MF_UI_PUBLISH_TOKEN }}
       - run: pnpm publish --no-git-checks
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.MF_UI_PUBLISH_TOKEN }}

@@ -127,7 +127,7 @@ the release tag you intend to publish, rather than all local tags.
 
 ### Authentication and verification
 
-The workflow authenticates using the repository's `NPM_TOKEN` GitHub Actions
+The workflow authenticates using the repository's `MF_UI_PUBLISH_TOKEN` GitHub Actions
 secret. It must contain a valid npm token authorized to publish this package and
 compatible with the package's two-factor authentication settings. A secret with
 that name is configured; its validity and permissions must be maintained.
