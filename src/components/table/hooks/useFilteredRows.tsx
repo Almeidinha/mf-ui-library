@@ -36,18 +36,21 @@ export function useFilteredRows<D>(data: D[], state: IFilter<D>): D[] {
   return data.filter(filter);
 }
 
-// exact match up to case
+// "exact" retains case-insensitive substring matching, treating input literally.
 function exactMatch(str: string, pattern: string) {
-  return new RegExp(pattern, "i").test(str);
+  return str.toLowerCase().includes(pattern.toLowerCase());
 }
 
-/** @see https://codereview.stackexchange.com/a/23905 */
 function fuzzyMatch(str: string, pattern: string) {
-  pattern = pattern.split("").reduce(function (a, b) {
-    return a + "[^" + b + "]*" + b;
-  });
-
-  return new RegExp(pattern).test(str);
+  return (
+    Array.from(pattern).reduce((index, character) => {
+      if (index === -1) {
+        return -1;
+      }
+      const matchIndex = str.indexOf(character, index);
+      return matchIndex === -1 ? -1 : matchIndex + character.length;
+    }, 0) !== -1
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

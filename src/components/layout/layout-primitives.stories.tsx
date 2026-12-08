@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Divider } from "components/divider";
 import { Label } from "components/typography";
 import { Background, Borders, TextColors } from "foundation/colors";

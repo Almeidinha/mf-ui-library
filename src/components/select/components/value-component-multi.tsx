@@ -17,7 +17,7 @@ const TagContainer = styled(Tag)`
   }
 `;
 
-// eslint-disable-next-line comma-spacing
+
 const ValueComponentMultiImpl = <T,>({
   option,
   onRemove,

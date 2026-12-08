@@ -9,7 +9,7 @@ type MenuRowProps<T> = IMenuRowProps<T> & {
 };
 
 // TODO, remove this dilemma as we now use OptionMultiLevelExpandedComponent directly in MenuListExpanded
-// eslint-disable-next-line comma-spacing
+
 const RowMultiLevelsExpandedImp = <T,>({
   index,
   data,

@@ -1,5 +1,10 @@
-import { Background, Borders, Surface as ThemeSurface } from "foundation/colors";
+import {
+  Background,
+  Borders,
+  Surface as ThemeSurface,
+} from "foundation/colors";
 import { If } from "helpers/nothing";
+import { DialogFocusContext } from "hooks/useDialogFocus";
 import { RefObject, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import styled, { css, RuleSet } from "styled-components";
@@ -490,10 +495,11 @@ export function SharedDrawerRenderer({
     ref: persistentRootRef,
   });
 
-  useTemporaryDrawerFocus({
+  const dialogId = useTemporaryDrawerFocus({
     enabled: temporary,
     open,
     surfaceRef: contentRef,
+    closeOnEsc,
     onRequestClose,
   });
 
@@ -509,21 +515,6 @@ export function SharedDrawerRenderer({
       document.body.style.overflow = previous;
     };
   }, [lockScroll, open, temporary]);
-
-  useEffect(() => {
-    if (!temporary || !closeOnEsc || !open) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onRequestClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [closeOnEsc, onRequestClose, open, temporary]);
 
   if (temporary) {
     const content = (
@@ -560,7 +551,9 @@ export function SharedDrawerRenderer({
           onPointerUp={surfacePointerHandlers?.onPointerUp}
           onPointerCancel={surfacePointerHandlers?.onPointerCancel}
         >
-          {children}
+          <DialogFocusContext.Provider value={dialogId}>
+            {children}
+          </DialogFocusContext.Provider>
         </DrawerSurfaceComponent>
       </Root>
     );

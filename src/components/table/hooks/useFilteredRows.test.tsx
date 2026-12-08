@@ -57,6 +57,20 @@ const MOCK_DATA: Data[] = [
 ];
 
 describe("useFilteredRows", () => {
+  it.each(["exact", "fuzzy"] as const)(
+    "treats special characters literally in %s searches",
+    (mode) => {
+      const data = [{ name: "a[.*+?()\\]z" }, { name: "ordinary" }];
+      for (const query of ["[", ".", "*", "+", "?", "(", ")", "\\", "]"]) {
+        const { result, unmount } = renderHook(() =>
+          useFilteredRows(data, { fn: query, mode }),
+        );
+        expect(result.current).toEqual([data[0]]);
+        unmount();
+      }
+    },
+  );
+
   it("should not fuzzy match across columns", () => {
     const data = MOCK_DATA.concat(makeData("13", "x", "y", "z"));
 

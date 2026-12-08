@@ -144,7 +144,17 @@ Typecheck + ESLint:
 pnpm lint
 ```
 
-Auto-fix ESLint + format:
+Linting covers source, tests, stories, and tooling configuration. Type-aware rules
+use `tsconfig.eslint.json`. `prefer-const` warns in production code and is disabled
+in tests and stories.
+
+Check lint configuration scopes and rule behavior:
+
+```bash
+pnpm test:lint
+```
+
+Auto-fix ESLint:
 
 ```bash
 pnpm lint:fix

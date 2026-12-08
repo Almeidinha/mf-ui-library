@@ -1,8 +1,48 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
 
 import { Tooltip } from "./index";
 
 describe("Tooltip Tests", () => {
+  it("describes the trigger and preserves its handlers and existing description", async () => {
+    const onFocus = vi.fn();
+    const onClick = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <>
+        <span id="hint">Existing hint</span>
+        <Tooltip content="More information">
+          <button aria-describedby="hint" onFocus={onFocus} onClick={onClick}>
+            Details
+          </button>
+        </Tooltip>
+      </>,
+    );
+    const trigger = screen.getByRole("button", { name: "Details" });
+    await user.tab();
+    const tooltip = screen.getByRole("tooltip");
+    expect(trigger).toHaveAttribute("aria-describedby", `hint ${tooltip.id}`);
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    await user.click(trigger);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-describedby", "hint");
+    expect(trigger).toHaveFocus();
+  });
+
+  it("makes text triggers keyboard accessible", async () => {
+    const user = userEvent.setup();
+    render(<Tooltip content="Help">Text trigger</Tooltip>);
+    await user.tab();
+    expect(screen.getByText("Text trigger")).toHaveFocus();
+    expect(screen.getByText("Text trigger")).toHaveAttribute(
+      "aria-describedby",
+      screen.getByRole("tooltip").id,
+    );
+  });
+
   it("should render the Tooltip", () => {
     render(<Tooltip content="Tooltip Content">Text For Tooltip</Tooltip>);
 

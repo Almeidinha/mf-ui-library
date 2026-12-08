@@ -77,7 +77,7 @@ const ValueContainer = styled(Flex).attrs({
       outline: none;
     }
   `}
-  
+
   ${({ disabled, $invalid }) =>
     !is(disabled) &&
     `
@@ -290,7 +290,7 @@ function renderMultiValueContent<T>(params: {
   ));
 }
 
-// eslint-disable-next-line comma-spacing
+
 const ValueImpl = <T,>({
   options = [],
   value,

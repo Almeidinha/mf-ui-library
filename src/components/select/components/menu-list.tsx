@@ -109,7 +109,7 @@ type RowProps<T> = Omit<MenuComponentProps<T>, "onSelect" | "open"> & {
   handleClick: (option: IOption<T>) => void;
 };
 
-// eslint-disable-next-line comma-spacing
+
 const Row = <T,>({
   index,
   value,
@@ -160,7 +160,7 @@ const Row = <T,>({
   );
 };
 
-// eslint-disable-next-line comma-spacing
+
 export const MenuList = <T,>({
   open,
   value,

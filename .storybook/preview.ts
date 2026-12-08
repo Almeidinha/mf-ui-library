@@ -8,7 +8,7 @@ import type { Preview } from "@storybook/react-vite";
 import { createElement, Fragment } from "react";
 import { createGlobalStyle } from "styled-components";
 
-import { ThemeProvider, resolveTheme } from "../src/theme/theme";
+import { resolveTheme, ThemeProvider } from "../src/theme/theme";
 
 const DocsStoryBlockStyles = createGlobalStyle<{
   $themeMode: "light" | "dark";
@@ -39,15 +39,15 @@ const preview: Preview = {
     },
   },
   decorators: [
-    (Story, context) =>
-      createElement(
+    (Story, context) => {
+      const themeMode = context.globals.themeMode === "dark" ? "dark" : "light";
+      return createElement(
         ThemeProvider,
-        { theme: resolveTheme(context.globals.themeMode) },
-        createElement(DocsStoryBlockStyles, {
-          $themeMode: context.globals.themeMode,
-        }),
+        { theme: resolveTheme(themeMode) },
+        createElement(DocsStoryBlockStyles, { $themeMode: themeMode }),
         createElement(Story),
-      ),
+      );
+    },
   ],
   parameters: {
     docs: {

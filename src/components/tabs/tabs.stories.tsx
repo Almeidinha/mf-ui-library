@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CardFrame } from "components/shared-styled-components";
 import { Body } from "components/typography";
 import { useArgs } from "storybook/internal/preview-api";

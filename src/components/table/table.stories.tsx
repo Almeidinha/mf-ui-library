@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker/locale/pt_BR";
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   createColumnHelper,
   flexRender,

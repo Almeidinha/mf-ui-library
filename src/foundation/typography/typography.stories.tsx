@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card } from "components/card/card";
 import { DataTable, type DataTableColumn } from "components/data-table";
 import {

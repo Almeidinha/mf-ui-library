@@ -24,7 +24,7 @@ const ValueLabel = styled(Label)`
   padding-left: ${Padding.xs};
 `;
 
-// eslint-disable-next-line comma-spacing
+
 const OptionComponentImpl = <T,>({
   active,
   selected,

@@ -3,12 +3,14 @@ import {
   FixedPos,
   Placement,
 } from "helpers/portal-position";
+import { DialogFocusContext } from "hooks/useDialogFocus";
 import { useRepositionOnScroll } from "hooks/useRepositionOnScroll";
 import {
   CSSProperties,
   ReactNode,
   RefObject,
   useCallback,
+  useContext,
   useLayoutEffect,
   useRef,
   useState,
@@ -47,6 +49,7 @@ export function MenuPortalLayer({
   matchAnchorWidth = true,
   children,
 }: MenuPortalLayerProps) {
+  const dialogId = useContext(DialogFocusContext);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   const [measured, setMeasured] = useState<MeasuredSize | null>(null);
@@ -161,12 +164,16 @@ export function MenuPortalLayer({
         top: layout.top,
         left: layout.left,
         width: layout.width,
-        zIndex: 1300,
+        zIndex: dialogId ? 20001 : 1300,
         boxSizing: "border-box",
       };
 
   const content = (
-    <div ref={setPanelRef} style={portalStyle}>
+    <div
+      ref={setPanelRef}
+      style={portalStyle}
+      data-mf-dialog-owner={dialogId ?? undefined}
+    >
       {children}
     </div>
   );

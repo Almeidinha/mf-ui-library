@@ -5,7 +5,18 @@ import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
 import { useControllableState } from "hooks/useControllableState";
-import { CSSProperties, FocusEvent, MouseEvent, ReactNode, useId } from "react";
+import {
+  cloneElement,
+  CSSProperties,
+  FocusEvent,
+  Fragment,
+  HTMLAttributes,
+  isValidElement,
+  MouseEvent,
+  ReactNode,
+  useEffect,
+  useId,
+} from "react";
 import styled, { css, keyframes, RuleSet } from "styled-components";
 
 type Position =
@@ -218,6 +229,33 @@ export const Tooltip: FC<TooltipProps> = ({
   const show = () => setOpen(true);
   const hide = () => setOpen(false);
 
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener("keydown", dismiss, true);
+    return () => document.removeEventListener("keydown", dismiss, true);
+  }, [isOpen, setOpen]);
+
+  const hasElementTrigger =
+    isValidElement<HTMLAttributes<HTMLElement>>(children) &&
+    children.type !== Fragment;
+  const trigger = hasElementTrigger
+    ? cloneElement(children, {
+        "aria-describedby":
+          [children.props["aria-describedby"], isOpen ? id : undefined]
+            .filter(Boolean)
+            .join(" ") || undefined,
+      })
+    : children;
+
   const handleBlur = (event: FocusEvent<HTMLSpanElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
       hide();
@@ -232,13 +270,22 @@ export const Tooltip: FC<TooltipProps> = ({
 
   return (
     <TooltipWrapper
-      aria-describedby={isOpen ? id : undefined}
-      onMouseEnter={show}
+      aria-describedby={!hasElementTrigger && isOpen ? id : undefined}
+      tabIndex={hasElementTrigger ? undefined : 0}
+      onMouseEnter={(event) => {
+        if (!event.defaultPrevented) {
+          show();
+        }
+      }}
       onMouseLeave={handleMouseLeave}
-      onFocus={show}
+      onFocus={(event) => {
+        if (!event.defaultPrevented) {
+          show();
+        }
+      }}
       onBlur={handleBlur}
     >
-      {children}
+      {trigger}
 
       <If is={isOpen}>
         <TooltipContainer $position={position} $width={width}>

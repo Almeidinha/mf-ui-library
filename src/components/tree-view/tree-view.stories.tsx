@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconMinor } from "components/icon";
 import { useArgs } from "storybook/internal/preview-api";
 

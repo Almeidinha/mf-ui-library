@@ -22,6 +22,7 @@ import {
 } from "./dataTableAdvancedFilters.shared";
 import {
   createDataTableDataSourceCache,
+  scopeDataTableDataSourceCache,
   serializeDataTableGetRowsParams,
 } from "./dataTableDataSource";
 import {
@@ -285,24 +286,42 @@ export function useDataTable<T extends Record<string, unknown>>(
   const [advancedFilters, setAdvancedFilters] = useState<
     DataTableAdvancedFilter[]
   >([]);
-  const [serverRows, setServerRows] = useState<T[]>(rows);
-  const [serverTotalRows, setServerTotalRows] = useState(rows.length);
+  const [serverResponse, setServerResponse] = useState(() => ({
+    dataSource,
+    rows,
+    totalRows: rows.length,
+  }));
+  const serverRows =
+    serverResponse.dataSource === dataSource ? serverResponse.rows : rows;
+  const serverTotalRows =
+    serverResponse.dataSource === dataSource
+      ? serverResponse.totalRows
+      : rows.length;
   const [loading, setLoading] = useState(() => Boolean(dataSource));
   const requestVersionRef = useRef(0);
-  const pendingRequestsRef = useRef<
-    Map<string, Promise<DataTableGetRowsResponse<T>>>
-  >(new Map());
+  const requestScope = useMemo(
+    () => ({
+      dataSource,
+      pendingRequests: new Map<string, Promise<DataTableGetRowsResponse<T>>>(),
+    }),
+    [dataSource],
+  );
 
   const defaultDataSourceCache = useMemo(
     () =>
-      isServerData
+      dataSource
         ? createDataTableDataSourceCache<T>({
             ttl: dataSourceCacheTtl,
           })
         : null,
-    [dataSourceCacheTtl, isServerData],
+    [dataSourceCacheTtl, dataSource],
   );
-  const dataSourceCache = providedDataSourceCache ?? defaultDataSourceCache;
+  const dataSourceCache = useMemo(() => {
+    const cache = providedDataSourceCache ?? defaultDataSourceCache;
+    return dataSource && cache
+      ? scopeDataTableDataSourceCache(cache, dataSource)
+      : null;
+  }, [dataSource, providedDataSourceCache, defaultDataSourceCache]);
   const isSearchPending = isServerData && search !== debouncedSearch;
 
   const [internalSortField, setInternalSortField] = useState<string | null>(
@@ -326,7 +345,8 @@ export function useDataTable<T extends Record<string, unknown>>(
     () => defaultPinnedState,
   );
 
-  const sortField = controlledSortField ?? internalSortField;
+  const sortField =
+    controlledSortField !== undefined ? controlledSortField : internalSortField;
   const sortDirection = controlledSortDirection ?? internalSortDirection;
   const selectedKeys = selectedRows ?? internalSelectedKeys;
   const selectedKeySet = useMemo(() => new Set(selectedKeys), [selectedKeys]);
@@ -379,13 +399,13 @@ export function useDataTable<T extends Record<string, unknown>>(
   ]);
 
   const setSort = (nextField: string | null, nextDirection: SortDirection) => {
-    if (onSortChange) {
-      onSortChange(nextField, nextDirection);
-      return;
+    if (controlledSortField === undefined) {
+      setInternalSortField(nextField);
     }
-
-    setInternalSortField(nextField);
-    setInternalSortDirection(nextDirection);
+    if (controlledSortDirection === undefined) {
+      setInternalSortDirection(nextDirection);
+    }
+    onSortChange?.(nextField, nextDirection);
   };
 
   const setPage = (nextPage: number) => {
@@ -626,7 +646,7 @@ export function useDataTable<T extends Record<string, unknown>>(
       searchText: searchableColumns
         .map((column) => normalizeSearchValue(getColumnRawValue(row, column)))
         .filter(Boolean)
-      .join(" "),
+        .join(" "),
     }));
   }, [isServerData, rows, searchable, searchableColumns]);
 
@@ -701,13 +721,12 @@ export function useDataTable<T extends Record<string, unknown>>(
   const sourceRows = isServerData
     ? (cachedServerResponse?.rows ?? serverRows)
     : rows;
-  const resolvedLoading = isServerData ? loading && !cachedServerResponse : false;
+  const resolvedLoading = isServerData
+    ? (loading || serverResponse.dataSource !== dataSource) &&
+      !cachedServerResponse
+    : false;
 
   useEffect(() => {
-    if (!dataSource) {
-      return;
-    }
-
     requestVersionRef.current += 1;
   }, [dataSource, serverQuery]);
 
@@ -719,9 +738,7 @@ export function useDataTable<T extends Record<string, unknown>>(
     const requestKey = serializeDataTableGetRowsParams(serverQuery);
     const requestVersion = requestVersionRef.current;
     const abortController =
-      typeof AbortController === "undefined"
-        ? null
-        : new AbortController();
+      typeof AbortController === "undefined" ? null : new AbortController();
     const params: DataTableGetRowsParams = abortController
       ? {
           ...serverQuery,
@@ -729,7 +746,7 @@ export function useDataTable<T extends Record<string, unknown>>(
         }
       : serverQuery;
 
-    const existingRequest = pendingRequestsRef.current.get(requestKey);
+    const existingRequest = requestScope.pendingRequests.get(requestKey);
     const request =
       existingRequest ??
       dataSource
@@ -739,35 +756,50 @@ export function useDataTable<T extends Record<string, unknown>>(
           totalRows: response.totalRows,
         }))
         .finally(() => {
-          pendingRequestsRef.current.delete(requestKey);
+          if (requestScope.pendingRequests.get(requestKey) === request) {
+            requestScope.pendingRequests.delete(requestKey);
+          }
         });
 
-    pendingRequestsRef.current.set(requestKey, request);
+    requestScope.pendingRequests.set(requestKey, request);
 
+    let active = true;
     request
       .then((response) => {
-        dataSourceCache?.set(serverQuery, response);
-
-        if (requestVersionRef.current !== requestVersion) {
+        if (!active || requestVersionRef.current !== requestVersion) {
           return;
         }
+        dataSourceCache?.set(serverQuery, response);
 
-        setServerRows(response.rows);
-        setServerTotalRows(response.totalRows);
+        setServerResponse({ dataSource, ...response });
         setLoading(false);
       })
       .catch(() => {
-        if (requestVersionRef.current !== requestVersion) {
+        if (!active || requestVersionRef.current !== requestVersion) {
           return;
         }
 
+        setServerResponse((previous) =>
+          previous.dataSource === dataSource
+            ? previous
+            : { dataSource, rows: [], totalRows: 0 },
+        );
         setLoading(false);
       });
 
     return () => {
+      active = false;
+      requestScope.pendingRequests.delete(requestKey);
       abortController?.abort();
     };
-  }, [cachedServerResponse, dataSource, dataSourceCache, isSearchPending, serverQuery]);
+  }, [
+    cachedServerResponse,
+    dataSource,
+    dataSourceCache,
+    isSearchPending,
+    serverQuery,
+    requestScope,
+  ]);
 
   const filteredRows = useMemo(() => {
     if (isServerData) {

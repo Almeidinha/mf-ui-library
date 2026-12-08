@@ -24,11 +24,13 @@
     "build-storybook": "storybook build",
     "test": "vitest run --project unit",
     "test:storybook": "vitest run --project storybook",
-    "lint": "tsc && eslint --cache '{src,scripts}/**/*.{js,ts,tsx}'",
-    "lint:all": "set -o pipefail; npm run lint",
-    "lint:fix": "npm run lint:format && tsc && eslint --fix --cache 'src/**/*.{js,ts,tsx}'",
-    "lint:fix:all": "set -o pipefail; npm run lint fix",
-    "lint:format": "prettier --write '**/*.{js,ts,tsx}'"
+    "lint": "tsc --noEmit && eslint --cache .",
+    "lint:all": "npm run lint",
+    "lint:fix": "eslint --fix --cache . && tsc --noEmit",
+    "lint:fix:all": "npm run lint:fix",
+    "lint:format": "prettier --write \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
+    "typecheck": "tsc --noEmit",
+    "test:lint": "node scripts/check-eslint-config.mjs"
   },
   "publishConfig": {
     "access": "public"
@@ -103,10 +105,5 @@
     "uuid": "^13.0.0",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.0.18"
-  },
-  "eslintConfig": {
-    "extends": [
-      "plugin:storybook/recommended"
-    ]
   }
 }

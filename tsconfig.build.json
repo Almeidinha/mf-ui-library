@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "declarationDir": "dist",
+    "outDir": "dist",
+    "types": ["react", "react-dom"]
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/**/*.stories.*",
+    "src/**/*.test.*",
+    "src/**/*.spec.*"
+  ]
+}

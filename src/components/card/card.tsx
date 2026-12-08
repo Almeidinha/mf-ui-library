@@ -7,7 +7,7 @@ import { If } from "helpers/nothing";
 import { isDefined, isEmpty } from "helpers/safe-navigation";
 import { getOtherChildren, getSlot, getSlots } from "helpers/slots";
 import { toKebabCase } from "helpers/strings";
-import { HTMLAttributes } from "react";
+import { HTMLAttributes, useId } from "react";
 import styled from "styled-components";
 
 import {
@@ -49,6 +49,7 @@ export const Card: FC<ICardProps, SubComponents> = ({
   "aria-labelledby": ariaLabelledBy,
   ...htmlProps
 }) => {
+  const reactId = useId();
   const sections = getSlots(CardSectionSlot, children);
   const controls = getSlot(CardControlsSlot, children);
   const headingAction = getSlot(CardHeadingActionSlot, children);
@@ -56,7 +57,7 @@ export const Card: FC<ICardProps, SubComponents> = ({
   const otherChildren = getOtherChildren(children);
 
   const headingId = isDefined(heading)
-    ? `card-${toKebabCase(heading)}`
+    ? `card-${toKebabCase(heading)}-${reactId}`
     : undefined;
 
   const hasSections = !isEmpty(sections);

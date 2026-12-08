@@ -365,9 +365,13 @@ export const ControlsExample: Story = {
         >
           <InputField.Controls>
             <Flex justify="space-between" style={{ width: Padding.xll }}>
-              <div onClick={onLike}>️👍</div>
+              <button type="button" onClick={onLike} aria-label="Like">
+                👍
+              </button>
               <div>/</div>
-              <div onClick={onDislike}>👎️</div>
+              <button type="button" onClick={onDislike} aria-label="Dislike">
+                👎
+              </button>
             </Flex>
           </InputField.Controls>
         </InputField>

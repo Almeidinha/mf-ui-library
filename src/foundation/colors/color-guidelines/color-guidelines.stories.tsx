@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { AlertBanner } from "components/alert-banner";
 import { Card } from "components/card";
 import { Flex } from "components/layout";
@@ -179,7 +179,7 @@ const DocsContent = () => {
   const semanticColors = theme.semanticColors;
 
   const textPalettes = useMemo(
-    () => [
+    (): CategoryProps["subCategories"] => [
       {
         name: "Core",
         palette: {
@@ -220,7 +220,7 @@ const DocsContent = () => {
   );
 
   const iconPalettes = useMemo(
-    () => [
+    (): CategoryProps["subCategories"] => [
       {
         name: "Core",
         palette: {

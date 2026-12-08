@@ -6,7 +6,7 @@ import { OptionMultiLevelComponent } from "./option-multiLevel";
 
 // TODO: we may remove these two functions and use the components directly in the Menu component,
 // but for now we will keep them for better readability and separation of concerns.
-// eslint-disable-next-line comma-spacing
+
 const MenuRowInner = <T,>({
   index,
   style,
@@ -42,7 +42,7 @@ export const MenuRow = MenuRowInner as <T>(
   props: IMenuRowProps<T>,
 ) => JSX.Element;
 
-// eslint-disable-next-line comma-spacing
+
 const MenuRowWithMultiLevelsInner = <T,>({
   index,
   style,

@@ -59,7 +59,7 @@ function buildPathIndex<T>(
   return index;
 }
 
-// eslint-disable-next-line comma-spacing
+
 export const MenuListExpanded = <T,>({
   options,
   value,

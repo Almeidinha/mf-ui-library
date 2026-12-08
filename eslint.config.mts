@@ -1,38 +1,54 @@
+import { fileURLToPath } from "node:url";
+
 import js from "@eslint/js";
-import globals from "globals";
-import tseslint from "typescript-eslint";
 import { defineConfig } from "eslint/config";
-import jsxA11y from "eslint-plugin-jsx-a11y";
-import simpleImportSort from "eslint-plugin-simple-import-sort";
 import importPlugin from "eslint-plugin-import";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
+import storybook from "eslint-plugin-storybook";
+import globals from "globals";
+import tseslint from "typescript-eslint";
+
+const codeFiles = ["**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"];
+const typeScriptFiles = ["**/*.{ts,mts,cts,tsx}"];
+const testFiles = [
+  "**/*.{test,spec}.{js,jsx,ts,tsx}",
+  "**/__tests__/**/*.{js,jsx,ts,tsx}",
+  "**/vitest.setup.ts",
+];
+const storyFiles = ["**/*.{stories,story}.{js,jsx,mjs,cjs,ts,tsx}"];
+const toolingFiles = [
+  "scripts/**/*.{js,mjs,cjs,ts,mts,cts}",
+  "*.{js,mjs,cjs,ts,mts,cts}",
+  ".storybook/**/*.{js,mjs,cjs,ts,mts,cts}",
+];
 
 export default defineConfig([
   {
-    ignores: ["vitest.config.ts"],
+    name: "generated-files",
+    ignores: [
+      "**/node_modules/**",
+      "dist/**",
+      "storybook-static/**",
+      "coverage/**",
+      ".pnpm-store/**",
+      ".vite/**",
+    ],
   },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  ...tseslint.configs.recommendedTypeChecked,
-
-  react.configs.flat.recommended,
-  react.configs.flat["jsx-runtime"],
-  reactHooks.configs.flat.recommended,
+  { files: codeFiles, extends: [js.configs.recommended] },
   {
-    plugins: {
-      "@typescript-eslint": tseslint.plugin,
-      "jsx-a11y": jsxA11y,
-      "simple-import-sort": simpleImportSort,
-      import: importPlugin,
-    },
-    settings: {
-      react: {
-        version: "detect",
+    name: "typed-typescript",
+    files: typeScriptFiles,
+    extends: [tseslint.configs.recommendedTypeChecked],
+    languageOptions: {
+      parserOptions: {
+        project: "./tsconfig.eslint.json",
+        tsconfigRootDir: fileURLToPath(new URL(".", import.meta.url)),
       },
     },
     rules: {
-      // --- TYPESCRIPT ---
       "no-unused-vars": "off",
       "@typescript-eslint/naming-convention": [
         "error",
@@ -53,33 +69,46 @@ export default defineConfig([
           ignoreRestSiblings: true,
         },
       ],
-
+    },
+  },
+  // Apply our hook rules after Storybook's preset so they remain enabled.
+  ...storybook.configs["flat/recommended"],
+  {
+    name: "react-and-library-rules",
+    files: codeFiles,
+    extends: [
+      react.configs.flat.recommended,
+      react.configs.flat["jsx-runtime"],
+      reactHooks.configs.flat.recommended,
+      jsxA11y.flatConfigs.recommended,
+    ],
+    plugins: {
+      "simple-import-sort": simpleImportSort,
+      import: importPlugin,
+    },
+    settings: { react: { version: "detect" } },
+    languageOptions: { globals: globals.browser },
+    rules: {
       // --- GENERAL ---
       "array-callback-return": "error",
-      "brace-style": ["error", "1tbs"],
-      "comma-spacing": ["error", { before: false, after: true }],
       curly: "error",
       eqeqeq: ["error", "smart"],
       "getter-return": "error",
       "jsx-a11y/alt-text": "error",
-      "keyword-spacing": ["error", { before: true, after: true }],
-      "max-len": ["error", { code: 185, ignoreStrings: true }],
       "no-bitwise": "error",
       "no-caller": "error",
       "no-debugger": "error",
       "no-eval": "error",
       "no-fallthrough": "error",
       "no-invalid-this": "error",
-      "no-multiple-empty-lines": "error",
       "no-new-wrappers": "error",
       "no-redeclare": "error",
       "no-throw-literal": "error",
-      "no-trailing-spaces": "error",
       "no-unused-labels": "error",
       "no-useless-computed-key": "error",
       "no-useless-escape": "error",
       "no-var": "error",
-      "prefer-const": "error",
+      "prefer-const": "warn",
       radix: "error",
 
       // --- REACT ---
@@ -98,7 +127,7 @@ export default defineConfig([
       "import/newline-after-import": "error",
       "import/no-duplicates": "error",
 
-      // Esxtras
+      // --- COMPONENTS ---
       "react/no-array-index-key": "error",
       "react/display-name": "error",
       "react/no-danger": "error",
@@ -114,58 +143,22 @@ export default defineConfig([
         { ignoreClassFields: true, destructureInSignature: "always" },
       ],
       "react/no-unstable-nested-components": "error",
+      "jsx-a11y/control-has-associated-label": "error",
     },
   },
   {
-    files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
-    plugins: {
-      js,
-      "jsx-a11y": jsxA11y,
-    },
-    extends: ["js/recommended"],
-    rules: {
-      "no-unused-vars": "off",
-    },
-    languageOptions: {
-      globals: globals.browser,
-      parserOptions: {
-        projectService: {
-          allowDefaultProject: [
-            "./eslint.config.mts",
-            "./tsup.config.ts",
-            "./vitest.config.ts",
-            "./vitest.setup.ts",
-          ],
-        },
-        tsconfigRootDir: __dirname,
-        ecmaFeatures: {
-          jsx: true,
-        },
-      },
-    },
+    name: "node-tooling",
+    files: toolingFiles,
+    languageOptions: { globals: globals.node },
   },
   {
-    files: [
-      "**/*.{test,spec}.{js,jsx,ts,tsx}",
-      "**/__tests__/**/*.{js,jsx,ts,tsx}",
-      "vitest.setup.ts",
-    ],
-    languageOptions: {
-      globals: {
-        ...globals.jest,
-        ...globals.vitest,
-      },
-    },
+    name: "vitest-globals",
+    files: testFiles,
+    languageOptions: { globals: globals.vitest },
   },
   {
-    files: ["vitest.config.ts"],
-    languageOptions: {
-      parserOptions: {
-        projectService: {
-          allowDefaultProject: ["./vitest.config.ts"],
-        },
-        tsconfigRootDir: __dirname,
-      },
-    },
+    name: "allow-let-in-tests-and-stories",
+    files: [...testFiles, ...storyFiles],
+    rules: { "prefer-const": "off" },
   },
 ]);

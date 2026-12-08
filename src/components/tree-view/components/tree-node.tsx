@@ -214,16 +214,16 @@ export const TreeNode = ({
       id={treeItemId}
       aria-labelledby={labelId}
       aria-describedby={
-        node.helpfulMessage
-          ? messageId
-          : hasLoadError
-            ? errorMessageId
-            : undefined
+        [
+          node.helpfulMessage ? messageId : undefined,
+          hasLoadError ? errorMessageId : undefined,
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined
       }
       aria-disabled={node.disabled || undefined}
       aria-expanded={node.isParent ? expanded : undefined}
       aria-busy={isLoading || undefined}
-      aria-invalid={hasLoadError || undefined}
       aria-checked={
         isRichTreeView
           ? checkState === CheckboxState.INDETERMINATE

@@ -15,6 +15,22 @@ describe("Card", () => {
     expect(screen.getByText("Contents")).toBeInTheDocument();
   });
 
+  it("uses unique heading IDs for cards with the same title", () => {
+    render(
+      <>
+        <Card heading="Summary">One</Card>
+        <Card heading="Summary">Two</Card>
+      </>,
+    );
+    const headings = screen.getAllByRole("heading", { name: "Summary" });
+    expect(headings[0].id).not.toBe(headings[1].id);
+    screen
+      .getAllByRole("region", { name: "Summary" })
+      .forEach((region, index) => {
+        expect(region).toHaveAttribute("aria-labelledby", headings[index].id);
+      });
+  });
+
   it("renders without the heading", () => {
     render(<Card>Contents</Card>);
 

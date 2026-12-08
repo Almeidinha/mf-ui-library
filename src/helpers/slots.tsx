@@ -61,7 +61,7 @@ export class StylableSlot extends Slot<HTMLAttributes<HTMLDivElement>> {
  * New function-slot factory base.
  * Optional to use, but supported.
  */
-// eslint-disable-next-line comma-spacing
+
 export const FunctionSlot = (<T,>(props: PropsWithChildren<T>) => {
   return props.children;
 }) as SlotComponent;

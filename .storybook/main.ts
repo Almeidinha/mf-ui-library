@@ -10,7 +10,7 @@ const config: StorybookConfig = {
     "@storybook/addon-docs",
   ],
   framework: "@storybook/react-vite",
-  async viteFinal(config) {
+  viteFinal(config) {
     return {
       ...config,
       plugins: [

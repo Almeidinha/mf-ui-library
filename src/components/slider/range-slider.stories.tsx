@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
 import { Body } from "components/typography";
 import { Gap } from "foundation/spacing";
@@ -139,7 +139,7 @@ export const Primary: Story = {
   },
 };
 
-export const withGraph: Story = {
+export const WithGraph: Story = {
   render: function Render(args) {
     const [, updateArgs] = useArgs<RangeSliderProps>();
 

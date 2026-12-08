@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
 import { BodyLarge } from "components/typography";
 import { Gap } from "foundation/spacing";

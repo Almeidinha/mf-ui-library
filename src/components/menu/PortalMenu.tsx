@@ -1,7 +1,14 @@
 import { IOption } from "components/select";
 import { Slide } from "components/transitions";
 import { useRepositionOnScroll } from "hooks";
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { DialogFocusContext } from "hooks/useDialogFocus";
+import React, {
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import styled from "styled-components";
 
@@ -72,6 +79,7 @@ export const PortalMenu = ({
   viewportPadding = 4,
   onSelect,
 }: PortalMenuProps) => {
+  const dialogId = useContext(DialogFocusContext);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const [measured, setMeasured] = useState<{
     width: number;
@@ -167,6 +175,8 @@ export const PortalMenu = ({
     <Slide in={open} mountOnEnter unmountOnExit>
       <PortalFrame
         ref={panelRef}
+        data-mf-dialog-owner={dialogId ?? undefined}
+        style={dialogId ? { zIndex: 20001 } : undefined}
         $top={pos.top}
         $left={pos.left}
         $width={width}

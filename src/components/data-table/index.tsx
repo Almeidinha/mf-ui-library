@@ -1,5 +1,9 @@
 export * from "./data-table";
-export * from "./dataTableDataSource";
+export {
+  createDataTableDataSourceCache,
+  DEFAULT_DATA_TABLE_DATA_SOURCE_CACHE_TTL,
+  serializeDataTableGetRowsParams,
+} from "./dataTableDataSource";
 export {
   type DataTableAction,
   type DataTableColumn,

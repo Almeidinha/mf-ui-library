@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
 import { Body, Label } from "components/typography";
 import { Gap } from "foundation/spacing";
@@ -15,7 +15,7 @@ const meta = {
     docs: {
       description: {
         component: `
-Alert Banners inform users about important changes or persistent conditions.  
+Alert Banners inform users about important changes or persistent conditions.
 Switches allow users to toggle a setting on or off.
 They are commonly used to control features, preferences, or system states that can be enabled or disabled.
 

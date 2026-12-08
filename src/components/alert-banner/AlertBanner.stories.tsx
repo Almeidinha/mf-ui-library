@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "components/molecules";
 import { Body, Heading3 } from "components/typography";
 import { Margin } from "foundation/spacing";
@@ -30,7 +30,7 @@ const meta: Meta<AlertBannerStoryArgs> = {
     docs: {
       description: {
         component: `
-Alert Banners inform users about important changes or persistent conditions.  
+Alert Banners inform users about important changes or persistent conditions.
 Use this component if you need to communicate to users in a prominent way.
 
 ---

@@ -96,7 +96,7 @@ function computeSubmenuPosition(args: {
   return { top, left, maxHeight };
 }
 
-// eslint-disable-next-line comma-spacing
+
 const OptionMultiLevelExpandedComponentImpl = <T,>({
   selected,
   labelComponent,

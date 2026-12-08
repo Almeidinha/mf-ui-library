@@ -37,7 +37,7 @@ const Container = styled.div<{ disabled?: boolean }>`
  *
  * TODO: IMPLEMENT LOADING STATE
  */
-// eslint-disable-next-line comma-spacing
+
 const SelectImpl = <T,>(
   {
     className,

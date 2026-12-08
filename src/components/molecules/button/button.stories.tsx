@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Icon } from "components/icon";
 import { InputField, InputText } from "components/input-field";
 import { Flex } from "components/layout";
@@ -97,7 +97,7 @@ import { Button } from './index'
 <Button primary label="SOME-label-HERE" />
 \`\`\`
 
-## Properties 
+## Properties
 
 The Buttons accepts the same properties as a normal button and has some additional ones.
 
@@ -107,7 +107,7 @@ The available optional properties are as follows, try them out in the editable c
 | ----------    | ---------      | -------------------------------------------------------------------- |
 |  IconPrefix?  |  Icon          | It will add the given Icon before the text                           |
 |  IconSuffix?  |  Icon          | It will add the given Icon after the text                            |
-|  loading?     |  boolean       | Replaces the text for a loading icon                                 |  
+|  loading?     |  boolean       | Replaces the text for a loading icon                                 |
 |  size ?       |  small / large | Changes the size of the button. Leave it empty for the default size  |
 |  type ?       |  string        | Changes the type of the button. Leave it empty for the default type  |
 

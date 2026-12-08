@@ -1,18 +1,10 @@
 import { Overlay } from "components/overlay";
 import { Surface } from "foundation/colors";
 import { shadowXl } from "foundation/shadows";
-import { useKeyDown } from "hooks";
-import React, {
-  HTMLAttributes,
-  ReactNode,
-  useEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { DialogFocusContext, useDialogFocus } from "hooks/useDialogFocus";
+import React, { HTMLAttributes, ReactNode, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
-
-const ESC_KEYS = ["Escape", "Esc"] as const;
 
 const grow = keyframes`
   from { transform: scale(.96); opacity: .96; }
@@ -89,7 +81,7 @@ export interface ModalBaseProps extends HTMLAttributes<HTMLDivElement> {
   "aria-label"?: string;
 
   /** Optional focus target when opening */
-  initialFocusRef?: React.RefObject<HTMLElement>;
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
 
   /** Portal support */
   usePortal?: boolean;
@@ -151,43 +143,19 @@ export function ModalBase({
   ...rest
 }: ModalBaseProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const previousActiveElementRef = useRef<HTMLElement | null>(null);
 
   const resolvedMaxWidth = useMemo(() => resolveMaxWidth(maxWidth), [maxWidth]);
 
-  useKeyDown(
-    ESC_KEYS,
-    (e) => {
-      e.preventDefault?.();
-      e.stopPropagation?.();
-      onClose();
-    },
-    { enabled: open && closeOnEsc },
-  );
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (typeof document !== "undefined") {
-      previousActiveElementRef.current =
-        document.activeElement as HTMLElement | null;
-    }
-
-    const raf = requestAnimationFrame(() => {
-      initialFocusRef?.current?.focus?.();
-
-      if (!initialFocusRef?.current) {
-        panelRef.current?.focus?.();
+  const dialogId = useDialogFocus({
+    enabled: open,
+    surfaceRef: panelRef,
+    onEscape: () => {
+      if (closeOnEsc) {
+        onClose();
       }
-    });
-
-    return () => {
-      cancelAnimationFrame(raf);
-      previousActiveElementRef.current?.focus?.();
-    };
-  }, [open, initialFocusRef]);
+    },
+    initialFocus: () => initialFocusRef?.current ?? panelRef.current,
+  });
 
   if (!open) {
     return null;
@@ -231,7 +199,9 @@ export function ModalBase({
         $fullScreen={fullScreen}
         $scroll={scroll}
       >
-        {children}
+        <DialogFocusContext.Provider value={dialogId}>
+          {children}
+        </DialogFocusContext.Provider>
       </ModalFrame>
     </Overlay>
   );

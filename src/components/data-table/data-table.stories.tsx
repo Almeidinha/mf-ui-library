@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker/locale/pt_BR";
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import { Label } from "components/typography";
@@ -798,7 +798,7 @@ const columnSpanColumns: DataTableColumn<ColumnSpanStoryRow>[] = [
 
 const meta = {
   title: "Components/DataTable",
-  component: DataTable,
+  component: DataTable<PersonRow>,
 
   args: {
     rows: [],
@@ -1195,10 +1195,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof DataTable>;
+} satisfies Meta<typeof DataTable<PersonRow>>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story<T extends Record<string, unknown> = PersonRow> = StoryObj<typeof DataTable<T>>;
 
 export const Primary: Story = {
   args: {
@@ -1267,7 +1267,7 @@ export const FixedWidth: Story = {
   },
 };
 
-export const ResponsiveColumnSizing: Story = {
+export const ResponsiveColumnSizing: Story<ResponsiveSizingStoryRow> = {
   args: {
     layoutMode: "responsive",
     showCellBorders: true,
@@ -1313,7 +1313,7 @@ export const ResponsiveColumnSizing: Story = {
   },
 };
 
-export const OverflowModes: Story = {
+export const OverflowModes: Story<OverflowStoryRow> = {
   args: {
     layoutMode: "responsive",
     striped: false,
@@ -1358,7 +1358,7 @@ export const OverflowModes: Story = {
   },
 };
 
-export const RowSpanComplex: Story = {
+export const RowSpanComplex: Story<RowSpanStoryRow> = {
   args: {
     rowGrouping: {
       field: "portfolio",
@@ -1407,7 +1407,7 @@ export const RowSpanComplex: Story = {
   },
 };
 
-export const ColumnSpanComplex: Story = {
+export const ColumnSpanComplex: Story<ColumnSpanStoryRow> = {
   args: {
     rowGrouping: {
       field: "quarter",
@@ -1458,7 +1458,7 @@ export const ColumnSpanComplex: Story = {
   },
 };
 
-export const CellSpans: Story = {
+export const CellSpans: Story<SpanStoryRow> = {
   args: {
     rowGrouping: {
       field: "region",

@@ -46,7 +46,9 @@ describe("DatePicker", () => {
       render(
         <DatePicker>
           <DatePicker.Controls>
-            <div onClick={handleClick}>Hello</div>
+            <button type="button" onClick={handleClick}>
+              Hello
+            </button>
           </DatePicker.Controls>
         </DatePicker>,
       );

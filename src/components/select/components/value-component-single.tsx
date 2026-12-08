@@ -3,7 +3,7 @@ import { JSX, memo } from "react";
 import { IValueComponentSingleProps, SelectLabelComponent } from "../types";
 import { SelectLabel } from "./helpers";
 
-// eslint-disable-next-line comma-spacing
+
 const ValueComponentSingleImpl = <T,>({
   option,
   labelComponent = SelectLabel,

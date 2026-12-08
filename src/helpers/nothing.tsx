@@ -20,7 +20,7 @@ interface IIfProps<T> {
   is: T;
 }
 
-// eslint-disable-next-line comma-spacing
+
 export const If = <T,>({ is, children }: PropsWithChildren<IIfProps<T>>) => {
   return maybeRender<T>(is, children);
 };

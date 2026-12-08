@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flag } from "components/flag";
 import { CountryList } from "components/flag/helpers/country-codes";
 import { CountryCodes } from "components/flag/types";
@@ -338,7 +338,7 @@ import { select } from './index'
 
 ## API
 ### \`Select : ISelectProps<T>\`
-  
+
 | Prop                                   | Type                                                                | Description                                                           |
 | -------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | \`className?\`                         | \`string\`                                                          | A Class name to be added to the wrapper                               |

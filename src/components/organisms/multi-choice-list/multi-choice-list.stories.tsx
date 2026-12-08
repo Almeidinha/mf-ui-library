@@ -1,6 +1,4 @@
-/* eslint-disable no-unused-vars */
-
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules";
 import { BodyLarge, Caption } from "components/typography";

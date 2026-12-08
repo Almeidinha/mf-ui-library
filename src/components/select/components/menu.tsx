@@ -46,7 +46,7 @@ const MenuFooterSpacer = styled.div`
   height: ${MENU_BOTTOM_SPACER}px;
 `;
 
-// eslint-disable-next-line comma-spacing
+
 export const Menu = <T,>(props: MenuComponentProps<T>) => {
   const {
     rowHeight = DEFAULT_ROW_HEIGHT,

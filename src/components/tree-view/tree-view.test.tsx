@@ -222,6 +222,30 @@ describe("TreeView Tests", () => {
     expect(screen.queryByText("Brasil")).not.toBeInTheDocument();
   });
 
+  it("describes load failures alongside helpful text without unsupported ARIA", async () => {
+    const loadChildren = vi.fn().mockRejectedValue(new Error("Unavailable"));
+    render(
+      <TreeView
+        nodes={[
+          {
+            id: "parent",
+            label: "Parent",
+            hasChildren: true,
+            helpfulMessage: "Choose a child",
+          },
+        ]}
+        loadChildren={loadChildren}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Parent" }));
+    await screen.findByText("Failed to load. Try expanding again.");
+    const item = screen.getByRole("treeitem", { name: "Parent" });
+    expect(item).not.toHaveAttribute("aria-invalid");
+    expect(item).toHaveAccessibleDescription(
+      "Choose a child Failed to load. Try expanding again.",
+    );
+  });
+
   it("uses ariaLabel when provided", () => {
     render(
       <TreeView

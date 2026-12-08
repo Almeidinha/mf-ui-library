@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconMinor } from "components/icon";
 import { Box, Container, Flex } from "components/layout";
 import { Button, SimpleMenu, SimpleMenuItem } from "components/molecules";

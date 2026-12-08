@@ -21,10 +21,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: ".nvmrc"
           registry-url: "https://registry.npmjs.org/"
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test:lint
       - run: pnpm test
       - run: pnpm build
       - run: pnpm publish --no-git-checks
