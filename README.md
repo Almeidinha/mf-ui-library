@@ -127,10 +127,22 @@ the release tag you intend to publish, rather than all local tags.
 
 ### Authentication and verification
 
-The workflow authenticates using the repository's `MF_UI_PUBLISH_TOKEN` GitHub Actions
-secret. It must contain a valid npm token authorized to publish this package and
-compatible with the package's two-factor authentication settings. A secret with
-that name is configured; its validity and permissions must be maintained.
+The workflow uses [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+with GitHub Actions OIDC. It grants `id-token: write`, installs npm 11 (trusted
+publishing requires npm 11.5.1 or later), and runs `npm publish`. No stored npm
+token is used for publishing.
+
+In the npm package settings, configure an active GitHub Actions trusted publisher:
+
+- Organization or user: `Almeidinha`
+- Repository: `mf-ui-library`
+- Workflow filename: `publish.yml` (without the directory path)
+- Environment: leave blank; this workflow does not declare a GitHub environment
+- Allowed actions: enable direct publishing with `npm publish`
+
+If npm marks the publisher as expired, delete that expired configuration and add
+a new one with the values above. The package can keep its setting that requires
+2FA and disallows bypass-2FA tokens.
 
 After pushing the tag, check the **Publish** run in the repository's **Actions**
 tab. Once it succeeds, verify the release:

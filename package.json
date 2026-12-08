@@ -105,5 +105,9 @@
     "uuid": "^13.0.0",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.0.18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Almeidinha/mf-ui-library.git"
   }
 }
