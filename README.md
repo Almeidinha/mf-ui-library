@@ -93,24 +93,56 @@ pnpm build-storybook
 
 ## Publishing
 
-This repo is set up to publish to npm through GitHub Actions when you push a
-version tag matching `v*.*.*`.
+Releases are published to npm by the [Publish workflow](.github/workflows/publish.yml)
+when a version tag matching `v*.*.*` is pushed to GitHub. Pushing commits to `main`
+does not publish a release. The commit message does not trigger publishing.
 
-Typical release flow:
+The workflow installs dependencies from the frozen lockfile, runs typechecking,
+ESLint, lint configuration checks, and unit tests, then builds the library and
+publishes `@almeidinha/mf-ui` with public access. The package includes `dist/`,
+with ESM, CommonJS, and TypeScript declarations.
+
+### Release steps
+
+1. Update `package.json` to a new, unpublished version. For future minor releases,
+   run `pnpm version minor --no-git-tag-version`. The current release has already
+   been bumped to `2.1.0`, so skip this step when releasing it.
+2. Commit the version change and any release changes, then tag that commit.
+3. Push the commit and the specific release tag to trigger publishing.
+
+For the current `2.1.0` release, after reviewing and committing the other changes:
 
 ```bash
-pnpm version 2.0.1 --no-git-tag-version
-git add package.json pnpm-lock.yaml
-git commit -m "release: v2.0.1"
-git tag v2.0.1
-git push origin main --tags
+git add package.json README.md
+git commit -m "release: v2.1.0"
+git tag v2.1.0
+git push origin main
+git push origin v2.1.0
 ```
 
-Notes:
+For future releases, replace `2.1.0` in the commit message and tag with the version
+in `package.json`. Commit `pnpm-lock.yaml` too if dependency changes updated it;
+a package version bump alone does not require a pnpm lockfile change. Push only
+the release tag you intend to publish, rather than all local tags.
 
-- The npm package version in `package.json` and the git tag should match.
-- GitHub Actions will only publish on pushed version tags, not on every commit.
-- Republishing the same npm version is not allowed, so bump the version first.
+### Authentication and verification
+
+The workflow authenticates using the repository's `NPM_TOKEN` GitHub Actions
+secret. It must contain a valid npm token authorized to publish this package and
+compatible with the package's two-factor authentication settings. A secret with
+that name is configured; its validity and permissions must be maintained.
+
+After pushing the tag, check the **Publish** run in the repository's **Actions**
+tab. Once it succeeds, verify the release:
+
+```bash
+pnpm view @almeidinha/mf-ui@2.1.0 version
+```
+
+The tag must match the package version (`v2.1.0` for `2.1.0`). npm does not allow
+republishing an existing version. If validation or publishing fails, inspect the
+workflow logs before creating another release; first check whether the version
+was already published.
 
 ## Testing
 
