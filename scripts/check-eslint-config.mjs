@@ -2,7 +2,17 @@ import assert from "node:assert/strict";
 
 import { ESLint } from "eslint";
 
-const eslint = new ESLint({ cache: false });
+// These probes lint multiple in-memory versions of the same file. CI's
+// single-run optimization can reuse the on-disk AST instead of the probe text.
+// Keep watch-style parsing for this harness; normal linting stays optimized.
+const eslint = new ESLint({
+  cache: false,
+  overrideConfig: {
+    languageOptions: {
+      parserOptions: { disallowAutomaticSingleRunInference: true },
+    },
+  },
+});
 const productionFile = "src/components/card/card.tsx";
 const testFile = "src/components/card/card.test.tsx";
 const storyFile = "src/components/card/card.stories.tsx";
