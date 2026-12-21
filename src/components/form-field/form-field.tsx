@@ -86,7 +86,7 @@ export function FormField({
   const child = isValidElement<FormChildProps>(children) ? children : null;
 
   const control = child
-    ? cloneElement(child as ReactElement<FormChildProps>, {
+    ? cloneElement(child, {
         id: child.props.id ?? controlId,
         disabled: child.props.disabled ?? disabled,
         required: child.props.required ?? required,
@@ -105,7 +105,7 @@ export function FormField({
       {label !== undefined && (
         <FieldLabel htmlFor={child?.props.id ?? controlId}>
           {label}
-          {required && <RequiredMark aria-hidden="true">*</RequiredMark>}
+          {required ? <RequiredMark aria-hidden="true">*</RequiredMark> : null}
         </FieldLabel>
       )}
 

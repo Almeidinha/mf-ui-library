@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { InputField } from "components/input-field";
 import { Button } from "components/molecules/button";
 import { Body, Label } from "components/typography";
-import { InputField } from "components/input-field";
 
 import { Popover } from ".";
 import type { PopoverProps } from "./popover";

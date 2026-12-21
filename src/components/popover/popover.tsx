@@ -174,8 +174,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
       <TriggerWrapper ref={anchorRef} className={className}>
         {clonedTrigger}
 
-        {isOpen && (
-          <AnchoredLayer
+        {isOpen ? <AnchoredLayer
             open
             disablePortal={false}
             portalContainer={portalContainer}
@@ -193,8 +192,7 @@ export const Popover = forwardRef<HTMLDivElement, PopoverProps>(
             >
               {content}
             </PopoverPanel>
-          </AnchoredLayer>
-        )}
+          </AnchoredLayer> : null}
       </TriggerWrapper>
     );
   },

@@ -86,8 +86,8 @@ import {
   VirtualizedDataGridRow,
 } from "./DataGridRows";
 import type { DataGridCssVariables, DataGridProps } from "./types";
-import { useDataGridNavigation } from "./useDataGridNavigation";
 import { useDataGridColumnResize } from "./useDataGridColumnResize";
+import { useDataGridNavigation } from "./useDataGridNavigation";
 
 export function DataGrid<T extends Record<string, unknown>>(
   props: DataGridProps<T>,
@@ -645,8 +645,7 @@ export function DataGrid<T extends Record<string, unknown>>(
                 {column.headerName ?? ""}
               </CellContent>
             )}
-            {resizableColumns && (
-              <ColumnResizeHandle
+            {resizableColumns ? <ColumnResizeHandle
                 role="separator"
                 aria-orientation="vertical"
                 aria-label={
@@ -659,8 +658,7 @@ export function DataGrid<T extends Record<string, unknown>>(
                 }
                 onDoubleClick={() => resetColumnWidth(field)}
                 onClick={(event) => event.stopPropagation()}
-              />
-            )}
+              /> : null}
           </HeaderCellFrame>,
         );
       });
@@ -745,8 +743,7 @@ export function DataGrid<T extends Record<string, unknown>>(
                   {column.headerName ?? ""}
                 </CellContent>
               )}
-              {resizableColumns && (
-                <ColumnResizeHandle
+              {resizableColumns ? <ColumnResizeHandle
                   role="separator"
                   aria-orientation="vertical"
                   aria-label={
@@ -763,8 +760,7 @@ export function DataGrid<T extends Record<string, unknown>>(
                   }
                   onDoubleClick={() => resetColumnWidth(field)}
                   onClick={(event) => event.stopPropagation()}
-                />
-              )}
+                /> : null}
             </HeaderCellFrame>,
           );
 

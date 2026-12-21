@@ -65,9 +65,7 @@ function ReactHookFormDemo() {
           Submit
         </Button>
 
-        {submitted && (
-          <pre style={{ margin: 0 }}>{JSON.stringify(submitted, null, 2)}</pre>
-        )}
+        {submitted ? <pre style={{ margin: 0 }}>{JSON.stringify(submitted, null, 2)}</pre> : null}
       </form>
     </CardFrame>
   );

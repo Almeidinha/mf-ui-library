@@ -11,8 +11,8 @@ import { styled } from "styled-components";
 import { CustomCalendar } from "./components";
 import { DateObject, type DateObjectInstance } from "./datePickerVendor";
 import {
-  renderArrows,
   type isUnavailableParams,
+  renderArrows,
 } from "./helpers/date-picker-factory";
 import { toDateString, toLocalDate } from "./helpers/date-utils";
 

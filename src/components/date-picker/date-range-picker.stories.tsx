@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CardFrame } from "components/shared-styled-components";
 import { useState } from "react";
 
-import { DateRangePicker, type DateRange } from ".";
+import { type DateRange,DateRangePicker } from ".";
 
 function DateRangePickerDemo(props: {
   label?: string;
