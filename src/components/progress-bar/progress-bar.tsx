@@ -85,7 +85,7 @@ export const ProgressBar: FC<ProgressBarProps> = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={safeProgress}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? "Progress"}
       aria-labelledby={ariaLabelledBy}
       aria-valuetext={`${safeProgress}%`}
       {...rest}

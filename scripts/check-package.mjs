@@ -32,6 +32,11 @@ try {
   const subpaths = Object.keys(manifest.exports)
     .filter((name) => name !== "." && name !== "./package.json")
     .map((name) => `${manifest.name}/${name.slice(2)}`);
+  // Optional peers are installed by consumers that use the matching
+  // subpaths; install all of them here so every subpath can be imported.
+  const optionalPeers = Object.entries(manifest.peerDependencies ?? {})
+    .filter(([name]) => manifest.peerDependenciesMeta?.[name]?.optional)
+    .map(([name, range]) => `${name}@${range}`);
 
   for (const major of [18, 19]) {
     const consumer = path.join(temporary, `react-${major}`);
@@ -52,6 +57,7 @@ try {
         `@types/react@${major}`,
         `@types/react-dom@${major}`,
         "styled-components@6.3.11",
+        ...optionalPeers,
       ],
       { stdio: "pipe" },
     );

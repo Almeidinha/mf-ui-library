@@ -42,7 +42,8 @@ import { Divider } from './index'
       },
     },
     direction: {
-      description: "Controls whether the divider is rendered horizontally or vertically.",
+      description:
+        "Controls whether the divider is rendered horizontally or vertically.",
       control: "inline-radio",
       options: ["horizontal", "vertical"],
       table: {

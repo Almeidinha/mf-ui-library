@@ -170,7 +170,11 @@ export const DateRangePicker: FC<IDateRangePickerProps> = ({
       </InputField>
 
       <If is={open}>
-        <div role="dialog" id={calendarId} aria-label={label ?? "Choose date range"}>
+        <div
+          role="dialog"
+          id={calendarId}
+          aria-label={label ?? "Choose date range"}
+        >
           <Calendar
             range
             numberOfMonths={numberOfMonths}

@@ -3,7 +3,6 @@ import { JSX, memo } from "react";
 import { IValueComponentSingleProps, SelectLabelComponent } from "../types";
 import { SelectLabel } from "./helpers";
 
-
 const ValueComponentSingleImpl = <T,>({
   option,
   labelComponent = SelectLabel,

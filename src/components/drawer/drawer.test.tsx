@@ -29,11 +29,7 @@ function DrawerHarness({
         Open drawer
       </button>
 
-      <Drawer
-        open={open}
-        onClose={handleClose}
-        onOpenChange={setOpen}
-      >
+      <Drawer open={open} onClose={handleClose} onOpenChange={setOpen}>
         <button type="button" onClick={handleClose}>
           Close drawer
         </button>

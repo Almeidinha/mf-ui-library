@@ -97,7 +97,9 @@ const DocsContent = () => {
   const keys = theme.breakpoints.keys;
 
   const currentBreakpoint = useMemo(() => {
-    return [...keys].reverse().find((key) => viewportWidth >= values[key]) ?? "xs";
+    return (
+      [...keys].reverse().find((key) => viewportWidth >= values[key]) ?? "xs"
+    );
   }, [keys, values, viewportWidth]);
 
   const upMdQuery = theme.breakpoints.up("md");
@@ -136,8 +138,8 @@ const DocsContent = () => {
       <Section>
         <Heading2>Breakpoint Values</Heading2>
         <Body>
-          These thresholds are the canonical viewport cutoffs used throughout the
-          library.
+          These thresholds are the canonical viewport cutoffs used throughout
+          the library.
         </Body>
         <ValueGrid>
           {keys.map((key) => (
@@ -178,8 +180,8 @@ const DocsContent = () => {
           <ResponsivePanel>
             <Label strong>Adaptive Panel</Label>
             <Body>
-              Resize the viewport to see the layout respond at <code>md</code> and{" "}
-              <code>xl</code>.
+              Resize the viewport to see the layout respond at <code>md</code>{" "}
+              and <code>xl</code>.
             </Body>
             <ResponsiveSlots>
               <ResponsiveSlot>

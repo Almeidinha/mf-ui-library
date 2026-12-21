@@ -21,6 +21,19 @@ export const CardFrame = styled.section.withConfig({
   flex-direction: ${({ column }) => (column ? "column" : "row")};
 `;
 
+/** Hidden from sight, still announced by screen readers. */
+export const VisuallyHidden = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+`;
+
 export const CardFrameV2 = styled.div.withConfig({
   shouldForwardProp: (prop) => !["column"].includes(prop),
 })<{

@@ -108,9 +108,7 @@ export function rowsToCsv<T extends Record<string, unknown>>(
   const lines = rows.map((row) =>
     columns
       .map((column) =>
-        escapeCsvValue(
-          column.value ? column.value(row) : row[column.field],
-        ),
+        escapeCsvValue(column.value ? column.value(row) : row[column.field]),
       )
       .join(","),
   );

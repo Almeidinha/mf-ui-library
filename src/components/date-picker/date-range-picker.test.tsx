@@ -32,9 +32,7 @@ describe("DateRangePicker", () => {
       />,
     );
 
-    expect(screen.getByRole("combobox")).toHaveValue(
-      "01/01/2024 - 31/01/2024",
-    );
+    expect(screen.getByRole("combobox")).toHaveValue("01/01/2024 - 31/01/2024");
   });
 
   it("opens the calendar dialog on click", async () => {
@@ -55,11 +53,7 @@ describe("DateRangePicker", () => {
     const onChange = vi.fn();
 
     render(
-      <DateRangePicker
-        label="Period"
-        onChange={onChange}
-        numberOfMonths={1}
-      />,
+      <DateRangePicker label="Period" onChange={onChange} numberOfMonths={1} />,
     );
 
     await user.click(screen.getByRole("combobox"));

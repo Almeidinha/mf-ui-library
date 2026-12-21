@@ -1,26 +1,15 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { getEntries, SERVER_SAFE_ENTRIES } from "./entries.mjs";
+
 // Public entry points that render hooks/browser APIs and must be treated as
 // Client Components by React Server Component frameworks such as Next.js.
 // `icons` and `foundation` are intentionally left out: they are pure and can
 // render on the server.
-const CLIENT_ENTRIES = [
-  "index",
-  "button",
-  "select",
-  "date-picker",
-  "chart",
-  "data-grid",
-  "data-table",
-  "hooks",
-  "theme",
-  "toast",
-  "drawer",
-  "modal",
-  "table",
-  "slider",
-];
+const CLIENT_ENTRIES = Object.keys(getEntries()).filter(
+  (entry) => !SERVER_SAFE_ENTRIES.has(entry),
+);
 
 const DIRECTIVE = '"use client";';
 

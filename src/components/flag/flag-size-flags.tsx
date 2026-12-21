@@ -1,10 +1,11 @@
 import { PropsWithChildren, RequireOnlyOne } from "@helpers";
 
-export const enum FlagSize {
-  Small = 1,
-  Medium = 2,
-  Large = 4,
-}
+export const FlagSize = {
+  Small: 1,
+  Medium: 2,
+  Large: 4,
+} as const;
+export type FlagSize = (typeof FlagSize)[keyof typeof FlagSize];
 
 type FlagSizeFlags<T> = {
   small?: T;

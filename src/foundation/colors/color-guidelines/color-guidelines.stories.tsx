@@ -147,6 +147,7 @@ const Category = ({
         {name}
       </SemanticCategoryHeading>
       <Flex
+        tabIndex={0}
         style={{
           backgroundColor: background,
           padding: 24,
@@ -378,7 +379,7 @@ const DocsContent = () => {
           borderRadius: 8,
         }}
       >
-        <Card heading="Heading">Body</Card>
+        <Card heading="Background card">Body</Card>
       </div>
 
       <Heading3 style={{ marginTop: 48 }}>Surface Example</Heading3>
@@ -390,7 +391,7 @@ const DocsContent = () => {
           borderRadius: 8,
         }}
       >
-        <Card heading="Heading">
+        <Card heading="Surface card">
           <Card.AlertBanner>Some helpful info</Card.AlertBanner>
           Body
         </Card>

@@ -50,19 +50,30 @@ points to avoid loading unrelated components:
 import { Button } from "@almeidinha/mf-ui/button";
 import { BellIcon } from "@almeidinha/mf-ui/icons";
 import { useToggle } from "@almeidinha/mf-ui/hooks";
+import { Tabs } from "@almeidinha/mf-ui/tabs";
 ```
 
-Other entry points are `select`, `date-picker`, `chart`, `data-grid`, `data-table`,
-`foundation`, and `theme`. Use named icon components such as `BellIcon` and
-`ArrowRightMinorIcon` for tree shaking; `Icon.Bell` and `IconMinor.ArrowRight`
-remain supported for compatibility.
+Every top-level component folder is an entry point (for example `accordion`,
+`select`, `date-picker`, `chart`, `data-grid`, `data-table`, `tabs`, `tree-view`,
+`toast`, `drawer`, `modal`, `table`, `slider`), plus `foundation`, `hooks`, and
+`theme`. The list is generated from the source tree by `scripts/entries.mjs`;
+run `pnpm sync:exports` after adding or renaming a component folder and
+`pnpm test:exports` to verify `package.json` is in sync. Subpath types resolve to
+the single bundled `dist/index.d.ts`.
 
-React, React DOM, and styled-components are external peers. Calendar, lodash,
-charting, slider, and virtualization packages are declared runtime dependencies
-and remain external to the build. Consumers install them automatically. Both
-ESM and CommonJS output share chunks, so copy the entire `dist/` directory when
-using the build directly. styled-components 6.3.10 has an upstream Node import
-bug; use another supported v6 release (development and package tests use 6.3.11).
+Use named icon components such as `BellIcon` and `ArrowRightMinorIcon` for tree
+shaking; `Icon.Bell` and `IconMinor.ArrowRight` remain supported for
+compatibility.
+
+React, React DOM, and styled-components are external peers. Calendar, charting,
+slider, virtualization, and `date-fns` packages are **optional peers**: install
+the ones your app uses (for example `recharts` for `chart`/`slider`,
+`react-virtuoso` for `data-grid`/`select`, `react-multi-date-picker` and
+`date-fns` for `date-picker`, `react-compound-slider` for `slider`). They remain
+external to the build. Both ESM and CommonJS output share chunks, so copy the
+entire `dist/` directory when using the build directly. styled-components 6.3.10
+has an upstream Node import bug; use another supported v6 release (development
+and package tests use 6.3.11).
 
 To verify the actual npm artifact in temporary React 18 and React 19 consumers:
 
@@ -229,6 +240,12 @@ Runs unit tests (Vitest “unit” project):
 pnpm test
 ```
 
+With coverage (thresholds are enforced):
+
+```bash
+pnpm test:coverage
+```
+
 ### Storybook tests
 
 Runs Storybook-linked tests in a headless browser (Vitest “storybook” project):
@@ -267,10 +284,11 @@ Auto-fix ESLint:
 pnpm lint:fix
 ```
 
-Format only:
+Format:
 
 ```bash
-pnpm lint:format
+pnpm lint:format   # write
+pnpm format:check  # verify (used in CI)
 ```
 
 ## Example (using foundation tokens)

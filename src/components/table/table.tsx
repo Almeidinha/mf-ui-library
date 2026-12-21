@@ -12,6 +12,7 @@ import {
   useSimpleMenuState,
 } from "components/molecules";
 import { Button } from "components/molecules/button";
+import { VisuallyHidden } from "components/shared-styled-components";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { shadowMd } from "foundation/shadows";
@@ -374,7 +375,13 @@ export const TableHeaderCell: TableHeaderCellProps = function TableHeaderCell({
       $dividerRight={dividerRight}
       style={{ ...cssVariables, ...htmlProps.style }}
       aria-sort={
-        sort === "ASC" ? "ascending" : sort === "DESC" ? "descending" : "none"
+        sort === undefined
+          ? undefined
+          : sort === "ASC"
+            ? "ascending"
+            : sort === "DESC"
+              ? "descending"
+              : "none"
       }
     >
       <If is={!is(isPlaceholder)}>
@@ -429,7 +436,7 @@ const TableHeadSelect: FC<TableHeadSelectProps> = function TableHeadSelect({
       style={{ ...cssVariables, ...style }}
       $dividerRight={dividerRight}
     >
-      <Checkbox {...rest} indeterminate />
+      <Checkbox aria-label="Select all rows" {...rest} indeterminate />
     </TableHeaderFrame>
   );
 };
@@ -450,7 +457,7 @@ const TableCellSelect: FC<TableBodySelectProps> = function TableCellSelect({
 
   return (
     <TableCellSelectSelectFrame style={{ ...cssVariables, ...style }}>
-      <Checkbox {...rest} checked={checked} />
+      <Checkbox aria-label="Select row" {...rest} checked={checked} />
     </TableCellSelectSelectFrame>
   );
 };
@@ -458,7 +465,11 @@ const TableCellSelect: FC<TableBodySelectProps> = function TableCellSelect({
 const TableHeadActions: FC<ITableHeadProps> = function TableHeadActions(
   props: ITableHeadProps,
 ) {
-  return <TableHeaderCell {...props}></TableHeaderCell>;
+  return (
+    <TableHeaderCell {...props}>
+      <VisuallyHidden>Actions</VisuallyHidden>
+    </TableHeaderCell>
+  );
 };
 
 const TableCellAction: FC<TableBodyActionProps> = function TableCellAction({

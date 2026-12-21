@@ -117,7 +117,8 @@ Also, you can sen this parameters:
       },
     },
     onChange: {
-      description: "Called with the next selected values array when selection changes.",
+      description:
+        "Called with the next selected values array when selection changes.",
       table: {
         category: "Events",
         type: {
@@ -171,7 +172,8 @@ Also, you can sen this parameters:
       },
     },
     "aria-label": {
-      description: "Accessible label for the group when no visible label is provided.",
+      description:
+        "Accessible label for the group when no visible label is provided.",
       table: {
         category: "Accessibility",
         type: {

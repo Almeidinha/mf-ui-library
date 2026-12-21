@@ -1,4 +1,4 @@
-import { SPACING } from './spacing'
+import { SPACING } from "./spacing";
 
 export const Padding = {
   none: 0,
@@ -11,7 +11,7 @@ export const Padding = {
   xl: SPACING.Size32,
   xll: SPACING.Size48,
   xxl: SPACING.Size64,
-} as const
+} as const;
 
 export const Margin = {
   none: 0,
@@ -24,7 +24,7 @@ export const Margin = {
   xl: SPACING.Size32,
   xll: SPACING.Size48,
   xxl: SPACING.Size64,
-} as const
+} as const;
 
 export const Gap = {
   none: 0,
@@ -37,5 +37,4 @@ export const Gap = {
   xl: SPACING.Size32,
   xll: SPACING.Size48,
   xxl: SPACING.Size64,
-} as const
-
+} as const;

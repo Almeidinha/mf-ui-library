@@ -266,7 +266,17 @@ export const RangeSlider: FC<RangeSliderProps> = ({
   return (
     <ComponentWrapper>
       {hasData && data ? (
-        <ChartContainer $height={graphHeight} aria-hidden="true">
+        <ChartContainer
+          $height={graphHeight}
+          aria-hidden="true"
+          ref={(element) => {
+            // React 18 doesn't know the `inert` prop, so set it on the node:
+            // the graph is decorative and must not trap focus.
+            if (element) {
+              element.inert = true;
+            }
+          }}
+        >
           <BarChartComponent data={data} highlight={highlight} domain={range} />
         </ChartContainer>
       ) : null}

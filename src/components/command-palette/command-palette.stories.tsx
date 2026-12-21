@@ -45,7 +45,10 @@ type DemoProps = {
   loading?: boolean;
 };
 
-function CommandPaletteDemo({ initialOpen = false, loading = false }: DemoProps) {
+function CommandPaletteDemo({
+  initialOpen = false,
+  loading = false,
+}: DemoProps) {
   const [open, setOpen] = useState(initialOpen);
 
   return (

@@ -173,7 +173,8 @@ export function useDataTablePinnedStyles<T extends Record<string, unknown>>({
           zIndex: 2,
           background: "inherit",
           borderLeftWidth: field === firstRightPinnedField ? "1px" : undefined,
-          borderLeftStyle: field === firstRightPinnedField ? "solid" : undefined,
+          borderLeftStyle:
+            field === firstRightPinnedField ? "solid" : undefined,
           borderLeftColor:
             field === firstRightPinnedField ? borderColor : undefined,
         };

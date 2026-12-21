@@ -1,1 +1,1 @@
-export * from './base-palette'
+export * from "./base-palette";

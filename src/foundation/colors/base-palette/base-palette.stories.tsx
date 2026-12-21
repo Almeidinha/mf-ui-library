@@ -23,8 +23,6 @@ import {
   VIOLET,
 } from "./base-palette";
 
-const STORY_HEADING = "Color System: Base Palette";
-
 const paletteConfig = {
   Gray: {
     palette: GRAY,
@@ -93,7 +91,7 @@ const PaletteStory = ({
   description: string;
 }) => {
   return (
-    <Card heading={STORY_HEADING}>
+    <Card heading={`${colorName} palette`}>
       <Card.Section>
         <Hue
           colorName={colorName}
@@ -183,9 +181,9 @@ export const Docs: Story = {
   render: () => (
     <>
       <IntroNote>
-        Use this page for raw ramps. Use <strong>Foundations/Color System</strong>{" "}
-        for semantic tokens like <code>Surface.Default.Default</code> and{" "}
-        <code>TextColors.Active</code>.
+        Use this page for raw ramps. Use{" "}
+        <strong>Foundations/Color System</strong> for semantic tokens like{" "}
+        <code>Surface.Default.Default</code> and <code>TextColors.Active</code>.
       </IntroNote>
       {paletteEntries.map(([name, config]) => (
         <PaletteStory

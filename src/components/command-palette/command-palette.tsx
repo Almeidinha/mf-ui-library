@@ -89,7 +89,7 @@ const List = styled.div`
   min-height: 48px;
 `;
 
-const GroupLabel = styled.div`
+const GroupLabel = styled.div.attrs({ role: "presentation" })`
   ${TypographyStyles.Caption};
   color: ${TextColors.Muted};
   text-transform: uppercase;
@@ -142,7 +142,7 @@ const OptionLabel = styled.span`
 
 const OptionDescription = styled.span`
   ${TypographyStyles.Caption};
-  color: ${TextColors.Muted};
+  color: ${TextColors.Neutral};
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -217,9 +217,7 @@ export function CommandPalette({
   );
 
   const safeActiveIndex =
-    filtered.length === 0
-      ? -1
-      : Math.min(activeIndex, filtered.length - 1);
+    filtered.length === 0 ? -1 : Math.min(activeIndex, filtered.length - 1);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -323,8 +321,9 @@ export function CommandPalette({
     }
   };
 
+  const hasListbox = !loading && filtered.length > 0;
   const activeOptionId =
-    filtered[safeActiveIndex] !== undefined
+    hasListbox && filtered[safeActiveIndex] !== undefined
       ? `${listId}-option-${safeActiveIndex}`
       : undefined;
 
@@ -359,7 +358,12 @@ export function CommandPalette({
           <Kbd>esc</Kbd>
         </SearchRow>
 
-        <List id={listId} role="listbox" aria-label={listLabel} ref={listRef}>
+        <List
+          id={listId}
+          role={hasListbox ? "listbox" : "status"}
+          aria-label={listLabel}
+          ref={listRef}
+        >
           {loading ? (
             <StateRow>
               <Spinner small />

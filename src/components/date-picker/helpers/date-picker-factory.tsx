@@ -164,7 +164,16 @@ export function datePickerFactory<T>({
             setOpen(!is(open));
           }
         },
+        // The control receives the combobox role, so it also needs the
+        // matching ARIA contract and an author-provided name.
         role: "combobox",
+        "aria-expanded": open,
+        "aria-haspopup": "dialog",
+        "aria-controls": calendarId,
+        "aria-label":
+          (childProps as React.HTMLAttributes<HTMLElement>)["aria-label"] ??
+          label ??
+          "Choose date",
       }))
     ) : (
       <Nothing />

@@ -34,6 +34,13 @@ const Container = styled.div<{ disabled?: boolean }>`
   user-select: none;
 `;
 
+// Keep this outside the component: an inline default would be recreated on
+// every render and invalidate the memoized option list below.
+const defaultFilterOption = (
+  searchValue: string,
+  option: IOption<unknown>,
+): boolean => option.label.toLowerCase().includes(searchValue.toLowerCase());
+
 /**
  *
  * TODO: IMPLEMENT LOADING STATE
@@ -82,8 +89,7 @@ const SelectImpl = <T,>(
     onChange,
     onSearch,
     onInputChange,
-    filterBehavior: filterResults = (searchValue: string, option: IOption<T>) =>
-      option.label.toLowerCase().includes(searchValue.toLowerCase()),
+    filterBehavior: filterResults = defaultFilterOption,
   }: ISelectProps<T>,
   selectRef: React.ForwardedRef<HTMLDivElement>,
 ) => {
@@ -108,9 +114,12 @@ const SelectImpl = <T,>(
 
   const value = isMulti ? defaultTo(selectValue, []) : selectValue;
 
-  const labelId = id
-    ? `${id}-label`
-    : `label-${label?.replace(/\s+/g, "-").toLocaleLowerCase()}`;
+  const labelId =
+    isDefined(label) && label !== ""
+      ? id
+        ? `${id}-label`
+        : `label-${label.replace(/\s+/g, "-").toLowerCase()}`
+      : undefined;
 
   const baseOptions = useMemo((): IOption<T>[] => {
     const base = defaultTo(options, []);
@@ -245,14 +254,31 @@ const SelectImpl = <T,>(
           openMenu();
         }
         break;
-    }
-  }
 
-  function onKeyUp(e: React.KeyboardEvent): void {
-    const { key } = e;
+      case keys.HOME:
+        e.preventDefault();
 
-    switch (key) {
+        if (open) {
+          setSelectedIndex(0);
+        } else {
+          openMenu();
+        }
+        break;
+
+      case keys.END:
+        e.preventDefault();
+
+        if (open) {
+          setSelectedIndex(baseOptions.length - 1);
+        } else {
+          openMenu();
+        }
+        break;
+
       case keys.ENTER: {
+        // Prevent a surrounding form from submitting while the select is focused.
+        e.preventDefault();
+
         if (!open) {
           openMenu();
           return;
@@ -351,7 +377,6 @@ const SelectImpl = <T,>(
       disabled={disabled}
       ref={mergedRef}
       className={classNames.join(" ")}
-      onKeyUp={onKeyUp}
       onKeyDown={onKeyDown}
     >
       <Value

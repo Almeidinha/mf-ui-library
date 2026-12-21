@@ -159,7 +159,9 @@ function getLiveRegionProps(variant: ToastVariant) {
   };
 }
 
-export const ToastViewport = styled.div<{ $position: ToastPosition }>`
+export const ToastViewport = styled.div.attrs({ role: "region" })<{
+  $position: ToastPosition;
+}>`
   --viewport-padding: ${Padding.l};
 
   position: fixed;

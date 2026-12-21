@@ -7,11 +7,7 @@ import { OptionMultiLevelComponent } from "./option-multiLevel";
 // TODO: we may remove these two functions and use the components directly in the Menu component,
 // but for now we will keep them for better readability and separation of concerns.
 
-const MenuRowInner = <T,>({
-  index,
-  style,
-  data,
-}: IMenuRowProps<T>) => {
+const MenuRowInner = <T,>({ index, style, data }: IMenuRowProps<T>) => {
   const {
     activeKeys,
     labelComponent,
@@ -42,7 +38,6 @@ const MenuRowInner = <T,>({
 export const MenuRow = MenuRowInner as <T>(
   props: IMenuRowProps<T>,
 ) => JSX.Element;
-
 
 const MenuRowWithMultiLevelsInner = <T,>({
   index,

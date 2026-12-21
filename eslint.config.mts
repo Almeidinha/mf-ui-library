@@ -50,6 +50,9 @@ export default defineConfig([
     },
     rules: {
       "no-unused-vars": "off",
+      // TypeScript handles value/type declaration merging (e.g. a const object
+      // and its matching type alias); the base rule flags that pattern.
+      "no-redeclare": "off",
       "@typescript-eslint/naming-convention": [
         "error",
         {
@@ -90,6 +93,8 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
     rules: {
       // --- GENERAL ---
+      // TypeScript handles declaration merging; see the typed-typescript block.
+      "no-redeclare": "off",
       "array-callback-return": "error",
       curly: "error",
       eqeqeq: ["error", "smart"],
@@ -160,5 +165,12 @@ export default defineConfig([
     name: "allow-let-in-tests-and-stories",
     files: [...testFiles, ...storyFiles],
     rules: { "prefer-const": "off" },
+  },
+  {
+    // Last word on this rule: TypeScript itself handles value/type
+    // declaration merging, and the base ESLint rule flags it.
+    name: "typescript-declaration-merging",
+    files: typeScriptFiles,
+    rules: { "no-redeclare": "off" },
   },
 ]);

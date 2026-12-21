@@ -430,7 +430,8 @@ const lightSemanticColors: SemanticColors = {
     Disabled: GRAY[500],
     Critical: RED[600],
     Warning: ORANGE[700],
-    Success: GREEN[600],
+    // GREEN[600] is ~3.8:1 on white; 700 keeps body text at AA.
+    Success: GREEN[700],
     Active: BLUE[600],
     Highlight: BLUE[600],
     Violet: VIOLET[700],
@@ -723,8 +724,7 @@ const darkSemanticColors: SemanticColors = {
 
 const lightShadows: ThemeShadows = {
   shadowSm: "0px 1px 2px rgba(0, 0, 0, 0.05)",
-  shadow:
-    "0px 1px 3px rgba(0, 0, 0, 0.1), 0px 1px 2px rgba(0, 0, 0, 0.06)",
+  shadow: "0px 1px 3px rgba(0, 0, 0, 0.1), 0px 1px 2px rgba(0, 0, 0, 0.06)",
   shadowMd: "0px 2px 10px rgba(0, 0, 0, 0.1)",
   shadowLg:
     "0px 10px 15px -3px rgba(0, 0, 0, 0.1), 0px 4px 6px -2px rgba(0, 0, 0, 0.05)",
@@ -736,8 +736,7 @@ const lightShadows: ThemeShadows = {
 
 const darkShadows: ThemeShadows = {
   shadowSm: "0px 1px 2px rgba(0, 0, 0, 0.28)",
-  shadow:
-    "0px 1px 3px rgba(0, 0, 0, 0.36), 0px 1px 2px rgba(0, 0, 0, 0.24)",
+  shadow: "0px 1px 3px rgba(0, 0, 0, 0.36), 0px 1px 2px rgba(0, 0, 0, 0.24)",
   shadowMd: "0px 2px 12px rgba(0, 0, 0, 0.36)",
   shadowLg:
     "0px 12px 20px -4px rgba(0, 0, 0, 0.38), 0px 6px 10px -4px rgba(0, 0, 0, 0.24)",
@@ -792,13 +791,13 @@ function flattenThemeTokens(
 }
 
 function serializeThemeVariables(themeValue: MfUITheme): string {
-  const colorVariables = flattenThemeTokens(themeValue.semanticColors as NestedTokens, [
-    "color",
-  ]);
-  const shadowVariables = Object.entries(themeValue.shadows).map(([key, value]) => [
-    toCssVariableName(["shadow", key]),
-    value,
-  ]);
+  const colorVariables = flattenThemeTokens(
+    themeValue.semanticColors as NestedTokens,
+    ["color"],
+  );
+  const shadowVariables = Object.entries(themeValue.shadows).map(
+    ([key, value]) => [toCssVariableName(["shadow", key]), value],
+  );
   const primitiveVariables = Object.entries(themeValue.primitives).map(
     ([key, value]) => [toCssVariableName(["primitive", key]), value],
   );
@@ -808,7 +807,12 @@ function serializeThemeVariables(themeValue: MfUITheme): string {
     [toCssVariableName(["color", "secondary"]), themeValue.colors.secondary],
   ];
 
-  return [...colorVariables, ...shadowVariables, ...primitiveVariables, ...coreVariables]
+  return [
+    ...colorVariables,
+    ...shadowVariables,
+    ...primitiveVariables,
+    ...coreVariables,
+  ]
     .map(([name, value]) => `${name}: ${value};`)
     .join("\n");
 }

@@ -217,10 +217,7 @@ export const MenuList = <T,>({
 
   if (safeOptions.length === 0) {
     return (
-      <EmptyOptionItem
-        $menuPosition={menuPosition}
-        role="presentation"
-      >
+      <EmptyOptionItem $menuPosition={menuPosition} role="presentation">
         <SelectLabel>
           <p>{defaultTo(emptyText, DEFAULT_EMPTY_TEXT)}</p>
         </SelectLabel>

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules";
-import { Body, BodyLarge, Label } from "components/typography";
+import { Body, BodyLarge } from "components/typography";
 import { Gap } from "foundation/spacing";
 import { addDays, formatDate, getDay } from "helpers/date-functions";
 import { isDefined } from "helpers/safe-navigation";
@@ -23,6 +23,16 @@ const meta = {
   component: DatePicker,
   parameters: {
     layout: "centered",
+    a11y: {
+      options: {
+        rules: {
+          // react-multi-date-picker renders an unnamed dialog wrapper and
+          // aria-label on role-less day cells; this is vendor markup.
+          "aria-dialog-name": { enabled: false },
+          "aria-prohibited-attr": { enabled: false },
+        },
+      },
+    },
   },
   args: {
     value: "201-06-15",
@@ -301,7 +311,7 @@ export const CustomHandler: Story = {
         onOpenChange={(open) => updateArgs({ isOpen: open })}
       >
         <DatePicker.Controls>
-          <Label>Click Me</Label>
+          <button type="button">Click Me</button>
         </DatePicker.Controls>
       </DatePicker>
     );

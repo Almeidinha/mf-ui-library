@@ -426,6 +426,26 @@ export function DrawerSurfaceComponent({
 }: DrawerSurfaceProps) {
   const temporaryRole = open ? "dialog" : undefined;
 
+  // A closed temporary drawer stays mounted but is aria-hidden; `inert`
+  // removes its focusable children from the tab order and the a11y tree.
+  useEffect(() => {
+    const surface = contentRef?.current;
+
+    if (!surface) {
+      return;
+    }
+
+    if (temporary && !open) {
+      surface.setAttribute("inert", "");
+
+      return () => {
+        surface.removeAttribute("inert");
+      };
+    }
+
+    surface.removeAttribute("inert");
+  }, [contentRef, open, temporary]);
+
   return (
     <Surface
       ref={contentRef}

@@ -63,7 +63,9 @@ describe("Tooltip Tests", () => {
       </div>,
     );
 
-    fireEvent.mouseOver(screen.getByRole("button", { name: "Clipped trigger" }));
+    fireEvent.mouseOver(
+      screen.getByRole("button", { name: "Clipped trigger" }),
+    );
 
     const tooltip = screen.getByRole("tooltip");
     expect(container).not.toContainElement(tooltip);

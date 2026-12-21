@@ -8,27 +8,31 @@ import {
 import { Padding } from "foundation/spacing";
 import { PropsWithChildren, RequireOnlyOne } from "helpers/generic-types";
 
-export const enum ButtonType {
-  Basic = 1,
-  Primary = 2,
-  Destructive = 4,
-  DestructivePrimary = 6,
-  Outline = 8,
-  Plain = 16,
-  Subtle = 32,
-  PlainSubtle = 48,
-}
+export const ButtonType = {
+  Basic: 1,
+  Primary: 2,
+  Destructive: 4,
+  DestructivePrimary: 6,
+  Outline: 8,
+  Plain: 16,
+  Subtle: 32,
+  PlainSubtle: 48,
+} as const;
+export type ButtonType = (typeof ButtonType)[keyof typeof ButtonType];
 
-const enum ButtonSize {
-  Default = 1,
-  Small = 2,
-  Large = 4,
-}
+const ButtonSize = {
+  Default: 1,
+  Small: 2,
+  Large: 4,
+} as const;
+type ButtonSize = (typeof ButtonSize)[keyof typeof ButtonSize];
 
-const enum ButtonDisabledType {
-  Enabled = 1,
-  Disabled = 2,
-}
+const ButtonDisabledType = {
+  Enabled: 1,
+  Disabled: 2,
+} as const;
+type ButtonDisabledType =
+  (typeof ButtonDisabledType)[keyof typeof ButtonDisabledType];
 
 type ButtonTypeFlags<T> = {
   basic?: T;

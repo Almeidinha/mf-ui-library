@@ -18,6 +18,16 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
+    coverage: {
+      provider: "v8",
+      // Ratchet these up as tests are added; they should never go down.
+      thresholds: {
+        statements: 75,
+        branches: 63,
+        functions: 78,
+        lines: 75,
+      },
+    },
     projects: [
       {
         extends: true,

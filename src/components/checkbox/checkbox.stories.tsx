@@ -124,8 +124,15 @@ export const Docs: Story = {
 
     return (
       <Flex style={{ gap: Gap.m, alignItems: "center" }}>
-        <Label>Accept terms and conditions</Label>
-        <Checkbox {...args} checked={checked} onChange={handleChange} />
+        <Label id="terms-and-conditions-label">
+          Accept terms and conditions
+        </Label>
+        <Checkbox
+          {...args}
+          aria-labelledby="terms-and-conditions-label"
+          checked={checked}
+          onChange={handleChange}
+        />
       </Flex>
     );
   },
@@ -138,24 +145,28 @@ export const CheckBoxExamples: Story = {
     return (
       <Flex style={{ gap: Gap.m, alignItems: "center" }}>
         <Checkbox
+          aria-label="Interactive checkbox"
           checked={checked}
           onChange={(nextState) => updateArgs({ checked: nextState })}
         />
-        <Checkbox />
+        <Checkbox aria-label="Unchecked checkbox" />
         <Checkbox
+          aria-label="Read-only checkbox"
           checked={checked}
           readOnly
           onChange={(nextState) => updateArgs({ checked: nextState })}
         />
-        <Checkbox disabled />
+        <Checkbox aria-label="Disabled checkbox" disabled />
         <Checkbox
+          aria-label="Disabled checked checkbox"
           checked={checked}
           disabled
           readOnly
           onChange={(nextState) => updateArgs({ checked: nextState })}
         />
-        <Checkbox error />
+        <Checkbox aria-label="Checkbox with error" error />
         <Checkbox
+          aria-label="Checked checkbox with error"
           checked={checked}
           error
           readOnly

@@ -108,7 +108,7 @@ export type IValueProps<T> = {
   focused?: boolean;
   multi?: boolean;
   multiLevel?: boolean;
-  labelId: string;
+  labelId?: string;
 
   label?: string;
   labelPosition?: "top" | "side";
@@ -250,17 +250,23 @@ export const DEFAULT_MENU_HEIGHT = 190;
 export const DEFAULT_EMPTY_TEXT = "No results found";
 export const DEFAULT_PLACEHOLDER = "Select Something";
 
-export const enum menuPositionType {
-  TOP = "top",
-  BOTTOM = "bottom",
-}
+export const menuPositionType = {
+  TOP: "top",
+  BOTTOM: "bottom",
+} as const;
+export type menuPositionType =
+  (typeof menuPositionType)[keyof typeof menuPositionType];
 
-export const enum labelPositionType {
-  TOP = "top",
-  SIDE = "side",
-}
+export const labelPositionType = {
+  TOP: "top",
+  SIDE: "side",
+} as const;
+export type labelPositionType =
+  (typeof labelPositionType)[keyof typeof labelPositionType];
 
-export const enum iconPositionType {
-  LEFT = "left",
-  RIGHT = "right",
-}
+export const iconPositionType = {
+  LEFT: "left",
+  RIGHT: "right",
+} as const;
+export type iconPositionType =
+  (typeof iconPositionType)[keyof typeof iconPositionType];

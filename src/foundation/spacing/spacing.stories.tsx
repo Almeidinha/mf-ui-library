@@ -64,8 +64,9 @@ const DocsContent = () => {
       <Section>
         <Heading2>Scale</Heading2>
         <Body>
-          Raw spacing tokens are useful for reference. In most components, prefer
-          semantic aliases like <code>Padding.m</code> and <code>Gap.s</code>.
+          Raw spacing tokens are useful for reference. In most components,
+          prefer semantic aliases like <code>Padding.m</code> and{" "}
+          <code>Gap.s</code>.
         </Body>
         <ScaleList>
           {scaleEntries.map(([name, value]) => (
@@ -131,8 +132,8 @@ const DocsContent = () => {
               <Flex column style={{ gap: 16 }}>
                 <Label strong>Padded Surface</Label>
                 <Body>
-                  Use padding to create interior breathing room for content inside
-                  a card or panel.
+                  Use padding to create interior breathing room for content
+                  inside a card or panel.
                 </Body>
                 <PaddedExample>
                   <Label strong>Card content</Label>

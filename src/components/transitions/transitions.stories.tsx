@@ -387,7 +387,11 @@ export const Playground: Story = {
 
     return (
       <>
-        <Flex justify="space-between" align="center" style={{ padding: "16px 0" }}>
+        <Flex
+          justify="space-between"
+          align="center"
+          style={{ padding: "16px 0" }}
+        >
           <Typography variant="body">
             Current state: {isOpen ? "visible" : "hidden"}. Use the controls
             panel to switch transition strategies.

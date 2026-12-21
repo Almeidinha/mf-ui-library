@@ -45,7 +45,10 @@ describe("Icon Tests", () => {
 
       expect(icon).toBeInTheDocument();
       expect(getComputedStyle(icon).color).toBe("var(--icon-color)");
-      expect(icon.querySelector("path")).toHaveAttribute("fill", "currentColor");
+      expect(icon.querySelector("path")).toHaveAttribute(
+        "fill",
+        "currentColor",
+      );
     });
   });
 });

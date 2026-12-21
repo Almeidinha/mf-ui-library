@@ -12,7 +12,9 @@ function stableStringify(value: unknown): string {
   const seen = new WeakSet<object>();
 
   const hasToJSON = (v: object): v is { toJSON: () => unknown } => {
-    return "toJSON" in v && typeof (v as { toJSON?: unknown }).toJSON === "function";
+    return (
+      "toJSON" in v && typeof (v as { toJSON?: unknown }).toJSON === "function"
+    );
   };
 
   const normalize = (v: unknown): unknown => {
@@ -197,6 +199,8 @@ export const keys = {
   ESC: "Escape",
   BACKSPACE: "Backspace",
   SPACE: " ",
+  HOME: "Home",
+  END: "End",
 };
 
 export function toKey(value: unknown): string | number {

@@ -12,80 +12,250 @@
       "require": "./dist/index.js"
     },
     "./package.json": "./package.json",
+    "./accordion": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/accordion.mjs",
+      "require": "./dist/accordion.js"
+    },
+    "./action-link": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/action-link.mjs",
+      "require": "./dist/action-link.js"
+    },
+    "./alert-banner": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/alert-banner.mjs",
+      "require": "./dist/alert-banner.js"
+    },
+    "./badge": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/badge.mjs",
+      "require": "./dist/badge.js"
+    },
     "./button": {
-      "types": "./dist/button.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/button.mjs",
       "require": "./dist/button.js"
     },
-    "./select": {
-      "types": "./dist/select.d.ts",
-      "import": "./dist/select.mjs",
-      "require": "./dist/select.js"
-    },
-    "./date-picker": {
-      "types": "./dist/date-picker.d.ts",
-      "import": "./dist/date-picker.mjs",
-      "require": "./dist/date-picker.js"
+    "./card": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/card.mjs",
+      "require": "./dist/card.js"
     },
     "./chart": {
-      "types": "./dist/chart.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/chart.mjs",
       "require": "./dist/chart.js"
     },
+    "./checkbox": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/checkbox.mjs",
+      "require": "./dist/checkbox.js"
+    },
+    "./command-palette": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/command-palette.mjs",
+      "require": "./dist/command-palette.js"
+    },
     "./data-grid": {
-      "types": "./dist/data-grid.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/data-grid.mjs",
       "require": "./dist/data-grid.js"
     },
     "./data-table": {
-      "types": "./dist/data-table.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/data-table.mjs",
       "require": "./dist/data-table.js"
     },
-    "./icons": {
-      "types": "./dist/icons.d.ts",
-      "import": "./dist/icons.mjs",
-      "require": "./dist/icons.js"
+    "./date-picker": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/date-picker.mjs",
+      "require": "./dist/date-picker.js"
     },
-    "./hooks": {
-      "types": "./dist/hooks.d.ts",
-      "import": "./dist/hooks.mjs",
-      "require": "./dist/hooks.js"
-    },
-    "./foundation": {
-      "types": "./dist/foundation.d.ts",
-      "import": "./dist/foundation.mjs",
-      "require": "./dist/foundation.js"
-    },
-    "./theme": {
-      "types": "./dist/theme.d.ts",
-      "import": "./dist/theme.mjs",
-      "require": "./dist/theme.js"
-    },
-    "./toast": {
-      "types": "./dist/toast.d.ts",
-      "import": "./dist/toast.mjs",
-      "require": "./dist/toast.js"
+    "./divider": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/divider.mjs",
+      "require": "./dist/divider.js"
     },
     "./drawer": {
-      "types": "./dist/drawer.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/drawer.mjs",
       "require": "./dist/drawer.js"
     },
+    "./flag": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/flag.mjs",
+      "require": "./dist/flag.js"
+    },
+    "./form-field": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/form-field.mjs",
+      "require": "./dist/form-field.js"
+    },
+    "./foundation": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/foundation.mjs",
+      "require": "./dist/foundation.js"
+    },
+    "./hooks": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/hooks.mjs",
+      "require": "./dist/hooks.js"
+    },
+    "./icons": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/icons.mjs",
+      "require": "./dist/icons.js"
+    },
+    "./input-field": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/input-field.mjs",
+      "require": "./dist/input-field.js"
+    },
+    "./kbd": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/kbd.mjs",
+      "require": "./dist/kbd.js"
+    },
+    "./layout": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/layout.mjs",
+      "require": "./dist/layout.js"
+    },
+    "./menu": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/menu.mjs",
+      "require": "./dist/menu.js"
+    },
     "./modal": {
-      "types": "./dist/modal.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/modal.mjs",
       "require": "./dist/modal.js"
     },
+    "./molecules": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/molecules.mjs",
+      "require": "./dist/molecules.js"
+    },
+    "./organisms": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/organisms.mjs",
+      "require": "./dist/organisms.js"
+    },
+    "./overlay": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/overlay.mjs",
+      "require": "./dist/overlay.js"
+    },
+    "./pagination": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/pagination.mjs",
+      "require": "./dist/pagination.js"
+    },
+    "./popover": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/popover.mjs",
+      "require": "./dist/popover.js"
+    },
+    "./progress-bar": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/progress-bar.mjs",
+      "require": "./dist/progress-bar.js"
+    },
+    "./radio-button": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/radio-button.mjs",
+      "require": "./dist/radio-button.js"
+    },
+    "./scroll-area": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/scroll-area.mjs",
+      "require": "./dist/scroll-area.js"
+    },
+    "./select": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/select.mjs",
+      "require": "./dist/select.js"
+    },
+    "./skeleton": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/skeleton.mjs",
+      "require": "./dist/skeleton.js"
+    },
+    "./slider": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/slider.mjs",
+      "require": "./dist/slider.js"
+    },
+    "./spinner": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/spinner.mjs",
+      "require": "./dist/spinner.js"
+    },
+    "./stepper": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/stepper.mjs",
+      "require": "./dist/stepper.js"
+    },
+    "./switch": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/switch.mjs",
+      "require": "./dist/switch.js"
+    },
     "./table": {
-      "types": "./dist/table.d.ts",
+      "types": "./dist/index.d.ts",
       "import": "./dist/table.mjs",
       "require": "./dist/table.js"
     },
-    "./slider": {
-      "types": "./dist/slider.d.ts",
-      "import": "./dist/slider.mjs",
-      "require": "./dist/slider.js"
+    "./tabs": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/tabs.mjs",
+      "require": "./dist/tabs.js"
+    },
+    "./tag": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/tag.mjs",
+      "require": "./dist/tag.js"
+    },
+    "./text-area": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/text-area.mjs",
+      "require": "./dist/text-area.js"
+    },
+    "./theme": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/theme.mjs",
+      "require": "./dist/theme.js"
+    },
+    "./thumbnail": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/thumbnail.mjs",
+      "require": "./dist/thumbnail.js"
+    },
+    "./toast": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/toast.mjs",
+      "require": "./dist/toast.js"
+    },
+    "./tooltip": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/tooltip.mjs",
+      "require": "./dist/tooltip.js"
+    },
+    "./transitions": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/transitions.mjs",
+      "require": "./dist/transitions.js"
+    },
+    "./tree-view": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/tree-view.mjs",
+      "require": "./dist/tree-view.js"
+    },
+    "./typography": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/typography.mjs",
+      "require": "./dist/typography.js"
     }
   },
   "files": [
@@ -98,7 +268,11 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest run --project unit",
+    "test:coverage": "vitest run --project unit --coverage",
     "test:storybook": "vitest run --project storybook",
+    "format:check": "prettier --check \"**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}\"",
+    "sync:exports": "node scripts/sync-exports.mjs",
+    "test:exports": "node scripts/sync-exports.mjs --check",
     "lint": "tsc --noEmit && eslint --cache .",
     "lint:all": "npm run lint",
     "lint:fix": "eslint --fix --cache . && tsc --noEmit",
@@ -126,19 +300,38 @@
   "license": "MIT",
   "packageManager": "pnpm@10.29.3",
   "peerDependencies": {
-    "react": "^18 || ^19",
-    "react-dom": "^18 || ^19",
-    "styled-components": ">=6.0.0 <6.3.10 || ^6.3.11"
-  },
-  "dependencies": {
     "date-fns": "^4.1.0",
+    "react": "^18 || ^19",
     "react-compound-slider": "^3.4.0",
-    "react-date-object": "2.1.9",
+    "react-dom": "^18 || ^19",
     "react-multi-date-picker": "^4.5.2",
     "react-virtuoso": "^4.18.3",
-    "recharts": "^3.8.0"
+    "recharts": "^3.8.0",
+    "styled-components": ">=6.0.0 <6.3.10 || ^6.3.11"
+  },
+  "peerDependenciesMeta": {
+    "date-fns": {
+      "optional": true
+    },
+    "react-compound-slider": {
+      "optional": true
+    },
+    "react-multi-date-picker": {
+      "optional": true
+    },
+    "react-virtuoso": {
+      "optional": true
+    },
+    "recharts": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "date-fns": "^4.1.0",
+    "react-compound-slider": "^3.4.0",
+    "react-multi-date-picker": "^4.5.2",
+    "react-virtuoso": "^4.18.3",
+    "recharts": "^3.8.0",
     "@chromatic-com/storybook": "^5.0.1",
     "@eslint/js": "^9.38.0",
     "@faker-js/faker": "^10.3.0",

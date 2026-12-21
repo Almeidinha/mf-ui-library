@@ -2,17 +2,18 @@ import { MappedEnum, PropsWithChildren, RequireOnlyOne } from "@helpers";
 
 import { TextColors } from "../colors";
 
-export const enum TextAspects {
-  Default = 1,
-  Muted = 2,
-  Soft = 4,
-  Critical = 8,
-  Success = 16,
-  OnPrimary = 32,
-  OnCritical = 64,
-  Highlight = 128,
-  Neutral = 256,
-}
+export const TextAspects = {
+  Default: 1,
+  Muted: 2,
+  Soft: 4,
+  Critical: 8,
+  Success: 16,
+  OnPrimary: 32,
+  OnCritical: 64,
+  Highlight: 128,
+  Neutral: 256,
+} as const;
+export type TextAspects = (typeof TextAspects)[keyof typeof TextAspects];
 
 type TextAspectsFlags<T> = {
   default?: T;

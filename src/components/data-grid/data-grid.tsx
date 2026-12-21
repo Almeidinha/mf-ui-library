@@ -4,7 +4,10 @@ import { InputText } from "components/input-field";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules/button";
 import { Pagination } from "components/pagination";
-import { TransformIconWrapper } from "components/shared-styled-components";
+import {
+  TransformIconWrapper,
+  VisuallyHidden,
+} from "components/shared-styled-components";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { Gap } from "foundation/spacing";
@@ -642,7 +645,12 @@ export function DataGrid<T extends Record<string, unknown>>(
               </CellContent>
             ) : (
               <CellContent $textAlign={textAlign}>
-                {column.headerName ?? ""}
+                {column.headerName ??
+                  (isActionsColumn(column) ? (
+                    <VisuallyHidden>Actions</VisuallyHidden>
+                  ) : (
+                    ""
+                  ))}
               </CellContent>
             )}
             {resizableColumns ? (
@@ -742,7 +750,12 @@ export function DataGrid<T extends Record<string, unknown>>(
                 </CellContent>
               ) : (
                 <CellContent $textAlign={textAlign}>
-                  {column.headerName ?? ""}
+                  {column.headerName ??
+                    (isActionsColumn(column) ? (
+                      <VisuallyHidden>Actions</VisuallyHidden>
+                    ) : (
+                      ""
+                    ))}
                 </CellContent>
               )}
               {resizableColumns ? (
@@ -1290,6 +1303,7 @@ export function DataGrid<T extends Record<string, unknown>>(
                 $templateColumns={gridTemplateColumns}
                 $rowCount={Math.max(groupedBodyEntries.length, 1)}
                 role="rowgroup"
+                tabIndex={0}
               >
                 {bodyRows}
               </GridBody>

@@ -31,7 +31,9 @@ describe("Layout primitives", () => {
   });
 
   it("renders Paper variants", () => {
-    const { rerender } = render(withThemeProvider(<Paper>Paper content</Paper>));
+    const { rerender } = render(
+      withThemeProvider(<Paper>Paper content</Paper>),
+    );
 
     expect(screen.getByText("Paper content")).toHaveStyle({
       borderRadius: "6px",

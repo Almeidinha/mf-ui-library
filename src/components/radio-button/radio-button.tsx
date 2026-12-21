@@ -24,10 +24,9 @@ const Radio = styled.input`
   place-items: center;
 
   /* Avoid transition: all (can animate things you don't want, and is heavier) */
-  transition: ${transition(
-    ["border-color", "background-color", "box-shadow"],
-    { duration: Motion.duration.fast },
-  )};
+  transition: ${transition(["border-color", "background-color", "box-shadow"], {
+    duration: Motion.duration.fast,
+  })};
 
   /* Inner dot */
   &::after {

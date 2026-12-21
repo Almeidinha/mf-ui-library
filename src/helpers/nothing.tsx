@@ -20,7 +20,6 @@ interface IIfProps<T> {
   is: T;
 }
 
-
 export const If = <T,>({ is, children }: PropsWithChildren<IIfProps<T>>) => {
   return maybeRender<T>(is, children);
 };

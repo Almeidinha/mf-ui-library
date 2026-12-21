@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CardFrame } from "components/shared-styled-components";
 import { useState } from "react";
 
-import { type DateRange,DateRangePicker } from ".";
+import { type DateRange, DateRangePicker } from ".";
 
 function DateRangePickerDemo({
   label,
@@ -23,9 +23,7 @@ function DateRangePickerDemo({
         value={range}
         onChange={setRange}
       />
-      <pre style={{ margin: 0 }}>
-        {JSON.stringify(range, null, 2)}
-      </pre>
+      <pre style={{ margin: 0 }}>{JSON.stringify(range, null, 2)}</pre>
     </CardFrame>
   );
 }

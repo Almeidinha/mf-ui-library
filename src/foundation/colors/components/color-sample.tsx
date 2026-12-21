@@ -105,7 +105,7 @@ export const ColorSquare: FC<IColorSquareProps> = ({
       <SquareColorSample color={hex} border={border} />
       <Details column>
         <ColorName strong>{name}</ColorName>
-        <ColorId muted>{colorId}</ColorId>
+        <ColorId neutral>{colorId}</ColorId>
       </Details>
     </ColorFrame>
   );

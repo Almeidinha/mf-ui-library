@@ -118,6 +118,7 @@ export const VirtualGridRow = styled.div<{
 
 export const VirtualizedBodyList = styled.div.attrs({
   role: "rowgroup",
+  tabIndex: 0,
 })`
   width: 100%;
 `;

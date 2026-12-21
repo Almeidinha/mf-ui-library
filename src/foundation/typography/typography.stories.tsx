@@ -270,7 +270,7 @@ type Story = StoryObj<typeof meta>;
 export const Docs: Story = {
   render: () => (
     <div style={{ padding: 24 }}>
-      <h1>Typography System</h1>
+      <h2>Typography System</h2>
 
       <Card heading="Desktop Typography">
         <DataTable

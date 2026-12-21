@@ -128,7 +128,9 @@ describe("SwipeableDrawer", () => {
 
     render(<Harness />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Open filtered drawer" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open filtered drawer" }),
+    );
 
     expect(onOpenSpy).toHaveBeenCalledTimes(1);
 

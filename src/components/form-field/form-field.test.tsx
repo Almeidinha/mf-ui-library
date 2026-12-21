@@ -41,7 +41,10 @@ describe("FormField", () => {
       "We never share it. Email is required",
     );
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAttribute("aria-errormessage", input.getAttribute("aria-describedby")?.split(" ")[1]);
+    expect(input).toHaveAttribute(
+      "aria-errormessage",
+      input.getAttribute("aria-describedby")?.split(" ")[1],
+    );
     expect(screen.getByRole("alert")).toHaveTextContent("Email is required");
   });
 

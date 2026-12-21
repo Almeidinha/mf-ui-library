@@ -132,7 +132,10 @@ function getServerColumnValue<T extends Record<string, unknown>>(
   return fieldValue;
 }
 
-function matchesServerFilter(value: string, params: DataGridGetRowsParams["filters"][number]) {
+function matchesServerFilter(
+  value: string,
+  params: DataGridGetRowsParams["filters"][number],
+) {
   const query = params.value.trim().toLowerCase();
 
   switch (params.operator) {
@@ -158,7 +161,9 @@ function matchesServerFilter(value: string, params: DataGridGetRowsParams["filte
 }
 
 function buildServerQueryLabel(params: DataGridGetRowsParams) {
-  const searchLabel = params.search ? `search="${params.search}"` : "search=none";
+  const searchLabel = params.search
+    ? `search="${params.search}"`
+    : "search=none";
   const sortLabel = params.sortField
     ? `sort=${params.sortField}:${params.sortDirection.toLowerCase()}`
     : "sort=none";
@@ -175,7 +180,9 @@ function createPersonServerRows(
   columns: DataGridColumn<PersonRow>[],
 ) {
   const searchableColumns = columns.filter(
-    (column): column is Exclude<DataGridColumn<PersonRow>, { type: "actions" }> =>
+    (
+      column,
+    ): column is Exclude<DataGridColumn<PersonRow>, { type: "actions" }> =>
       column.type !== "actions" && column.searchable !== false,
   );
 
@@ -193,7 +200,9 @@ function createPersonServerRows(
     }
 
     return params.filters.reduce<boolean>((matches, filter, index) => {
-      const column = searchableColumns.find(({ field }) => field === filter.field);
+      const column = searchableColumns.find(
+        ({ field }) => field === filter.field,
+      );
 
       if (!column) {
         return matches;
@@ -208,7 +217,9 @@ function createPersonServerRows(
         return nextMatch;
       }
 
-      return filter.connector === "or" ? matches || nextMatch : matches && nextMatch;
+      return filter.connector === "or"
+        ? matches || nextMatch
+        : matches && nextMatch;
     }, true);
   });
 
@@ -216,7 +227,8 @@ function createPersonServerRows(
 
   if (params.sortField && params.sortDirection !== "NONE") {
     const sortColumn = columns.find(
-      (column) => column.type !== "actions" && String(column.field) === params.sortField,
+      (column) =>
+        column.type !== "actions" && String(column.field) === params.sortField,
     );
 
     if (sortColumn && sortColumn.type !== "actions") {
@@ -228,10 +240,14 @@ function createPersonServerRows(
           ? sortColumn.sortValueGetter(rowB)
           : getServerColumnValue(rowB, sortColumn);
 
-        return normalizeServerValue(a).localeCompare(normalizeServerValue(b), undefined, {
-          numeric: true,
-          sensitivity: "base",
-        });
+        return normalizeServerValue(a).localeCompare(
+          normalizeServerValue(b),
+          undefined,
+          {
+            numeric: true,
+            sensitivity: "base",
+          },
+        );
       });
 
       if (params.sortDirection === "DESC") {
@@ -1135,7 +1151,9 @@ const meta = {
 } satisfies Meta<typeof DataGrid<PersonRow>>;
 
 export default meta;
-type Story<T extends Record<string, unknown> = PersonRow> = StoryObj<typeof DataGrid<T>>;
+type Story<T extends Record<string, unknown> = PersonRow> = StoryObj<
+  typeof DataGrid<T>
+>;
 
 export const Primary: Story = {
   args: {
@@ -1662,12 +1680,7 @@ export const ServerData: Story = {
       },
     },
     controls: {
-      exclude: [
-        "rows",
-        "dataSource",
-        "dataSourceCache",
-        ...Sorting,
-      ],
+      exclude: ["rows", "dataSource", "dataSourceCache", ...Sorting],
     },
   },
   render: (args) => {
@@ -1701,12 +1714,7 @@ export const ServerDataWithCustomCache: Story = {
       },
     },
     controls: {
-      exclude: [
-        "rows",
-        "dataSource",
-        "dataSourceCache",
-        ...Sorting,
-      ],
+      exclude: ["rows", "dataSource", "dataSourceCache", ...Sorting],
     },
   },
   render: (args) => {

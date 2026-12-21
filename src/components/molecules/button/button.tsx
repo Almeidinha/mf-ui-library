@@ -85,10 +85,9 @@ const ButtonFrame = styled.button.withConfig({
         }
       }
 
-      outline-offset: -2px;
-      &:focus,
-      :focus-visible {
+      &:focus-visible {
         outline: 2px solid ${Focus.Default};
+        outline-offset: -2px;
       }
 
       &:active {
@@ -190,12 +189,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const { textColor, textColorDisabled, buttonType, ...buttonConfig } =
       makeButtonConfig(props);
     return (
-      <ButtonFrame
-        ref={ref}
-        {...htmlProps}
-        type={type}
-        {...buttonConfig}
-      >
+      <ButtonFrame ref={ref} {...htmlProps} type={type} {...buttonConfig}>
         {isDefined(IconPrefix) && (
           <IconContainer $isLoading={is(loading)}>
             <IconPrefix />

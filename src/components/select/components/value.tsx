@@ -153,7 +153,7 @@ const ValueRight = styled(Flex)<{ $iconPosition?: "left" | "right" }>`
 
 const Placeholder = styled(Label)`
   pointer-events: none;
-  color: ${TextColors.Soft};
+  color: ${TextColors.Muted};
 `;
 
 const ClearButton = styled(Button).attrs<{ plain?: boolean; subtle?: boolean }>(
@@ -469,7 +469,7 @@ const ValueImpl = <T,>({
   const renderLabel = () => {
     return maybeRender(
       label,
-      <ValueLabel id={labelId} $labelPosition={labelPosition} subtle muted>
+      <ValueLabel id={labelId} $labelPosition={labelPosition} muted>
         {label}
       </ValueLabel>,
     );
@@ -518,7 +518,12 @@ const ValueImpl = <T,>({
         aria-controls={listboxId}
         aria-activedescendant={activeOptionId}
         aria-disabled={disabled}
-        aria-label={ariaLabel}
+        aria-label={
+          ariaLabel ??
+          (isDefined(ariaLabelledBy) || isDefined(labelId)
+            ? undefined
+            : "Select")
+        }
         aria-labelledby={ariaLabelledBy ?? labelId}
         aria-describedby={ariaDescribedBy}
       >

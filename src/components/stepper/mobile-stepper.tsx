@@ -157,7 +157,12 @@ export const MobileStepper = ({
           <Dots aria-hidden="true">{dots}</Dots>
         </If>
         <If is={variant === "progress"}>
-          <ProgressBar size="small" pulse progress={progressPercent} />
+          <ProgressBar
+            size="small"
+            pulse
+            progress={progressPercent}
+            aria-label={ariaLabel}
+          />
         </If>
       </MobileCenter>
 

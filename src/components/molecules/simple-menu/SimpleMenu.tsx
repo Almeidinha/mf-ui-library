@@ -289,6 +289,7 @@ export function SimpleMenu({
 
   const content = (
     <SimpleMenuFrame
+      as="div"
       ref={frameRef}
       className={className}
       id={menuId}

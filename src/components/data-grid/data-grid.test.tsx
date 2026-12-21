@@ -168,7 +168,9 @@ async function chooseSelectOption(
   });
 
   const menu = document.querySelector(".select-menu") as HTMLElement;
-  const option = within(menu).getByText(optionText).closest('[data-role="option"]');
+  const option = within(menu)
+    .getByText(optionText)
+    .closest('[data-role="option"]');
 
   expect(option).not.toBeNull();
 
@@ -352,9 +354,7 @@ describe("DataGrid accessibility", () => {
     expect(styles.whiteSpace).toBe("normal");
   });
 
-  it(
-    "supports advanced filters with add, connector, and remove actions",
-    async () => {
+  it("supports advanced filters with add, connector, and remove actions", async () => {
     const user = userEvent.setup();
 
     render(
@@ -368,9 +368,7 @@ describe("DataGrid accessibility", () => {
       />,
     );
 
-    await user.click(
-      screen.getByRole("button", { name: "Advanced filters" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Advanced filters" }));
 
     await chooseSelectOption(user, "Filter 1 column", "Name");
     await chooseSelectOption(user, "Filter 1 operator", "Contains");
@@ -394,9 +392,7 @@ describe("DataGrid accessibility", () => {
 
     expect(screen.queryByText("Alice")).not.toBeInTheDocument();
     expect(screen.getByText("Carla")).toBeInTheDocument();
-    },
-    10000,
-  );
+  }, 10000);
 
   it("does not have accessibility violations in an interactive grouped state", async () => {
     const { container } = render(
@@ -588,6 +584,7 @@ describe("DataGrid accessibility", () => {
     await user.tab();
     await user.tab();
     await user.tab();
+    await user.tab();
 
     await waitFor(() => {
       expect(screen.getAllByRole("gridcell")[0]).toHaveFocus();
@@ -700,6 +697,7 @@ describe("DataGrid accessibility", () => {
     await user.tab();
     await user.tab();
     await user.tab();
+    await user.tab();
 
     await waitFor(() => {
       expect(screen.getAllByRole("gridcell")[0]).toHaveFocus();
@@ -754,9 +752,12 @@ describe("DataGrid accessibility", () => {
     await user.tab();
     await user.tab();
     await user.tab();
+    await user.tab();
 
     const brunoNameCell = document.getElementById("data-grid-cell-2-name");
-    const brunoCountryCell = document.getElementById("data-grid-cell-2-country");
+    const brunoCountryCell = document.getElementById(
+      "data-grid-cell-2-country",
+    );
     const brunoStateCell = document.getElementById("data-grid-cell-2-state");
     const brunoCityCell = document.getElementById("data-grid-cell-2-city");
 
@@ -801,6 +802,7 @@ describe("DataGrid accessibility", () => {
       />,
     );
 
+    await user.tab();
     await user.tab();
     await user.tab();
     await user.tab();

@@ -3,6 +3,7 @@ import { IconMinor } from "components/icon";
 import { InputText } from "components/input-field";
 import { Flex } from "components/layout";
 import { Pagination } from "components/pagination";
+import { VisuallyHidden } from "components/shared-styled-components";
 import { Spinner } from "components/spinner";
 import {
   Table,
@@ -347,7 +348,9 @@ export function DataTable<T extends Record<string, unknown>>(
               checked={selectAllState}
               onChange={toggleAllExpanded}
               indeterminate
+              aria-label="Select all rows"
             />
+            <VisuallyHidden>Select all rows</VisuallyHidden>
           </TableHeaderCell>
         );
       }
@@ -361,7 +364,9 @@ export function DataTable<T extends Record<string, unknown>>(
             checked={selectAllState}
             onChange={toggleAllExpanded}
             indeterminate
+            aria-label="Select all rows"
           />
+          <VisuallyHidden>Select all rows</VisuallyHidden>
         </TableHeaderCell>
       );
     },
@@ -393,7 +398,12 @@ export function DataTable<T extends Record<string, unknown>>(
           }}
           title={column.description}
         >
-          {column.headerName ?? ""}
+          {column.headerName ??
+            (isActionsColumn(column) ? (
+              <VisuallyHidden>Actions</VisuallyHidden>
+            ) : (
+              ""
+            ))}
         </TableHeaderCell>
       );
     },
@@ -540,7 +550,7 @@ export function DataTable<T extends Record<string, unknown>>(
         $maxHeight={toCssSize(maxTableHeight)}
         style={tableCssVariables}
       >
-        <TableScroll>
+        <TableScroll tabIndex={0}>
           <Table
             $cellBorders={cellBorderMode}
             $width={isResponsive ? "100%" : tableWidth || "auto"}

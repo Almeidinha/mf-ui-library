@@ -140,11 +140,15 @@ export const TreeNode = ({
   const checkboxIndeterminate =
     checkState === CheckboxState.INDETERMINATE ? true : undefined;
 
-  const treeItemId = `${treeId}-treeitem-${node.id}`;
-  const rowId = `${treeId}-row-${node.id}`;
-  const labelId = `${treeId}-label-${node.id}`;
-  const messageId = describedById ?? `${treeId}-message-${node.id}`;
-  const errorMessageId = `${treeId}-load-error-${node.id}`;
+  // Node ids come from consumers and may contain spaces or punctuation,
+  // which are invalid in HTML ids referenced by aria-controls/labelledby.
+  const domNodeId = String(node.id).replace(/[^a-zA-Z0-9_-]/g, "-");
+  const groupId = `${treeId}-group-${domNodeId}`;
+  const treeItemId = `${treeId}-treeitem-${domNodeId}`;
+  const rowId = `${treeId}-row-${domNodeId}`;
+  const labelId = `${treeId}-label-${domNodeId}`;
+  const messageId = describedById ?? `${treeId}-message-${domNodeId}`;
+  const errorMessageId = `${treeId}-load-error-${domNodeId}`;
 
   const displayText =
     showChildCount && node.isParent
@@ -262,7 +266,7 @@ export const TreeNode = ({
                   ? "Collapse node"
                   : "Expand node"
             }
-            aria-controls={`${treeId}-group-${node.id}`}
+            aria-controls={groupId}
             IconSuffix={disclosureIcon}
           />
         </If>
@@ -275,7 +279,7 @@ export const TreeNode = ({
               indeterminate={checkboxIndeterminate}
               disabled={node.disabled}
               error={node.invalid}
-              id={`${treeId}-checkbox-${node.id}`}
+              id={`${treeId}-checkbox-${domNodeId}`}
               onClick={() => onCheck?.(node.id)}
               onChange={() => void 0}
               aria-labelledby={labelId}
@@ -312,7 +316,7 @@ export const TreeNode = ({
                   ? "Collapse node"
                   : "Expand node"
             }
-            aria-controls={`${treeId}-group-${node.id}`}
+            aria-controls={groupId}
             IconSuffix={disclosureIcon}
           />
         </If>
@@ -335,7 +339,7 @@ export const TreeNode = ({
         animateOpacity={false}
         timeout={{ enter: 120, exit: 100 }}
       >
-        <ChildGroup role="group" id={`${treeId}-group-${node.id}`}>
+        <ChildGroup role="group" id={groupId}>
           {children}
         </ChildGroup>
       </Collapse>

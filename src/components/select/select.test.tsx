@@ -93,10 +93,7 @@ describe("Select Tests", () => {
 
     await user.keyboard("{ArrowDown}");
 
-    expect(combobox).toHaveAttribute(
-      "aria-activedescendant",
-      firstOption.id,
-    );
+    expect(combobox).toHaveAttribute("aria-activedescendant", firstOption.id);
   });
 
   it("Should Set a value on change", () => {

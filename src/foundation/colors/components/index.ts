@@ -1,1 +1,1 @@
-export * from './color-sample'
+export * from "./color-sample";
