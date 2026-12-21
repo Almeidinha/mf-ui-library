@@ -4,18 +4,22 @@ import { useState } from "react";
 
 import { type DateRange,DateRangePicker } from ".";
 
-function DateRangePickerDemo(props: {
+function DateRangePickerDemo({
+  label,
+  numberOfMonths,
+  initialRange = {},
+}: {
   label?: string;
   numberOfMonths?: number;
   initialRange?: DateRange;
 }) {
-  const [range, setRange] = useState<DateRange>(props.initialRange ?? {});
+  const [range, setRange] = useState<DateRange>(initialRange);
 
   return (
     <CardFrame column style={{ width: 360 }}>
       <DateRangePicker
-        label={props.label}
-        numberOfMonths={props.numberOfMonths}
+        label={label}
+        numberOfMonths={numberOfMonths}
         value={range}
         onChange={setRange}
       />

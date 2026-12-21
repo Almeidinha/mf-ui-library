@@ -2,7 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { CommandPalette, type CommandPaletteProps } from "./command-palette";
+import {
+  CommandPalette,
+  type CommandPaletteItem,
+  type CommandPaletteProps,
+} from "./command-palette";
 
 const items = [
   {
@@ -117,7 +121,7 @@ describe("CommandPalette", () => {
   });
 
   it("supports a custom filter", async () => {
-    const filter = vi.fn((item, query: string) =>
+    const filter = vi.fn((item: CommandPaletteItem, query: string) =>
       item.id.startsWith(query.toLowerCase()),
     );
     const { user } = setup({ filter });

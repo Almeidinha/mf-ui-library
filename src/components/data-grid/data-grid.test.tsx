@@ -874,7 +874,7 @@ describe("DataGrid resize and export", () => {
   });
 
   it("resizes a column by dragging its handle", () => {
-    const onColumnResize = vi.fn();
+    const onColumnResize = vi.fn<(field: string, width: number) => void>();
 
     render(
       <DataGrid
@@ -902,7 +902,7 @@ describe("DataGrid resize and export", () => {
 
   it("exports visible rows as CSV", async () => {
     const user = userEvent.setup();
-    const onExport = vi.fn();
+    const onExport = vi.fn<(csv: string, rows: TestRow[]) => void>();
 
     render(
       <DataGrid

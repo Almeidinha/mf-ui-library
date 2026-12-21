@@ -1,6 +1,6 @@
 import { TextColors } from "foundation/colors";
 import { PropsWithChildren } from "helpers/generic-types";
-import { cloneElement, isValidElement, ReactElement, useId } from "react";
+import { cloneElement, isValidElement, useId } from "react";
 import { styled } from "styled-components";
 
 const FieldRoot = styled.div`

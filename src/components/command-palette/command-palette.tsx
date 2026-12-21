@@ -216,15 +216,18 @@ export function CommandPalette({
     [items, query, filter],
   );
 
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query, open]);
+  const safeActiveIndex =
+    filtered.length === 0
+      ? -1
+      : Math.min(activeIndex, filtered.length - 1);
 
-  useEffect(() => {
-    if (!open) {
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
       setQuery("");
+      setActiveIndex(0);
     }
-  }, [open]);
+    onOpenChange(nextOpen);
+  };
 
   useEffect(() => {
     if (!open) {
@@ -245,6 +248,10 @@ export function CommandPalette({
     const handler = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        if (open) {
+          setQuery("");
+          setActiveIndex(0);
+        }
         onOpenChange(!open);
       }
     };
@@ -259,7 +266,12 @@ export function CommandPalette({
       return;
     }
 
-    let next = activeIndex;
+    if (safeActiveIndex === -1) {
+      setActiveIndex(direction === 1 ? 0 : filtered.length - 1);
+      return;
+    }
+
+    let next = safeActiveIndex;
     for (let step = 0; step < filtered.length; step += 1) {
       next = (next + direction + filtered.length) % filtered.length;
       if (!filtered[next].disabled) {
@@ -277,7 +289,7 @@ export function CommandPalette({
 
     item.onSelect?.();
     onSelect?.(item);
-    onOpenChange(false);
+    handleOpenChange(false);
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -300,7 +312,7 @@ export function CommandPalette({
         break;
       case "Enter": {
         event.preventDefault();
-        const item = filtered[activeIndex];
+        const item = filtered[safeActiveIndex];
         if (item) {
           selectItem(item);
         }
@@ -312,14 +324,14 @@ export function CommandPalette({
   };
 
   const activeOptionId =
-    filtered[activeIndex] !== undefined
-      ? `${listId}-option-${activeIndex}`
+    filtered[safeActiveIndex] !== undefined
+      ? `${listId}-option-${safeActiveIndex}`
       : undefined;
 
   return (
     <ModalBase
       open={open}
-      onClose={() => onOpenChange(false)}
+      onClose={() => handleOpenChange(false)}
       maxWidth={maxWidth}
       scroll="paper"
       aria-label={title}
@@ -332,9 +344,10 @@ export function CommandPalette({
             ref={inputRef}
             value={query}
             placeholder={placeholder}
-            onChange={(event: ChangeEvent<HTMLInputElement>) =>
-              setQuery(event.target.value)
-            }
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
             onKeyDown={handleKeyDown}
             role="combobox"
             aria-expanded="true"
@@ -364,10 +377,10 @@ export function CommandPalette({
                 <OptionItem
                   id={`${listId}-option-${index}`}
                   role="option"
-                  aria-selected={index === activeIndex}
+                  aria-selected={index === safeActiveIndex}
                   aria-disabled={item.disabled || undefined}
-                  data-active={index === activeIndex}
-                  $active={index === activeIndex}
+                  data-active={index === safeActiveIndex}
+                  $active={index === safeActiveIndex}
                   onClick={() => selectItem(item)}
                   onMouseMove={() => setActiveIndex(index)}
                 >

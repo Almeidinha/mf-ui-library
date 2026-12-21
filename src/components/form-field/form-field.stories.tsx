@@ -32,7 +32,7 @@ function ReactHookFormDemo() {
     <CardFrame column style={{ width: 380 }}>
       <form
         noValidate
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={(event) => void handleSubmit(onSubmit)(event)}
         style={{ display: "grid", gap: 16 }}
       >
         <FormField

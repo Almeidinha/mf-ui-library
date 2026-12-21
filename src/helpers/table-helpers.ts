@@ -62,12 +62,36 @@ export type CsvColumn<T> = {
   value?: (row: T) => unknown;
 };
 
-export function escapeCsvValue(value: unknown): string {
+function stringifyCsvValue(value: unknown): string {
   if (value === null || value === undefined) {
     return "";
   }
 
-  const text = String(value);
+  if (typeof value === "string") {
+    return value;
+  }
+
+  if (
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    typeof value === "bigint"
+  ) {
+    return String(value);
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+
+  try {
+    return JSON.stringify(value) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function escapeCsvValue(value: unknown): string {
+  const text = stringifyCsvValue(value);
 
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
