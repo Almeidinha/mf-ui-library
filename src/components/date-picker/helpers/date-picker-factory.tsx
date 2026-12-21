@@ -7,7 +7,6 @@ import {
   first,
   is,
   isDefined,
-  isFunction,
   isNil,
   isString,
   toArray,
@@ -254,7 +253,7 @@ export function datePickerFactory<T>({
     date: T | undefined,
     format?: string | DateFormatter<T>,
   ): string {
-    if (isFunction(format)) {
+    if (typeof format === "function") {
       return format({ date, defaultFormatter });
     }
 

@@ -1,10 +1,11 @@
+import { AnchoredLayer } from "components/overlay/anchored-layer";
 import { Caption } from "components/typography";
 import { Surface, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
-import { ZIndex } from "foundation/z-index";
 import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
+import { Placement } from "helpers/portal-position";
 import { isDefined } from "helpers/safe-navigation";
 import { useControllableState } from "hooks/useControllableState";
 import {
@@ -18,6 +19,7 @@ import {
   ReactNode,
   useEffect,
   useId,
+  useRef,
 } from "react";
 import { css, keyframes, RuleSet, styled } from "styled-components";
 
@@ -48,43 +50,15 @@ const fadeIn = keyframes`
   }
 `;
 
-const CONTAINER_POSITION_MAP: Record<Position, RuleSet<object>> = {
-  top: css`
-    left: 50%;
-    bottom: calc(100% + ${GAP}px);
-    transform: translateX(-50%);
-  `,
-  "top-left": css`
-    left: 0;
-    bottom: calc(100% + ${GAP}px);
-  `,
-  "top-right": css`
-    right: 0;
-    bottom: calc(100% + ${GAP}px);
-  `,
-  bottom: css`
-    left: 50%;
-    top: calc(100% + ${GAP}px);
-    transform: translateX(-50%);
-  `,
-  "bottom-left": css`
-    left: 0;
-    top: calc(100% + ${GAP}px);
-  `,
-  "bottom-right": css`
-    right: 0;
-    top: calc(100% + ${GAP}px);
-  `,
-  left: css`
-    right: calc(100% + ${GAP}px);
-    top: 50%;
-    transform: translateY(-50%);
-  `,
-  right: css`
-    left: calc(100% + ${GAP}px);
-    top: 50%;
-    transform: translateY(-50%);
-  `,
+const TOOLTIP_PLACEMENT_MAP: Record<Position, Placement> = {
+  top: "top",
+  "top-left": "top-start",
+  "top-right": "top-end",
+  bottom: "bottom",
+  "bottom-left": "bottom-start",
+  "bottom-right": "bottom-end",
+  left: "left",
+  right: "right",
 };
 
 const ARROW_POSITION_MAP: Record<Position, RuleSet<object>> = {
@@ -159,15 +133,11 @@ const ARROW_POSITION_MAP: Record<Position, RuleSet<object>> = {
 };
 
 export const TooltipContainer = styled.div<{
-  $position: Position;
   $width?: number;
 }>`
-  position: absolute;
-  z-index: ${ZIndex.tooltip};
   pointer-events: none;
   width: ${({ $width }) => (isDefined($width) ? `${$width}px` : "max-content")};
   max-width: min(320px, calc(100vw - 16px));
-  ${({ $position }) => CONTAINER_POSITION_MAP[$position]}
 `;
 
 export const TooltipBox = styled(Caption)<{ $position: Position }>`
@@ -221,6 +191,7 @@ export const Tooltip: FC<TooltipProps> = ({
   onOpenChange,
 }) => {
   const id = `tooltip-${useId()}`;
+  const anchorRef = useRef<HTMLSpanElement>(null);
 
   const [isOpen, setOpen] = useControllableState<boolean, false>({
     value: open,
@@ -272,6 +243,7 @@ export const Tooltip: FC<TooltipProps> = ({
 
   return (
     <TooltipWrapper
+      ref={anchorRef}
       aria-describedby={!hasElementTrigger && isOpen ? id : undefined}
       tabIndex={hasElementTrigger ? undefined : 0}
       onMouseEnter={(event) => {
@@ -290,17 +262,26 @@ export const Tooltip: FC<TooltipProps> = ({
       {trigger}
 
       <If is={isOpen}>
-        <TooltipContainer $position={position} $width={width}>
-          <TooltipBox
-            id={id}
-            role="tooltip"
-            style={style}
-            className={className}
-            $position={position}
-          >
-            {content}
-          </TooltipBox>
-        </TooltipContainer>
+        <AnchoredLayer
+          open
+          disablePortal={false}
+          anchorRef={anchorRef}
+          placement={TOOLTIP_PLACEMENT_MAP[position]}
+          offset={GAP}
+          matchAnchorWidth={false}
+        >
+          <TooltipContainer $width={width}>
+            <TooltipBox
+              id={id}
+              role="tooltip"
+              style={style}
+              className={className}
+              $position={position}
+            >
+              {content}
+            </TooltipBox>
+          </TooltipContainer>
+        </AnchoredLayer>
       </If>
     </TooltipWrapper>
   );

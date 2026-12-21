@@ -1,6 +1,7 @@
 import { Borders, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { ZIndex } from "foundation/z-index";
+import { is } from "helpers/safe-navigation";
 import { forwardRef } from "react";
 import { styled } from "styled-components";
 
@@ -77,6 +78,8 @@ export const MenuContainer = forwardRef<HTMLDivElement, IMenuContainerProps>(
       className,
       style,
       disableInlinePosition,
+      listboxId,
+      multi,
       ...rest
     },
     ref,
@@ -88,6 +91,10 @@ export const MenuContainer = forwardRef<HTMLDivElement, IMenuContainerProps>(
     return (
       <MenuWrapper
         ref={ref}
+        id={listboxId}
+        role="listbox"
+        aria-multiselectable={is(multi) || undefined}
+        aria-label={label ?? "Options"}
         $label={label}
         $menuHeight={menuHeight}
         $menuPosition={menuPosition}

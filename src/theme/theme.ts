@@ -11,6 +11,7 @@ import {
   WHITE,
 } from "foundation/colors/base-palette";
 import { clamp, concatHex, type Hex, toHex } from "helpers";
+import { usePrefersColorScheme } from "hooks/usePrefersColorScheme";
 import {
   createElement,
   type PropsWithChildren,
@@ -817,19 +818,38 @@ const ThemeVariables = createGlobalStyle`
     ${({ theme: activeTheme }) => serializeThemeVariables(activeTheme)}
     color-scheme: ${({ theme: activeTheme }) => activeTheme.mode};
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 `;
 
 type MfUIThemeProviderProps = PropsWithChildren<{
   theme?: MfUITheme;
+  /** Force a mode, or follow the OS setting with "system". */
+  mode?: MfUIThemeMode | "system";
 }>;
 
 export function ThemeProvider({
   children,
-  theme: activeTheme = lightTheme,
+  theme: activeTheme,
+  mode,
 }: MfUIThemeProviderProps): ReactElement {
+  const systemMode = usePrefersColorScheme();
+  const resolvedTheme = mode
+    ? resolveTheme(mode === "system" ? systemMode : mode)
+    : (activeTheme ?? lightTheme);
+
   return createElement(
     StyledThemeProvider,
-    { theme: activeTheme },
+    { theme: resolvedTheme },
     createElement(ThemeVariables),
     children,
   );

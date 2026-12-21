@@ -53,4 +53,20 @@ describe("Tooltip Tests", () => {
     expect(screen.queryByText("Tooltip Content")).toBeInTheDocument();
     expect(screen.getByRole("tooltip")).toBeInTheDocument();
   });
+
+  it("portals the tooltip outside overflow-hidden ancestors", () => {
+    const { container } = render(
+      <div style={{ overflow: "hidden", height: 20 }}>
+        <Tooltip content="Portalled content">
+          <button>Clipped trigger</button>
+        </Tooltip>
+      </div>,
+    );
+
+    fireEvent.mouseOver(screen.getByRole("button", { name: "Clipped trigger" }));
+
+    const tooltip = screen.getByRole("tooltip");
+    expect(container).not.toContainElement(tooltip);
+    expect(document.body).toContainElement(tooltip);
+  });
 });

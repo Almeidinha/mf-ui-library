@@ -1,0 +1,68 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/Toast" />
+
+# Toast
+
+Transient notifications with a provider, a hook and a standalone component.
+
+## Usage
+
+```tsx
+import { ToastProvider, useToast } from "@almeidinha/mf-ui";
+// or: import { ToastProvider, useToast } from "@almeidinha/mf-ui/toast";
+
+function App() {
+  return (
+    <ToastProvider position="top-right">
+      <Reports />
+    </ToastProvider>
+  );
+}
+
+function Reports() {
+  const { showToast } = useToast();
+
+  return (
+    <button
+      onClick={() =>
+        showToast({
+          title: "Report saved",
+          description: "Your changes are live.",
+          variant: "success",
+        })
+      }
+    >
+      Save
+    </button>
+  );
+}
+```
+
+## Provider props
+
+- `position` - `top`, `bottom`, `top-left`, `top-right`, `bottom-left`,
+  `bottom-right`
+- `maxVisible` - stacked toasts limit (default 3)
+- `duration` - default auto-close time
+- `label` - live region label
+- `disablePortal`, `portalContainer`
+
+## `showToast` input
+
+`description` is required. Optional: `title`, `variant` (`info`, `default`,
+`success`, `warning`, `error`), `duration`, `actionText`, `actionAltText`,
+`onActionClick`, `closeable`, `key` (deduplicates toasts with the same key).
+
+The hook also returns `closeToast(id)` and `closeAll()`.
+
+## Standalone
+
+`Toast` renders a single toast when you own the state yourself (`open`,
+`onOpenChange`, `position`, `portalContainer`).
+
+## Accessibility
+
+Errors are announced assertively (`role="alert"`), everything else politely
+(`role="status"`). Auto-close pauses while the toast is hovered or focused, and
+the close button is keyboard reachable.

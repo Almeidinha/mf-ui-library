@@ -1,4 +1,5 @@
 import { Borders, Focus, Icons, Surface } from "foundation/colors";
+import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
@@ -23,10 +24,10 @@ const Radio = styled.input`
   place-items: center;
 
   /* Avoid transition: all (can animate things you don't want, and is heavier) */
-  transition:
-    border-color 0.1s ease-in-out,
-    background-color 0.1s ease-in-out,
-    box-shadow 0.1s ease-in-out;
+  transition: ${transition(
+    ["border-color", "background-color", "box-shadow"],
+    { duration: Motion.duration.fast },
+  )};
 
   /* Inner dot */
   &::after {
@@ -36,7 +37,9 @@ const Radio = styled.input`
     height: 0.75em;
     border-radius: ${Radii.circle};
     background-color: transparent;
-    transition: background-color 0.1s ease-in-out;
+    transition: ${transition("background-color", {
+      duration: Motion.duration.fast,
+    })};
   }
 
   /* Hover (unchecked): subtle feedback, no dot fill */

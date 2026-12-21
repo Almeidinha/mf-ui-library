@@ -1,5 +1,6 @@
 import { Label } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
+import { Motion, transition } from "foundation/motion";
 import { Margin, Padding } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { Nothing } from "helpers/nothing";
@@ -29,6 +30,10 @@ const TabFrame = styled.div<{
 
   opacity: ${({ $disabled }) => ($disabled ? 0.55 : 1)};
   pointer-events: ${({ $disabled }) => ($disabled ? "none" : "auto")};
+  transition: ${transition(
+    ["background-color", "border-color", "color", "opacity"],
+    { duration: Motion.duration.fast },
+  )};
 
   ${({ $disabled, $secondary }) =>
     !$disabled &&

@@ -1,6 +1,7 @@
 import { Spinner } from "components/spinner";
 import { Label } from "components/typography";
 import { Focus } from "foundation/colors";
+import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { forwardRef } from "helpers/generic-types";
 import { If } from "helpers/nothing";
@@ -59,8 +60,13 @@ const ButtonFrame = styled.button.withConfig({
   align-items: center;
   position: relative;
   --icon-color: ${({ iconColor }) => iconColor};
+  transition: ${transition(
+    ["background-color", "color", "border-color", "opacity"],
+    { duration: Motion.duration.fast },
+  )};
   svg {
     color: var(--icon-color);
+    transition: ${transition("color", { duration: Motion.duration.fast })};
   }
 
   ${(props) =>

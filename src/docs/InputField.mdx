@@ -1,0 +1,54 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/InputField" />
+
+# InputField
+
+A text/number input with a label, optional prefix/suffix and slot-based
+icon/controls. Extends every native `<input>` attribute.
+
+## Usage
+
+```tsx
+import { InputField } from "@almeidinha/mf-ui";
+
+<InputField
+  label="Email"
+  placeholder="you@example.com"
+  value={email}
+  onChange={(event) => setEmail(event.target.value)}
+/>;
+```
+
+## Common props
+
+- `label`, `labelPosition` (`"top"` | `"side"`)
+- `invalid` - error styling and critical focus ring
+- `prefix`, `suffix` - short text rendered inside the field
+- all standard input props (`type`, `placeholder`, `disabled`, `maxLength`, ...)
+
+## Slots
+
+The component exposes compound slots for richer fields:
+
+```tsx
+<InputField label="Amount">
+  <InputField.Icon>R$</InputField.Icon>
+  <InputField.Controls>
+    <button type="button">Clear</button>
+  </InputField.Controls>
+</InputField>
+```
+
+`InputField.Label` is also available when you need to compose the label
+yourself.
+
+## Related
+
+`InputText` and `InputNumber` are thin presets over the same primitives.
+
+## Accessibility
+
+The label wraps the input, so it is associated implicitly. Error messages
+should be mirrored with an `aria-describedby` on the input when rendered
+outside the field.

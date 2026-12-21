@@ -3,6 +3,7 @@ import { TransformIconWrapper } from "components/shared-styled-components";
 import { Slide } from "components/transitions/slide";
 import { Typography } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
+import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { useControllableState } from "hooks/useControllableState";
 import React, {
@@ -211,7 +212,9 @@ const HeaderActions = styled.span`
 const PanelRegion = styled.div<{ $expanded: boolean }>`
   display: grid;
   grid-template-rows: ${({ $expanded }) => ($expanded ? "1fr" : "0fr")};
-  transition: grid-template-rows 220ms ease;
+  transition: ${transition("grid-template-rows", {
+    duration: Motion.duration.slow,
+  })};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

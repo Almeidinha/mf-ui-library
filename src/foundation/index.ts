@@ -6,3 +6,4 @@ export * from "./spacing";
 export * from "./shadows";
 export * from "./radii";
 export * from "./z-index";
+export * from "./motion";

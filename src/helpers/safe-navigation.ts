@@ -1,11 +1,54 @@
-import debounce from "lodash/debounce.js";
-import first from "lodash/first.js";
-import isFunction from "lodash/isFunction.js";
-import isObject from "lodash/isObject.js";
-import isString from "lodash/isString.js";
-import uniqueId from "lodash/uniqueId.js";
+export function debounce<Args extends unknown[]>(
+  fn: (...args: Args) => void,
+  wait = 0,
+): ((...args: Args) => void) & { cancel: () => void } {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
 
-export { debounce, first, isFunction, isObject, isString, uniqueId };
+  const debounced = (...args: Args) => {
+    if (timeout !== undefined) {
+      clearTimeout(timeout);
+    }
+
+    timeout = setTimeout(() => {
+      timeout = undefined;
+      fn(...args);
+    }, wait);
+  };
+
+  debounced.cancel = () => {
+    if (timeout !== undefined) {
+      clearTimeout(timeout);
+      timeout = undefined;
+    }
+  };
+
+  return debounced;
+}
+
+export function first<T>(list?: T[] | null): T | undefined {
+  return list?.[0];
+}
+
+export function isFunction(value: unknown): boolean {
+  return typeof value === "function";
+}
+
+export function isObject(value: unknown): value is object {
+  return (
+    value !== null && (typeof value === "object" || typeof value === "function")
+  );
+}
+
+export function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+let uniqueIdCounter = 0;
+
+export function uniqueId(prefix = ""): string {
+  uniqueIdCounter += 1;
+  return `${prefix}${uniqueIdCounter}`;
+}
 
 export function isNil<T>(
   value: T | undefined | null,

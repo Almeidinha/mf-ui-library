@@ -1,0 +1,105 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/DataTable" />
+
+# DataTable
+
+A full-featured table: sorting, searching, advanced filters, pagination, row
+selection, column visibility/order/pinning, grouping, column spans and a
+server-side data source.
+
+## Usage
+
+```tsx
+import { DataTable, type DataTableColumn } from "@almeidinha/mf-ui";
+// or: import { DataTable } from "@almeidinha/mf-ui/data-table";
+
+type Product = { id: string; name: string; price: number };
+
+const columns: DataTableColumn<Product>[] = [
+  { field: "name", headerName: "Name", sortable: true, searchable: true },
+  { field: "price", headerName: "Price", align: "right", type: "number" },
+  {
+    field: "actions",
+    type: "actions",
+    getActions: (row) => [
+      { key: "edit", label: "Edit", onClick: () => edit(row) },
+      {
+        key: "delete",
+        label: "Delete",
+        destructive: true,
+        onClick: () => remove(row),
+      },
+    ],
+  },
+];
+
+<DataTable rows={products} columns={columns} rowKey="id" paginated searchable />;
+```
+
+## Column definition
+
+- `field`, `headerName`, `description`
+- `width`, `fullWidth`, `fitContent`, `overflow` (`ellipsis` | `wrap` | `visible`), `align`
+- `sortable`, `searchable`, `hideable`, `pinnable`, `reorderable`
+- `valueGetter(value, row)`, `renderCell(row, value)` - format or replace the cell
+- `sortValueGetter(row)` - custom sort key
+- `colSpan` / `rowSpan` - static number or a function of the row
+- `type: "actions"` + `getActions(row)` for an action column
+
+## Table props
+
+- Data: `rows`, `columns`, `rowKey` (key or `(row) => key`), `columnGroups`,
+  `rowGrouping` (`field`/`fields`, `collapsible`, `defaultCollapsed`,
+  `renderGroupHeader`)
+- Layout: `layoutMode` (`responsive` | `fixed`), `size`, `tableWidth`,
+  `minTableWidth`, `minTableHeight`, `maxTableHeight`, `striped`,
+  `showCellBorders`, `showActionColumns`
+- Behavior: `paginated`, `defaultPageSize`, `pageSizeOptions`, `searchable`,
+  `searchDebounce`, `checkboxSelection`, `selectedRows`,
+  `onSelectedRowsChange`, `emptyMessage`
+- Controlled state: `sortField`/`sortDirection`/`onSortChange`,
+  `columnVisibility`/`columnOrder`/`pinnedColumns` plus their defaults and
+  change callbacks, `manageColumns`, `mode` (`portal` | `inline`), `showBackdrop`
+- Persistence: `storageKey` keeps column and layout state in storage
+- Server data: `dataSource`, `dataSourceCache`, `dataSourceCacheTtl`
+
+## Server-side data
+
+```tsx
+<DataTable
+  columns={columns}
+  rowKey="id"
+  dataSource={{
+    getRows: async ({
+      page,
+      pageSize,
+      sortField,
+      sortDirection,
+      search,
+      filters,
+      signal,
+    }) => {
+      const response = await api.products({
+        page,
+        pageSize,
+        sortField,
+        sortDirection,
+        search,
+        filters,
+        signal,
+      });
+      return { rows: response.items, totalRows: response.total };
+    },
+  }}
+/>
+```
+
+The default cache keeps up to 100 responses with LRU eviction; customize it
+with `createDataTableDataSourceCache({ ttl, maxEntries })`.
+
+## Accessibility
+
+Headers are real `<th>` elements with sort state exposed, rows are navigable
+with the keyboard, and checkbox selection is labelled. Use `headerName` for
+every column.

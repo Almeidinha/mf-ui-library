@@ -10,7 +10,7 @@ import {
 } from "react";
 
 import { FC, PropsWithChildren } from "./generic-types";
-import { isDefined, isFunction } from "./safe-navigation";
+import { isDefined } from "./safe-navigation";
 
 /**
  * Old class-based slot constructor shape:
@@ -173,9 +173,8 @@ export function applyProps<P extends object>(
   element: ReactElement<P>,
   nextProps: Partial<P> | ((props: P) => Partial<P>),
 ): ReactElement<P> {
-  const resolvedProps = isFunction(nextProps)
-    ? nextProps(element.props)
-    : nextProps;
+  const resolvedProps =
+    typeof nextProps === "function" ? nextProps(element.props) : nextProps;
 
   return cloneElement(element, resolvedProps);
 }

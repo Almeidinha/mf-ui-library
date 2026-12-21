@@ -1,0 +1,57 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/Modal" />
+
+# Modal
+
+A dialog with a title bar, scrollable content and an optional button footer,
+built on `ModalBase`.
+
+## Usage
+
+```tsx
+import { Modal } from "@almeidinha/mf-ui";
+// or: import { Modal } from "@almeidinha/mf-ui/modal";
+
+<Modal
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Delete report"
+  primaryButtonLabel="Delete"
+  secondaryButtonLabel="Cancel"
+  onPrimaryAction={remove}
+  onSecondaryAction={() => setOpen(false)}
+>
+  This action cannot be undone.
+</Modal>;
+```
+
+## Props
+
+`Modal` accepts `ModalBase` props plus:
+
+- `title` - rendered in the header with a close button
+- `primaryButtonLabel`, `secondaryButtonLabel`, `closeButtonLabel`
+- `onPrimaryAction`, `onSecondaryAction`
+- `isPrimaryButtonDisabled`, `isPrimaryActionLoading`
+- `customFooter` - replaces the default footer buttons
+- `closeAriaLabel`
+
+`ModalBase` provides the low-level shell: `open`, `onClose`, `closeOnEsc`,
+`closeOnOverlayClick`, `onOverlayClick`, `fullWidth`, `fullScreen`, `maxWidth`
+(`xs` | `sm` | `md` | `lg` | `xl` | `false` | any CSS width), `scroll`
+(`paper` scrolls the content, `body` scrolls the overlay), `usePortal`,
+`portalContainer` and `initialFocusRef`.
+
+## Guidelines
+
+- Always provide `title` or `aria-label`/`aria-labelledby`.
+- Keep one primary action; use the secondary/close buttons for dismissal.
+- Use `fullScreen` for mobile or complex flows, `maxWidth` presets for forms.
+- `ModalDestructive` is available for destructive confirmations.
+
+## Accessibility
+
+Focus is trapped inside the dialog, the background becomes inert, Escape
+closes it (configurable) and focus returns to the trigger on close. Nested
+dialogs and portalled popups inside the dialog are supported.

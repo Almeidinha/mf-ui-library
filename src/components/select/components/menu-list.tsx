@@ -119,6 +119,7 @@ const Row = <T,>({
   options = [],
   handleClick,
   getOptionKey,
+  listboxId,
 }: RowProps<T>) => {
   const hasIcon = safeArray(options).some((option) =>
     isDefined(option["icon"]),
@@ -140,6 +141,12 @@ const Row = <T,>({
     <MenuRow
       className="menu-row"
       align="center"
+      id={listboxId ? `${listboxId}-option-${index}` : undefined}
+      role="option"
+      aria-selected={currentValue.some(
+        (val) => getOptionKey(val) === getOptionKey(option.value),
+      )}
+      aria-disabled={option.disabled || undefined}
       $active={currentValue.some(
         (val) => getOptionKey(val) === getOptionKey(option.value),
       )}
@@ -176,6 +183,7 @@ export const MenuList = <T,>({
   search,
   onSelect,
   getOptionKey,
+  listboxId,
 }: MenuComponentProps<T>) => {
   const safeOptions = safeArray(options);
 
@@ -209,7 +217,10 @@ export const MenuList = <T,>({
 
   if (safeOptions.length === 0) {
     return (
-      <EmptyOptionItem $menuPosition={menuPosition}>
+      <EmptyOptionItem
+        $menuPosition={menuPosition}
+        role="presentation"
+      >
         <SelectLabel>
           <p>{defaultTo(emptyText, DEFAULT_EMPTY_TEXT)}</p>
         </SelectLabel>
@@ -226,13 +237,14 @@ export const MenuList = <T,>({
 
       {safeOptions.map((option, index) => (
         <Row<T>
-          key={option.label}
+          key={getOptionKey(option.value)}
           index={index}
           handleClick={handleClick}
           value={value}
           multi={multi}
           options={safeOptions}
           getOptionKey={getOptionKey}
+          listboxId={listboxId}
         />
       ))}
     </MenuListFrame>

@@ -1,6 +1,7 @@
 import { labelPositionType } from "components/select/types";
 import { Label } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
+import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
@@ -26,6 +27,9 @@ const InputBorder = styled(Flex).attrs({ justify: "space-between" })<{
   border-radius: ${Radii.md};
   box-sizing: border-box;
   padding: ${Padding.none} ${Padding.s};
+  transition: ${transition(["border-color", "background-color"], {
+    duration: Motion.duration.fast,
+  })};
 
   user-select: none;
   outline-offset: -2px;

@@ -1,0 +1,47 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/Tabs" />
+
+# Tabs
+
+Compound tabs with accessible roving-tabindex keyboard navigation.
+
+## Usage
+
+```tsx
+import { Tabs } from "@almeidinha/mf-ui";
+
+const [selected, setSelected] = useState(0);
+
+<Tabs selected={selected} onChange={setSelected}>
+  <Tabs.TabList>
+    <Tabs.Tab>Overview</Tabs.Tab>
+    <Tabs.Tab>Details</Tabs.Tab>
+  </Tabs.TabList>
+  <Tabs.Content>Overview panel</Tabs.Content>
+  <Tabs.Content>Details panel</Tabs.Content>
+</Tabs>;
+```
+
+## Props
+
+- `selected` - index of the active tab (required)
+- `onChange` - called with the next index
+- `secondary` - pill style instead of the underline style
+- `activationMode` - `"auto"` activates on arrow key, `"manual"` requires Enter/Space
+- `idPrefix` - prefix for the generated tab/panel ids
+
+## Guidelines
+
+- `Tabs.TabList` and `Tabs.Content` must be alternating in the desired order -
+  content is matched to tabs by index.
+- Disabled tabs (`disabled` or `aria-disabled`) are skipped by keyboard
+  navigation.
+- Use tabs to switch between views of the same context, not as navigation
+  between pages.
+
+## Accessibility
+
+Tabs expose `role="tab"` with `aria-selected`, panels expose `role="tabpanel"`
+with `aria-labelledby`, and arrow keys move focus while Home/End jump to the
+edges.

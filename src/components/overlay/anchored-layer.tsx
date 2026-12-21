@@ -18,7 +18,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-type MenuPortalLayerProps = {
+type AnchoredLayerProps = {
   open: boolean;
   disablePortal?: boolean;
   portalContainer?: HTMLElement;
@@ -27,6 +27,7 @@ type MenuPortalLayerProps = {
   offset: number;
   viewportPadding?: number;
   matchAnchorWidth?: boolean;
+  zIndex?: number;
   children: ReactNode;
 };
 
@@ -39,7 +40,13 @@ type PortalLayout = FixedPos & {
   width?: number;
 };
 
-export function MenuPortalLayer({
+/**
+ * Renders children in a fixed-position layer anchored to `anchorRef`.
+ * Keeps the layer inside the viewport and, when portalled, outside any
+ * `overflow: hidden` ancestor. Dialog-aware: layers opened from inside a
+ * dialog stack above it and stay part of its focus management.
+ */
+export function AnchoredLayer({
   open,
   disablePortal = true,
   portalContainer,
@@ -48,8 +55,9 @@ export function MenuPortalLayer({
   offset,
   viewportPadding = 8,
   matchAnchorWidth = true,
+  zIndex,
   children,
-}: MenuPortalLayerProps) {
+}: AnchoredLayerProps) {
   const dialogId = useContext(DialogFocusContext);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
@@ -167,7 +175,7 @@ export function MenuPortalLayer({
         top: layout.top,
         left: layout.left,
         width: layout.width,
-        zIndex: dialogId ? ZIndex.dialogPopover : ZIndex.overlay,
+        zIndex: zIndex ?? (dialogId ? ZIndex.dialogPopover : ZIndex.overlay),
         boxSizing: "border-box",
       };
 

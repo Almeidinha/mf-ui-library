@@ -1,0 +1,55 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/DataGrid" />
+
+# DataGrid
+
+A CSS-grid rendering of `DataTable` optimized for virtualized rows, pinned
+columns and keyboard cell navigation. It accepts every `DataTable` prop and
+adds `cellSelection`.
+
+## Usage
+
+```tsx
+import { DataGrid } from "@almeidinha/mf-ui";
+// or: import { DataGrid } from "@almeidinha/mf-ui/data-grid";
+
+<DataGrid
+  rows={rows}
+  columns={columns}
+  rowKey="id"
+  checkboxSelection
+  cellSelection
+  manageColumns
+/>;
+```
+
+## Differences from DataTable
+
+- Rows are virtualized with `react-virtuoso` when no row spans are present
+- Header and body scroll are synchronized, with pinned columns kept sticky
+- Cells are focusable: arrow keys move between cells, Home/End jump to row
+  edges, Enter activates the focused control, and grouped rows expand/collapse
+  with the keyboard
+- `cellSelection` enables selecting individual cells
+
+## Same API as DataTable
+
+Columns, grouping, sorting, searching, advanced filters, pagination, column
+manager, pinning, server `dataSource` and persistence all behave identically.
+See the DataTable docs for the full prop list.
+
+## Guidelines
+
+- Prefer `DataGrid` for large or interactive datasets, `DataTable` for simple
+  static tables - the DOM structure of DataGrid is heavier.
+- Row spans disable virtualization for that body, so use them only when needed
+  on large datasets.
+- Set `minTableHeight`/`maxTableHeight` so the grid can size its virtual
+  viewport.
+
+## Accessibility
+
+The grid exposes `role="grid"` semantics with `aria-rowindex`, `aria-colindex`
+and span attributes on cells. Keyboard navigation is the primary interaction
+model, so keep column headers descriptive.

@@ -1,3 +1,4 @@
+import { AnchoredLayer } from "components/overlay/anchored-layer";
 import { Slide } from "components/transitions";
 import { clamp } from "helpers/numbers";
 import {
@@ -25,7 +26,6 @@ import {
 import { defaultGetOptionKey } from "../utils";
 import { EmptyOptionItem, SelectLabel } from "./helpers";
 import { MenuContainer } from "./menu-container";
-import { MenuPortalLayer } from "./menu-portal-layer";
 import { MenuRow, MenuRowWithMultiLevels } from "./menu-row";
 
 const MenuPanel = styled.div`
@@ -61,6 +61,7 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
     options: propOptions,
     onSelect,
     getOptionKey = defaultGetOptionKey,
+    listboxId,
 
     disablePortal = true,
     portalContainer,
@@ -196,6 +197,7 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
       labelComponent,
       getOptionKey,
       onSelect: handleSelect,
+      listboxId,
     }),
     [
       activeKeys,
@@ -203,6 +205,7 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
       handleSelect,
       isMulti,
       labelComponent,
+      listboxId,
       normalizedValue,
       options,
       rowHeight,
@@ -219,7 +222,6 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
     }),
     [flatItemData, handleExpand, handleReturn, search],
   );
-
   const itemData = isMultiLevel ? multiLevelItemData : flatItemData;
 
   const getItemKey = useCallback(
@@ -277,7 +279,7 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
 
     if (itemCount === 0) {
       return (
-        <EmptyOptionItem $menuPosition={menuPosition}>
+        <EmptyOptionItem $menuPosition={menuPosition} role="presentation">
           <SelectLabel>
             <p>{defaultTo(emptyText, DEFAULT_EMPTY_TEXT)}</p>
           </SelectLabel>
@@ -306,7 +308,7 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
     (menuPosition === menuPositionType.TOP ? "top-start" : "bottom-start");
 
   return (
-    <MenuPortalLayer
+    <AnchoredLayer
       open={open}
       disablePortal={disablePortal}
       portalContainer={portalContainer}
@@ -334,10 +336,12 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
           menuHeight={height}
           menuPosition={menuPosition}
           labelPosition={labelPosition}
+          listboxId={listboxId}
+          multi={isMulti}
         >
           <MenuPanel>{renderList()}</MenuPanel>
         </MenuContainer>
       </Slide>
-    </MenuPortalLayer>
+    </AnchoredLayer>
   );
 };

@@ -1,0 +1,51 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/Button" />
+
+# Button
+
+The primary control for triggering an action. Renders a native `<button>`,
+forwards its ref, and accepts every standard button attribute.
+
+## Usage
+
+```tsx
+import { Button } from "@almeidinha/mf-ui";
+// or: import { Button } from "@almeidinha/mf-ui/button";
+
+<Button primary onClick={save}>
+  Save
+</Button>;
+```
+
+## Variants
+
+Pass exactly one type flag: `basic` (default), `primary`, `destructive`,
+`destructivePrimary`, `outline`, `plain`, `subtle` or `plainSubtle`.
+
+## Sizes
+
+`small`, `default` or `large` - one at most. Without a size flag the button
+uses the padding that matches its type.
+
+## Common props
+
+- `loading` - shows a spinner and hides the label while keeping the button's size
+- `IconPrefix` / `IconSuffix` - icon components rendered before/after the label
+- `disabled` - native disabled behavior, with matching visual states
+- `subtle` - a lighter treatment on top of the current variant
+
+## Guidelines
+
+- Use `primary` for the single main action in a view, `outline` or `subtle` for
+  secondary actions, and `destructive` only for irreversible operations.
+- Always provide a label or an accessible name; icon-only buttons need
+  `aria-label`.
+- Prefer the `loading` prop over swapping the button for a spinner - it keeps
+  layout stable.
+
+## Accessibility
+
+The component renders a real button element, so Enter/Space, focus and
+disabled semantics come for free. Focus is shown with a visible outline on
+`:focus-visible`.

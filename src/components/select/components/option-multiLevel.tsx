@@ -16,6 +16,7 @@ type OptionMultiLevelComponentProps<T> = {
   active?: boolean;
   selected?: boolean;
   height?: number;
+  id?: string;
   search?: string;
   className?: string;
   labelComponent?: SelectLabelComponent<T>;
@@ -42,6 +43,7 @@ const OptionMultiLevelComponentImp = <T,>({
   labelComponent = ValueLabel,
   option,
   height,
+  id,
   onSelect,
   onExpand,
   onReturn,
@@ -72,6 +74,10 @@ const OptionMultiLevelComponentImp = <T,>({
     <OptionItem
       className={composeClassName}
       data-role="option"
+      id={id}
+      role="option"
+      aria-selected={is(active)}
+      aria-disabled={option.disabled || undefined}
       align="center"
       $state={getOptionState(active, selected)}
       height={height}

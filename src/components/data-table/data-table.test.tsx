@@ -129,12 +129,9 @@ async function chooseSelectOption(
   controlName: string,
   optionText: string,
 ) {
-  const combobox = screen.getByRole("combobox", { name: controlName });
-  const trigger = combobox.querySelector('[data-role="value"]');
+  const trigger = screen.getByRole("combobox", { name: controlName });
 
-  expect(trigger).not.toBeNull();
-
-  await user.click(trigger as HTMLElement);
+  await user.click(trigger);
 
   await waitFor(() => {
     expect(document.querySelector(".select-menu")).not.toBeNull();

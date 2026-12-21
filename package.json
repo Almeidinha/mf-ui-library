@@ -61,6 +61,31 @@
       "types": "./dist/theme.d.ts",
       "import": "./dist/theme.mjs",
       "require": "./dist/theme.js"
+    },
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "import": "./dist/toast.mjs",
+      "require": "./dist/toast.js"
+    },
+    "./drawer": {
+      "types": "./dist/drawer.d.ts",
+      "import": "./dist/drawer.mjs",
+      "require": "./dist/drawer.js"
+    },
+    "./modal": {
+      "types": "./dist/modal.d.ts",
+      "import": "./dist/modal.mjs",
+      "require": "./dist/modal.js"
+    },
+    "./table": {
+      "types": "./dist/table.d.ts",
+      "import": "./dist/table.mjs",
+      "require": "./dist/table.js"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "import": "./dist/slider.mjs",
+      "require": "./dist/slider.js"
     }
   },
   "files": [
@@ -107,7 +132,6 @@
   },
   "dependencies": {
     "date-fns": "^4.1.0",
-    "lodash": "^4.17.23",
     "react-compound-slider": "^3.4.0",
     "react-date-object": "2.1.9",
     "react-multi-date-picker": "^4.5.2",
@@ -130,7 +154,6 @@
     "@types/eslint-plugin-jsx-a11y": "^6.10.1",
     "@types/jest": "^30.0.0",
     "@types/jest-axe": "^3.5.9",
-    "@types/lodash": "^4.17.23",
     "@types/node": "^25.3.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",

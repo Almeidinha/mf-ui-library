@@ -1,4 +1,5 @@
 import { Borders, Focus, Surface, TextColors } from "foundation/colors";
+import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { shadow } from "foundation/shadows";
 import { Margin, Padding } from "foundation/spacing";
@@ -47,7 +48,7 @@ export const TransformIconWrapper = styled.span<{
     ${({ $rotate: $expanded, $angle }) =>
       $expanded ? `${$angle ?? 180}deg` : "0deg"}
   );
-  transition: transform 200ms ease;
+  transition: ${transition("transform", { duration: Motion.duration.base })};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -64,6 +65,9 @@ export const CloseButton = styled.button.attrs({ type: "button" })`
   justify-content: center;
   border-radius: ${Radii.xs};
   padding: 4px;
+  transition: ${transition("background-color", {
+    duration: Motion.duration.fast,
+  })};
 
   &:hover {
     background-color: ${Surface.Default.Hover};

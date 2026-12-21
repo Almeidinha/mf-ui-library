@@ -315,6 +315,11 @@ const ValueImpl = <T,>({
   iconPosition,
   customIcon,
   labelId,
+  listboxId,
+  activeOptionId,
+  ariaLabel,
+  ariaLabelledBy,
+  ariaDescribedBy,
   placeholder,
   labelComponent,
   onOptionRemove,
@@ -507,6 +512,15 @@ const ValueImpl = <T,>({
         align="center"
         $iconPosition={iconPosition}
         onFocus={onSearchFocus}
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        aria-activedescendant={activeOptionId}
+        aria-disabled={disabled}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy ?? labelId}
+        aria-describedby={ariaDescribedBy}
       >
         <ValueWrapper
           $label={label}

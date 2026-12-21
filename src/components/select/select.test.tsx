@@ -72,6 +72,33 @@ describe("Select Tests", () => {
     expect(optionMXCAAfterClick).toBeInTheDocument();
   });
 
+  it("exposes combobox, listbox and option semantics", async () => {
+    const user = userEvent.setup();
+
+    render(<Select label="Country" options={options} />);
+
+    const combobox = screen.getByRole("combobox", { name: "Country" });
+    expect(combobox).toHaveAttribute("aria-haspopup", "listbox");
+    expect(combobox).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(combobox);
+
+    const listbox = await screen.findByRole("listbox");
+    expect(listbox).toHaveAccessibleName("Country");
+    expect(combobox).toHaveAttribute("aria-controls", listbox.id);
+    expect(combobox).toHaveAttribute("aria-expanded", "true");
+
+    const firstOption = screen.getAllByRole("option")[0];
+    expect(firstOption.id).toBe(`${listbox.id}-option-0`);
+
+    await user.keyboard("{ArrowDown}");
+
+    expect(combobox).toHaveAttribute(
+      "aria-activedescendant",
+      firstOption.id,
+    );
+  });
+
   it("Should Set a value on change", () => {
     const handleChange = vi.fn();
     const handleClose = vi.fn();

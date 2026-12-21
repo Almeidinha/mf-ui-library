@@ -1,0 +1,42 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/Checkbox" />
+
+# Checkbox
+
+A native checkbox input with custom styling. Two implementations are shipped:
+
+- `Checkbox` - the legacy API, including a three-state (indeterminate) mode
+- `CheckboxV2` - supports uncontrolled usage via `defaultChecked`
+
+## Usage
+
+```tsx
+import { Checkbox, CheckboxV2 } from "@almeidinha/mf-ui";
+
+// Controlled
+<Checkbox checked={accepted} onChange={setAccepted} />
+
+// Three-state
+<Checkbox indeterminate checked={someSelected} onChange={setSomeSelected} />
+
+// Uncontrolled
+<label>
+  <CheckboxV2 defaultChecked /> Remember me
+</label>
+```
+
+## Common props
+
+- `checked`, `onChange`, `defaultChecked` (`CheckboxV2` only)
+- `indeterminate` - `Checkbox` cycles `false → true → undefined → false`
+- `error` - error styling
+- `disabled` and every native input attribute except `type`
+
+## Guidelines
+
+- Use a checkbox for independent choices, a switch for immediate on/off
+  settings, and radios for a single choice within a group.
+- Use the indeterminate state for "some children selected" states.
+- Prefer `CheckboxV2` for new code - `Checkbox` remains for backwards
+  compatibility.

@@ -1,0 +1,63 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/Select" />
+
+# Select
+
+A controlled dropdown/combobox with single and multi selection, optional
+search, multi-level options and a fully customisable menu.
+
+## Usage
+
+```tsx
+import { Select } from "@almeidinha/mf-ui";
+// or: import { Select } from "@almeidinha/mf-ui/select";
+
+const [country, setCountry] = useState<string>();
+
+<Select
+  label="Country"
+  options={[
+    { label: "Brazil", value: "BR" },
+    { label: "Canada", value: "CA" },
+  ]}
+  value={country}
+  onChange={setCountry}
+/>;
+```
+
+## Common props
+
+- `options`, `value`, `onChange` - controlled selection
+- `multi` - value becomes `T[]` and selecting does not close the menu
+- `searchable`, `searchDebounce`, `onSearch`, `onInputChange` - filtering; by
+  default options are filtered locally, pass `filterBehavior` to customize
+- `clearable` - shows a clear button when a value is set
+- `label`, `labelPosition`, `invalid`, `errors` - field chrome and validation
+- `labelComponent`, `menuComponent` - replace the value label or the menu body
+- `multiLevel` - options with `options` children expand in place
+- `menuHeight`, `rowHeight`, `menuPosition`, `menuTitle`, `emptyText` - menu layout
+- `disablePortal`, `portalContainer`, `portalPlacement`, `portalOffset`,
+  `viewportPadding`, `matchAnchorWidth` - positioning; the portalled menu is
+  clamped to the viewport and stays above dialogs
+- `ariaLabel`, `ariaLabelledBy`, `ariaDescribedBy` - accessible naming
+
+## Keyboard support
+
+Arrow keys move the highlighted option, Enter selects it, Escape closes the
+menu and Tab closes it while moving focus. The highlighted option is exposed
+through `aria-activedescendant`.
+
+## Accessibility
+
+The trigger is a `combobox` with `aria-haspopup`, `aria-expanded` and
+`aria-controls`; the menu is a `listbox` (`aria-multiselectable` when `multi`)
+and every row is an `option` with `aria-selected` and `aria-disabled`.
+
+## Guidelines
+
+- Keep `getOptionKey` stable when option values are objects.
+- Prefer a `label` (or `ariaLabel`) - a select without an accessible name is
+  announced as just "combobox".
+- For very large option sets, `searchable` plus virtualized rows keeps the
+  menu responsive.

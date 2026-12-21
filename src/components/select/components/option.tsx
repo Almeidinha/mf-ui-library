@@ -13,6 +13,7 @@ export type OptionComponentProps<T> = {
   active?: boolean;
   selected?: boolean;
   height?: number;
+  id?: string;
   //search?: string;
   className?: string;
   labelComponent?: SelectLabelComponent<T>;
@@ -30,6 +31,7 @@ const OptionComponentImpl = <T,>({
   labelComponent = ValueLabel,
   option,
   height,
+  id,
   onSelect,
   className,
 }: OptionComponentProps<T>) => {
@@ -52,6 +54,10 @@ const OptionComponentImpl = <T,>({
     <OptionItem
       className={composedClassName}
       data-role="option"
+      id={id}
+      role="option"
+      aria-selected={is(active)}
+      aria-disabled={option.disabled || undefined}
       align="center"
       $state={getOptionState(active, selected)}
       height={height}

@@ -27,6 +27,7 @@ const MenuRowInner = <T,>({
     <div style={style}>
       <OptionComponent<T>
         option={option}
+        id={data.listboxId ? `${data.listboxId}-option-${index}` : undefined}
         labelComponent={labelComponent}
         height={rowHeight}
         active={activeKeys.has(data.getOptionKey(option.value))}
@@ -66,6 +67,7 @@ const MenuRowWithMultiLevelsInner = <T,>({
     <div style={style}>
       <OptionMultiLevelComponent<T>
         option={option}
+        id={data.listboxId ? `${data.listboxId}-option-${index}` : undefined}
         labelComponent={labelComponent}
         height={rowHeight}
         active={activeKeys.has(data.getOptionKey(option.value))}

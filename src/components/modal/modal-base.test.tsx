@@ -4,7 +4,7 @@ import { createRef, StrictMode, useState } from "react";
 import { vi } from "vitest";
 
 import { Drawer } from "../drawer";
-import { MenuPortalLayer } from "../select/components/menu-portal-layer";
+import { AnchoredLayer } from "../overlay/anchored-layer";
 import { Tooltip } from "../tooltip";
 import { ModalBase } from "./modal-base";
 
@@ -198,14 +198,14 @@ describe("Modal focus management", () => {
         <button>Background</button>
         <ModalBase open onClose={vi.fn()}>
           <button>First</button>
-          <MenuPortalLayer
+          <AnchoredLayer
             open
             disablePortal={false}
             placement="bottom-start"
             offset={4}
           >
             <button onClick={onClick}>Popup action</button>
-          </MenuPortalLayer>
+          </AnchoredLayer>
         </ModalBase>
       </>,
     );

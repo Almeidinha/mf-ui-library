@@ -8,6 +8,7 @@ export * from "./useLockBodyScroll";
 export * from "./useMediaQuery";
 export * from "./useMergedRefs";
 export * from "./useOnClickOutside";
+export * from "./usePrefersColorScheme";
 export * from "./useRepositionOnScroll";
 export * from "./useToggle";
 export * from "./useWindowEvent";

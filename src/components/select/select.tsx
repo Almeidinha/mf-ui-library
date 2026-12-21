@@ -12,6 +12,7 @@ import useDebounce from "hooks/useDebounce";
 import React, {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -97,6 +98,13 @@ const SelectImpl = <T,>(
   const isMulti = is(multi);
   const isSearchable = is(searchable);
   const hasSearch = isDefined(search) && search !== "";
+
+  const uid = useId();
+  const listboxId = `${uid}-listbox`;
+  const activeOptionId =
+    selectedIndex === undefined
+      ? undefined
+      : `${listboxId}-option-${selectedIndex}`;
 
   const value = isMulti ? defaultTo(selectValue, []) : selectValue;
 
@@ -345,12 +353,6 @@ const SelectImpl = <T,>(
       className={classNames.join(" ")}
       onKeyUp={onKeyUp}
       onKeyDown={onKeyDown}
-      role="combobox"
-      aria-expanded={open}
-      aria-disabled={disabled}
-      aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledBy ?? labelId}
-      aria-describedby={ariaDescribedBy}
     >
       <Value
         clearable={clearable}
@@ -379,6 +381,11 @@ const SelectImpl = <T,>(
         customIcon={customIcon}
         multiLevel={multiLevel}
         labelId={labelId}
+        listboxId={listboxId}
+        activeOptionId={activeOptionId}
+        ariaLabel={ariaLabel}
+        ariaLabelledBy={ariaLabelledBy}
+        ariaDescribedBy={ariaDescribedBy}
       />
       <Menu
         open={open}
@@ -407,6 +414,7 @@ const SelectImpl = <T,>(
         portalOffset={portalOffset}
         viewportPadding={viewportPadding}
         matchAnchorWidth={matchAnchorWidth}
+        listboxId={listboxId}
       />
     </Container>
   );

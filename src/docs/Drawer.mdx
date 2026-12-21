@@ -1,0 +1,46 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Components/Drawer" />
+
+# Drawer
+
+A panel that slides in from any edge. Supports temporary (overlay) and
+persistent (inline) variants, a collapsed mini mode and swipe gestures.
+
+## Usage
+
+```tsx
+import { Drawer } from "@almeidinha/mf-ui";
+// or: import { Drawer } from "@almeidinha/mf-ui/drawer";
+
+<Drawer open={open} onClose={() => setOpen(false)} aria-label="Filters">
+  <FilterPanel />
+</Drawer>;
+```
+
+## Props
+
+- `open`, `defaultOpen`, `onClose`, `onOpenChange`
+- `anchor` - `"left"` (default), `"right"`, `"top"`, `"bottom"`
+- `variant` - `"temporary"` (overlay) or `"persistent"` (takes layout space)
+- `size`, `mini`, `miniSize` - width/height, and the collapsed rail for
+  persistent drawers
+- `overlay`, `closeOnOverlayClick`, `closeOnEsc`, `lockScroll`
+- `transitionDuration`, `zIndex`
+- `keepMounted`, `containerRef`
+- `aria-label`, `aria-labelledby`
+
+`SwipeableDrawer` adds `onOpen`, `swipeAreaWidth`, `disableSwipeToOpen`,
+`disableDiscovery` and `allowSwipeInChildren` for touch devices.
+
+## Guidelines
+
+- Use `temporary` for navigation and filters on small screens, `persistent`
+  for dashboards where the panel should share space with the content.
+- Give the drawer an accessible name.
+- Prefer `size` in app units (numbers are treated as pixels).
+
+## Accessibility
+
+Temporary drawers behave as modal dialogs: focus is trapped, the background is
+inert, Escape closes them, and focus returns to the trigger on close.

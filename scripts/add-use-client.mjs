@@ -15,6 +15,11 @@ const CLIENT_ENTRIES = [
   "data-table",
   "hooks",
   "theme",
+  "toast",
+  "drawer",
+  "modal",
+  "table",
+  "slider",
 ];
 
 const DIRECTIVE = '"use client";';

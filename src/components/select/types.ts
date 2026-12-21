@@ -125,6 +125,11 @@ export type IValueProps<T> = {
   onOptionRemove: (value: T) => void;
 
   customIcon?: SelectIconType;
+  listboxId: string;
+  activeOptionId?: string;
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
+  ariaDescribedBy?: string;
 };
 
 export interface IMenuContainerProps extends HTMLAttributes<HTMLDivElement> {
@@ -139,6 +144,8 @@ export interface IMenuContainerProps extends HTMLAttributes<HTMLDivElement> {
   disableInlinePosition?: boolean;
   onRef?(el: HTMLDivElement | undefined): void;
   onClick?(this: void, el: React.MouseEvent<HTMLDivElement>): void;
+  listboxId?: string;
+  multi?: boolean;
 }
 
 export type MenuPortalProps = {
@@ -176,6 +183,7 @@ export interface ItemData<T> {
   rowHeight?: number;
   search?: string;
   labelComponent?: SelectLabelComponent<T>;
+  listboxId?: string;
 
   getOptionKey: (value: T) => string;
   onSelect: (value: T, option: IOption<T>) => void;
@@ -219,6 +227,7 @@ export type MenuComponentProps<T> = {
   onSelect(this: void, value: T | T[] | undefined, option?: IOption<T>): void;
   onExpand?(this: void, option: IOption<T>): void;
   onReturn?(this: void): void;
+  listboxId?: string;
 };
 
 export interface IPosition {

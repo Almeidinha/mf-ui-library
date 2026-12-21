@@ -8,7 +8,11 @@ export type Placement =
   | "top-start"
   | "top-end"
   | "right-start"
-  | "left-start";
+  | "left-start"
+  | "top"
+  | "bottom"
+  | "left"
+  | "right";
 
 export type FixedPos = {
   top: number;
@@ -71,6 +75,22 @@ export function computeAnchoredPosition(args: {
     case "left-start":
       left = a.left - offset - panelWidth;
       top = a.top;
+      break;
+    case "top":
+      left = a.left + a.width / 2 - panelWidth / 2;
+      top = aboveTop;
+      break;
+    case "bottom":
+      left = a.left + a.width / 2 - panelWidth / 2;
+      top = belowTop;
+      break;
+    case "left":
+      left = a.left - offset - panelWidth;
+      top = a.top + a.height / 2 - (panelHeight ?? 0) / 2;
+      break;
+    case "right":
+      left = a.right + offset;
+      top = a.top + a.height / 2 - (panelHeight ?? 0) / 2;
       break;
   }
 
