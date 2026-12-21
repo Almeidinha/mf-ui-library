@@ -54,3 +54,64 @@ export function paginateRows<T>(
     pageCount,
   };
 }
+
+export type CsvColumn<T> = {
+  field: string;
+  header?: string;
+  /** Resolves the exported value; defaults to `row[field]`. */
+  value?: (row: T) => unknown;
+};
+
+export function escapeCsvValue(value: unknown): string {
+  if (value === null || value === undefined) {
+    return "";
+  }
+
+  const text = String(value);
+
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** Serializes rows into an RFC 4180-style CSV string. */
+export function rowsToCsv<T extends Record<string, unknown>>(
+  rows: T[],
+  columns: CsvColumn<T>[],
+): string {
+  const header = columns
+    .map((column) => escapeCsvValue(column.header ?? column.field))
+    .join(",");
+
+  const lines = rows.map((row) =>
+    columns
+      .map((column) =>
+        escapeCsvValue(
+          column.value ? column.value(row) : row[column.field],
+        ),
+      )
+      .join(","),
+  );
+
+  return [header, ...lines].join("\n");
+}
+
+/** Triggers a browser download of a CSV string. No-op without a DOM. */
+export function downloadCsv(csv: string, fileName = "export.csv"): void {
+  if (
+    typeof document === "undefined" ||
+    typeof URL === "undefined" ||
+    typeof URL.createObjectURL !== "function"
+  ) {
+    return;
+  }
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

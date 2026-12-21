@@ -265,7 +265,7 @@ export function datePickerFactory<T>({
   }
 }
 
-function renderArrows(direction: string, handleClick: () => void) {
+export function renderArrows(direction: string, handleClick: () => void) {
   const isNext = direction === "right";
 
   return (

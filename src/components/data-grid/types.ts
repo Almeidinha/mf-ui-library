@@ -44,6 +44,14 @@ export type {
 export type DataGridProps<T extends Record<string, unknown>> =
   DataTableProps<T> & {
     cellSelection?: boolean;
+    /** Shows drag handles in header cells to resize columns. */
+    resizableColumns?: boolean;
+    onColumnResize?: (field: string, width: number) => void;
+    /** Renders an export action next to the column manager. */
+    exportable?: boolean;
+    exportFileName?: string;
+    /** Receives the CSV instead of downloading it. */
+    onExport?: (csv: string, rows: T[]) => void;
   };
 
 export type GridCellStyleProps = {

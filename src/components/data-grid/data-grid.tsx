@@ -2,6 +2,7 @@ import { Checkbox } from "components/checkbox";
 import { IconMinor } from "components/icon";
 import { InputText } from "components/input-field";
 import { Flex } from "components/layout";
+import { Button } from "components/molecules/button";
 import { Pagination } from "components/pagination";
 import { TransformIconWrapper } from "components/shared-styled-components";
 import { Label } from "components/typography";
@@ -10,6 +11,7 @@ import { Gap } from "foundation/spacing";
 import { toCssSize } from "helpers/css-helpers";
 import { If } from "helpers/nothing";
 import { is } from "helpers/safe-navigation";
+import { downloadCsv, rowsToCsv } from "helpers/table-helpers";
 import {
   Key,
   ReactNode,
@@ -29,6 +31,7 @@ import type {
 import {
   getColumnId,
   getDefaultGroupLabel,
+  getResolvedColumnWidth,
   getTextAlign,
   isActionsColumn,
 } from "../data-table/dataTable.shared";
@@ -58,6 +61,7 @@ import {
 } from "./dataGrid.shared";
 import {
   CellContent,
+  ColumnResizeHandle,
   GridBody,
   GridBodyScroll,
   GridContainer,
@@ -83,6 +87,7 @@ import {
 } from "./DataGridRows";
 import type { DataGridCssVariables, DataGridProps } from "./types";
 import { useDataGridNavigation } from "./useDataGridNavigation";
+import { useDataGridColumnResize } from "./useDataGridColumnResize";
 
 export function DataGrid<T extends Record<string, unknown>>(
   props: DataGridProps<T>,
@@ -108,6 +113,11 @@ export function DataGrid<T extends Record<string, unknown>>(
     manageColumns = false,
     rowGrouping: rawRowGrouping,
     cellSelection = false,
+    resizableColumns = false,
+    onColumnResize,
+    exportable = false,
+    exportFileName,
+    onExport,
   } = props;
 
   const tableAreaRef = useRef<HTMLDivElement | null>(null);
@@ -186,6 +196,33 @@ export function DataGrid<T extends Record<string, unknown>>(
     borderColor: Borders.Default.Default,
   });
 
+  const {
+    columnWidths: resizedColumnWidths,
+    startResize,
+    resetColumnWidth,
+  } = useDataGridColumnResize({
+    enabled: resizableColumns,
+    onColumnResize,
+  });
+
+  const getResizeStartWidth = useCallback(
+    (field: string, column: RenderedColumn<T>["column"]) => {
+      const resized = resizedColumnWidths[field];
+      if (resized !== undefined) {
+        return resized;
+      }
+
+      const measured = columnWidthMap[field];
+      if (measured !== undefined) {
+        return measured;
+      }
+
+      const resolved = getResolvedColumnWidth(column);
+      return typeof resolved === "number" ? resolved : 160;
+    },
+    [resizedColumnWidths, columnWidthMap],
+  );
+
   const renderedColumns = useMemo<RenderedColumn<T>[]>(() => {
     return visibleColumns.map((column) => {
       const field = getColumnId(column);
@@ -252,6 +289,7 @@ export function DataGrid<T extends Record<string, unknown>>(
         checkboxSelection,
         checkboxColumnWidth,
         columnWidthMap,
+        resizedColumnWidths,
       ),
     [
       renderedColumns,
@@ -259,6 +297,7 @@ export function DataGrid<T extends Record<string, unknown>>(
       checkboxSelection,
       checkboxColumnWidth,
       columnWidthMap,
+      resizedColumnWidths,
     ],
   );
 
@@ -606,6 +645,22 @@ export function DataGrid<T extends Record<string, unknown>>(
                 {column.headerName ?? ""}
               </CellContent>
             )}
+            {resizableColumns && (
+              <ColumnResizeHandle
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={
+                  typeof column.headerName === "string"
+                    ? `Resize ${column.headerName} column`
+                    : "Resize column"
+                }
+                onPointerDown={(event) =>
+                  startResize(field, event, getResizeStartWidth(field, column))
+                }
+                onDoubleClick={() => resetColumnWidth(field)}
+                onClick={(event) => event.stopPropagation()}
+              />
+            )}
           </HeaderCellFrame>,
         );
       });
@@ -690,6 +745,26 @@ export function DataGrid<T extends Record<string, unknown>>(
                   {column.headerName ?? ""}
                 </CellContent>
               )}
+              {resizableColumns && (
+                <ColumnResizeHandle
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label={
+                    typeof column.headerName === "string"
+                      ? `Resize ${column.headerName} column`
+                      : "Resize column"
+                  }
+                  onPointerDown={(event) =>
+                    startResize(
+                      field,
+                      event,
+                      getResizeStartWidth(field, column),
+                    )
+                  }
+                  onDoubleClick={() => resetColumnWidth(field)}
+                  onClick={(event) => event.stopPropagation()}
+                />
+              )}
             </HeaderCellFrame>,
           );
 
@@ -763,6 +838,10 @@ export function DataGrid<T extends Record<string, unknown>>(
     shouldRenderBorderRight,
     shouldRenderHeaderDivider,
     visibleColumns.length,
+    resizableColumns,
+    startResize,
+    getResizeStartWidth,
+    resetColumnWidth,
   ]);
 
   const bodyRows = useMemo(() => {
@@ -1074,9 +1153,33 @@ export function DataGrid<T extends Record<string, unknown>>(
     minTableHeight,
   ]);
 
+  const handleExport = useCallback(() => {
+    const exportColumns = visibleColumns
+      .filter((column) => !isActionsColumn(column))
+      .map((column) => ({
+        field: getColumnId(column),
+        header:
+          typeof column.headerName === "string"
+            ? column.headerName
+            : getColumnId(column),
+        value: column.exportValue
+          ? (row: T) => column.exportValue?.(row)
+          : undefined,
+      }));
+
+    const csv = rowsToCsv(visibleRows, exportColumns);
+
+    if (onExport) {
+      onExport(csv, visibleRows);
+      return;
+    }
+
+    downloadCsv(csv, exportFileName ?? "export.csv");
+  }, [visibleColumns, visibleRows, onExport, exportFileName]);
+
   return (
     <GridContainer ref={mergedContainerRef} style={gridCssVariables}>
-      <If is={searchable || manageColumns}>
+      <If is={searchable || manageColumns || exportable}>
         <GridSibling gap={Gap.m}>
           <Flex align="center" gap={Gap.xs}>
             <If is={searchable}>
@@ -1114,12 +1217,22 @@ export function DataGrid<T extends Record<string, unknown>>(
                 inlineContainerRef={tableAreaRef}
               />
             </If>
+            <If is={exportable}>
+              <Button
+                small
+                outline
+                IconPrefix={IconMinor.ArrowDownToLine}
+                onClick={handleExport}
+              >
+                Export
+              </Button>
+            </If>
           </Flex>
         </GridSibling>
       </If>
 
       <GridFrame
-        $borderTop={searchable || manageColumns}
+        $borderTop={searchable || manageColumns || exportable}
         $borderBottom={paginated}
         $minHeight={toCssSize(minTableHeight)}
         $maxHeight={toCssSize(maxTableHeight)}

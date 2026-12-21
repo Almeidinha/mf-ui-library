@@ -78,8 +78,14 @@ export function createGridTemplateColumns<T extends Record<string, unknown>>(
   checkboxSelection: boolean,
   checkboxColumnWidth: number,
   columnWidthMap: Record<string, number>,
+  resizedWidths: Record<string, number> = {},
 ) {
   const columns = renderedColumns.map(({ column, field }) => {
+    const resizedWidth = resizedWidths[field];
+    if (resizedWidth !== undefined) {
+      return `${resizedWidth}px`;
+    }
+
     const estimatedWidth = columnWidthMap[field] ?? 160;
     const resolvedWidth = getResolvedColumnWidth(column);
     const minWidth =

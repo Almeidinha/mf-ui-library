@@ -857,3 +857,79 @@ describe("DataGrid accessibility", () => {
     expect(screen.queryByText("Sao Paulo")).not.toBeInTheDocument();
   });
 });
+
+describe("DataGrid resize and export", () => {
+  it("renders resize handles only when resizableColumns is enabled", () => {
+    const { rerender } = render(
+      <DataGrid rows={rows} columns={columns} rowKey="id" />,
+    );
+
+    expect(screen.queryAllByRole("separator")).toHaveLength(0);
+
+    rerender(
+      <DataGrid rows={rows} columns={columns} rowKey="id" resizableColumns />,
+    );
+
+    expect(screen.getAllByRole("separator").length).toBeGreaterThan(0);
+  });
+
+  it("resizes a column by dragging its handle", () => {
+    const onColumnResize = vi.fn();
+
+    render(
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        rowKey="id"
+        resizableColumns
+        onColumnResize={onColumnResize}
+      />,
+    );
+
+    const handle = screen.getByRole("separator", {
+      name: "Resize Name column",
+    });
+
+    fireEvent.pointerDown(handle, { clientX: 100 });
+    fireEvent.pointerMove(window, { clientX: 180 });
+    fireEvent.pointerUp(window);
+
+    expect(onColumnResize).toHaveBeenCalledWith("name", expect.any(Number));
+
+    const [, width] = onColumnResize.mock.calls[0];
+    expect(width).toBeGreaterThanOrEqual(64);
+  });
+
+  it("exports visible rows as CSV", async () => {
+    const user = userEvent.setup();
+    const onExport = vi.fn();
+
+    render(
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        rowKey="id"
+        exportable
+        onExport={onExport}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Export/ }));
+
+    expect(onExport).toHaveBeenCalledTimes(1);
+
+    const [csv, exportedRows] = onExport.mock.calls[0];
+
+    expect(csv.split("\n")[0]).toBe("Name,Country");
+    expect(csv).toContain("Alice,Brazil");
+    expect(exportedRows).toHaveLength(3);
+  });
+
+  it("does not render the export action by default", () => {
+    render(<DataGrid rows={rows} columns={columns} rowKey="id" />);
+
+    expect(
+      screen.queryByRole("button", { name: /Export/ }),
+    ).not.toBeInTheDocument();
+  });
+});

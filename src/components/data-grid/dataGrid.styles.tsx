@@ -3,7 +3,8 @@ import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import { SimpleMenu } from "components/molecules";
 import { Button } from "components/molecules/button";
-import { Borders, Surface } from "foundation/colors";
+import { Borders, Focus, Surface } from "foundation/colors";
+import { Motion } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Gap, Padding } from "foundation/spacing";
@@ -282,4 +283,31 @@ export const ActionMenu = styled(SimpleMenu)`
 
 export const ActionsIcon = styled(IconMinor.EllipsisVertical)`
   display: block;
+`;
+
+export const ColumnResizeHandle = styled.span`
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 3;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 2px;
+    width: 2px;
+    background: transparent;
+    transition: background ${Motion.duration.fast} ${Motion.easing.standard};
+  }
+
+  &:hover::after,
+  &:active::after {
+    background: ${Focus.Default};
+  }
 `;

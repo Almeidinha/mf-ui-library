@@ -148,6 +148,12 @@ Build static Storybook:
 pnpm build-storybook
 ```
 
+The static build is deployed to GitHub Pages by the
+[Storybook workflow](.github/workflows/storybook.yml) on every push to `main`.
+Enable Pages with the **GitHub Actions** source in the repository settings.
+Once deployed it is available at
+https://almeidinha.github.io/mf-ui-library/.
+
 ## Publishing
 
 Releases are published to npm by the [Publish workflow](.github/workflows/publish.yml)
@@ -158,6 +164,19 @@ The workflow installs dependencies from the frozen lockfile, runs typechecking,
 ESLint, lint configuration checks, and unit tests, then builds the library and
 publishes `@almeidinha/mf-ui` with public access. The package includes `dist/`,
 with ESM, CommonJS, and TypeScript declarations.
+
+### Versioning with Changesets
+
+Versions and changelogs are managed with [Changesets](https://changesets.dev):
+
+```bash
+pnpm changeset          # describe the change and pick a semver bump
+pnpm version-packages   # bump package.json and write CHANGELOG.md
+```
+
+Add a changeset with any user-facing change, then run `version-packages`
+before tagging a release. The version bump and generated `CHANGELOG.md` are
+committed together with the release tag.
 
 ### Release steps
 

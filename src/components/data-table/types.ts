@@ -55,6 +55,8 @@ type DataTableBaseColumn<T extends Record<string, unknown>> = {
 
   valueGetter?: (value: unknown, row: T) => ReactNode;
   renderCell?: (row: T, value: ReactNode) => ReactNode;
+  /** Resolves the raw value used by CSV export. Defaults to `row[field]`. */
+  exportValue?: (row: T) => unknown;
   colSpan?: DataTableSpanValue<T>;
   rowSpan?: DataTableSpanValue<T>;
   sortValueGetter?: (row: T) => string | number | null | undefined;

@@ -1,0 +1,109 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { DateRangePicker } from "./date-range-picker";
+
+describe("DateRangePicker", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2024, 0, 15, 12));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("renders the range placeholder", () => {
+    render(<DateRangePicker label="Period" />);
+
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "placeholder",
+      "DD/MM/YYYY - DD/MM/YYYY",
+    );
+  });
+
+  it("formats an existing range", () => {
+    render(
+      <DateRangePicker
+        label="Period"
+        value={{ start: "2024-01-01", end: "2024-01-31" }}
+        onChange={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole("combobox")).toHaveValue(
+      "01/01/2024 - 31/01/2024",
+    );
+  });
+
+  it("opens the calendar dialog on click", async () => {
+    const user = userEvent.setup();
+    render(<DateRangePicker label="Period" />);
+
+    expect(
+      screen.queryByRole("dialog", { name: "Period" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(screen.getByRole("dialog", { name: "Period" })).toBeInTheDocument();
+  });
+
+  it("selects a start and end date and closes", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    render(
+      <DateRangePicker
+        label="Period"
+        onChange={onChange}
+        numberOfMonths={1}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox"));
+
+    await user.click(screen.getByText("10"));
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      start: "2024-01-10",
+      end: undefined,
+    });
+
+    await user.click(screen.getByText("20"));
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      start: "2024-01-10",
+      end: "2024-01-20",
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("does not open when disabled", async () => {
+    const user = userEvent.setup();
+    render(<DateRangePicker label="Period" disabled />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("supports a controlled open state", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <DateRangePicker
+        label="Period"
+        isOpen={false}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
