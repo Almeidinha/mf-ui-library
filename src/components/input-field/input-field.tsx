@@ -1,6 +1,7 @@
 import { labelPositionType } from "components/select/types";
 import { Label } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { forwardRef } from "helpers/generic-types";
@@ -22,7 +23,7 @@ const InputBorder = styled(Flex).attrs({ justify: "space-between" })<{
   border: 1px solid
     ${({ $invalid }) =>
       is($invalid) ? Borders.Critical.Default : Borders.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   box-sizing: border-box;
   padding: ${Padding.none} ${Padding.s};
 

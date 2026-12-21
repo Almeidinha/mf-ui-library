@@ -5,6 +5,7 @@ import {
   Surface,
   TextColors,
 } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { Calendar } from "react-multi-date-picker";
@@ -56,7 +57,7 @@ export const CustomCalendar = styled(Calendar)`
   }
 
   .rmdp-day.rmdp-disabled {
-    border-radius: 6px;
+    border-radius: ${Radii.md};
     box-shadow: none;
     ${TypographyStyles.Body}
     color: ${TextColors.Disabled};
@@ -70,12 +71,12 @@ export const CustomCalendar = styled(Calendar)`
     }
 
     & .rmdp-today {
-      border-radius: 6px;
+      border-radius: ${Radii.md};
     }
   }
 
   .rmdp-day.rmdp-range {
-    border-radius: 0px;
+    border-radius: ${Radii.none};
     background-color: ${Surface.Neutral.Muted};
     box-shadow: none;
     ${TypographyStyles.Body}
@@ -108,7 +109,7 @@ export const CustomCalendar = styled(Calendar)`
     }
 
     &.rmdp-today {
-      border-radius: 6px;
+      border-radius: ${Radii.md};
     }
 
     &.start {
@@ -139,17 +140,17 @@ export const CustomCalendar = styled(Calendar)`
 
     &.rmdp-selected span:not(.highlight) {
       background-color: inherit;
-      border-radius: none;
+      border-radius: ${Radii.none};
       box-shadow: none;
     }
   }
 
   .rmdp-day {
-    border-radius: 6px;
+    border-radius: ${Radii.md};
     ${TypographyStyles.Body}
 
     &.rmdp-today {
-      border-radius: 6px;
+      border-radius: ${Radii.md};
       background-color: ${Background.Default};
       font-weight: bold;
     }
@@ -175,7 +176,7 @@ export const CustomCalendar = styled(Calendar)`
 
     &.rmdp-selected {
       background-color: ${Interactive.Subtle.Default};
-      border-radius: 6px;
+      border-radius: ${Radii.md};
       box-shadow: none;
       ${TypographyStyles.Heading4}
       color: ${TextColors.OnPrimary};
@@ -193,7 +194,7 @@ export const CustomCalendar = styled(Calendar)`
 
     &.rmdp-selected span:not(.highlight) {
       background-color: inherit;
-      border-radius: none;
+      border-radius: ${Radii.none};
       box-shadow: none;
     }
   }

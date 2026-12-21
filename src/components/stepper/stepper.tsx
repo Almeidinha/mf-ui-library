@@ -1,5 +1,6 @@
 import { Flex } from "components/layout";
 import { Borders, Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Gap, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { clamp } from "helpers/numbers";
@@ -139,7 +140,7 @@ const StepTrigger = styled.button<{
   &:focus-visible {
     outline: 2px solid ${Borders.Highlight.Default};
     outline-offset: 4px;
-    border-radius: 8px;
+    border-radius: ${Radii.lg};
   }
 `;
 
@@ -185,7 +186,7 @@ const IconCircle = styled.div<{
 }>`
   width: 32px;
   height: 32px;
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;

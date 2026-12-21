@@ -1,5 +1,6 @@
 import { Button } from "components/molecules/button";
 import { CardFrame } from "components/shared-styled-components";
+import { Radii } from "foundation/radii";
 import { Gap, Margin, Padding } from "foundation/spacing";
 import { useOnClickOutside, useRepositionOnScroll } from "hooks";
 import {
@@ -325,7 +326,7 @@ export const SimpleMenuItem = styled(Button).attrs({
   border: none;
   width: 100%;
   justify-content: flex-start;
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   box-sizing: border-box;
 `;
 

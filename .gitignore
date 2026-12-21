@@ -6,3 +6,4 @@ coverage
 .eslintcache
 .env
 .DS_Store
+debug-storybook.log

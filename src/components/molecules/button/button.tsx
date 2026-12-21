@@ -1,6 +1,7 @@
 import { Spinner } from "components/spinner";
 import { Label } from "components/typography";
 import { Focus } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { forwardRef } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { is, isDefined } from "helpers/safe-navigation";
@@ -48,7 +49,7 @@ const ButtonFrame = styled.button.withConfig({
 }>`
   padding: ${({ buttonSize }) => buttonSize};
   border: ${({ buttonBorder }) => buttonBorder};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   background: ${({ backgroundColor }) => backgroundColor};
   cursor: ${({ cursor }) => cursor};
   display: flex;
@@ -85,7 +86,7 @@ const ButtonFrame = styled.button.withConfig({
       }
 
       &:active {
-        text-decoration: "none";
+        text-decoration: none;
         background: ${props.backgroundPressed};
       }
     `}
@@ -188,7 +189,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...htmlProps}
         type={type}
         {...buttonConfig}
-        data-testid="button-test"
       >
         {isDefined(IconPrefix) && (
           <IconContainer $isLoading={is(loading)}>

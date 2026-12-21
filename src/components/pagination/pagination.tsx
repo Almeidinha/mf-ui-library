@@ -5,6 +5,7 @@ import { Button } from "components/molecules/button";
 import { Select } from "components/select";
 import { Body } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Gap } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { If } from "helpers/nothing";
@@ -33,7 +34,7 @@ export interface IPaginationProps {
 
 const PaginationInput = styled(InputNumber)`
   width: 60px;
-  border-radius: 0;
+  border-radius: ${Radii.none};
   border-left: 0;
   border-right: 0;
 `;
@@ -43,7 +44,7 @@ const StaticBox = styled(Flex)`
   align-items: center;
   padding: 0 12px;
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   background-color: ${Surface.Neutral.Default};
   ${TypographyStyles.Body};
 `;

@@ -1,4 +1,5 @@
 import { Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
 import { memo } from "react";
 import { GetRailProps } from "react-compound-slider";
@@ -16,7 +17,7 @@ const RailContainer = styled.div<{ $trackHeight: number }>`
   height: ${({ $trackHeight }) => $trackHeight}px;
   position: absolute;
   pointer-events: none;
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
 `;
 
 const RailHotSpot = styled.div<{ $thumbHeight: number }>`

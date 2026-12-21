@@ -1,5 +1,6 @@
 import { Flex } from "components/layout";
 import { Icons, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Gap } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { styled } from "styled-components";
@@ -22,7 +23,7 @@ const ButtonBox = styled(Flex).attrs({
   background: ${Surface.Neutral.Default};
   width: 18px;
   height: 14px;
-  border-radius: 3px;
+  border-radius: ${Radii.xs};
 `;
 
 const TriangleUp = styled.div`

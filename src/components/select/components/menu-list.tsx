@@ -1,6 +1,7 @@
 import { Flex } from "components/layout";
 import { Heading4, Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Margin, Padding } from "foundation/spacing";
 import { If, maybeRender } from "helpers/nothing";
@@ -62,7 +63,7 @@ const MenuRow = styled(Flex).attrs({ justify: "space-between" })<{
   margin: ${Margin.none} ${Margin.xxs};
   background-color: ${({ $active }) =>
     is($active) ? Surface.Selected.Default : Surface.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
 
   i:first-child {
     align-self: start;

@@ -2,6 +2,7 @@ import { Flex } from "components/layout";
 import { Skeleton } from "components/skeleton";
 import { Body, Label } from "components/typography";
 import { Borders, Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { useMemo } from "react";
@@ -55,7 +56,7 @@ const ChartFrame = styled.div<{ $height: number }>`
   height: ${({ $height }) => `${$height}px`};
   min-width: 0;
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 12px;
+  border-radius: ${Radii.xxl};
   background: ${Surface.Default.Default};
   padding: ${Padding.m};
 `;
@@ -71,7 +72,7 @@ const EmptyState = styled(Flex)`
 const TooltipCard = styled.div`
   min-width: 180px;
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 10px;
+  border-radius: ${Radii.xl};
   background: ${Surface.Default.Default};
   box-shadow: var(--mfui-shadow-shadowlg);
   padding: ${Padding.s};
@@ -97,7 +98,7 @@ const TooltipRow = styled.div`
 const TooltipDot = styled.span<{ $color: string }>`
   width: 10px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
   background: ${({ $color }) => $color};
   display: inline-block;
 `;

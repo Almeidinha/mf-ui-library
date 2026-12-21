@@ -1,7 +1,7 @@
 {
   "name": "@almeidinha/mf-ui",
   "version": "2.1.1",
-  "description": "",
+  "description": "React design system and UI component library for data-heavy BI interfaces.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -68,7 +68,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/add-use-client.mjs",
     "dev": "tsup --watch",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
@@ -86,9 +86,19 @@
   "publishConfig": {
     "access": "public"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "react",
+    "typescript",
+    "design-system",
+    "component-library",
+    "ui",
+    "styled-components",
+    "data-table",
+    "data-grid",
+    "storybook"
+  ],
+  "author": "Marcos Almeida",
+  "license": "MIT",
   "packageManager": "pnpm@10.29.3",
   "peerDependencies": {
     "react": "^18 || ^19",
@@ -160,5 +170,12 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Almeidinha/mf-ui-library.git"
+  },
+  "homepage": "https://github.com/Almeidinha/mf-ui-library#readme",
+  "bugs": {
+    "url": "https://github.com/Almeidinha/mf-ui-library/issues"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

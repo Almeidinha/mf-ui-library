@@ -14,6 +14,7 @@ import {
 } from "components/table";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Gap, Padding } from "foundation/spacing";
 import { toCssSize } from "helpers/css-helpers";
@@ -86,7 +87,7 @@ const TableContainer = styled(Flex)`
   position: relative;
   flex-direction: column;
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   overflow: hidden;
   ${shadowMd};
   background: ${Surface.Default.Default};

@@ -6,6 +6,7 @@ import { Button } from "components/molecules/button";
 import { Overlay } from "components/overlay";
 import { Label } from "components/typography";
 import { Background, Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Gap, Padding } from "foundation/spacing";
 import { toCssSize } from "helpers/css-helpers";
 import { If } from "helpers/nothing";
@@ -180,7 +181,7 @@ const ColumnCard = styled.div<{
   $dragOver?: boolean;
 }>`
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 8px;
+  border-radius: ${Radii.lg};
   background: ${Background.Default};
   padding: ${Padding.xs};
   opacity: ${({ $dragging }) => ($dragging ? 0.55 : 1)};

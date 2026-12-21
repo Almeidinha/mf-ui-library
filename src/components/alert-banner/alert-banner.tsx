@@ -3,6 +3,7 @@ import { Button } from "components/molecules/button";
 import { CardFrame } from "components/shared-styled-components";
 import { Body } from "components/typography";
 import { Focus } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Gap, Padding } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { If, Nothing } from "helpers/nothing";
@@ -69,7 +70,7 @@ const CloseButton = styled.button`
   position: absolute;
   top: 12px;
   right: 12px;
-  border-radius: 3px;
+  border-radius: ${Radii.xs};
   background: none;
   border: none;
   padding: ${Padding.xs};

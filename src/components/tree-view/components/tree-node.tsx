@@ -6,6 +6,7 @@ import { Spinner } from "components/spinner";
 import { Collapse } from "components/transitions";
 import { Label } from "components/typography";
 import { Focus, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { If } from "helpers/nothing";
 import { is, isDefined } from "helpers/safe-navigation";
@@ -32,7 +33,7 @@ const ItemWrapper = styled(Flex)<{
   align-items: center;
   padding: ${Padding.xxs};
   padding-left: ${({ $level }) => 24 * ($level - 1)}px;
-  border-radius: 4px;
+  border-radius: ${Radii.sm};
   background: ${({ $focused }) =>
     $focused ? Surface.Selected.Default : "transparent"};
 
@@ -48,7 +49,7 @@ const ItemWrapper = styled(Flex)<{
       &:focus-visible {
         outline: 2px solid ${Focus.Default};
         outline-offset: -2px;
-        border-radius: 4px;
+        border-radius: ${Radii.sm};
       }
     `}
 `;

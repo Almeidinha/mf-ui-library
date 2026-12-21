@@ -7,6 +7,7 @@ import { CloseButton } from "components/shared-styled-components";
 import { Slide } from "components/transitions";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Gap, Padding } from "foundation/spacing";
 import { If } from "helpers/nothing";
@@ -50,7 +51,7 @@ const Panel = styled.div`
   right: 0;
   width: min(560px, calc(100vw - 32px));
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 8px;
+  border-radius: ${Radii.lg};
   background: ${Surface.Default.Default};
   ${shadowMd};
   z-index: 20;
@@ -75,7 +76,7 @@ const RowCard = styled(Flex)`
   gap: ${Gap.xs};
   align-items: flex-end;
   border: 1px solid ${Borders.Default.Muted};
-  border-radius: 8px;
+  border-radius: ${Radii.lg};
   padding: ${Padding.xs};
   background: ${Surface.Default.Muted};
 `;

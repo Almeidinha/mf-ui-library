@@ -1,5 +1,6 @@
 import { IOption } from "components/select";
 import { Slide } from "components/transitions";
+import { ZIndex } from "foundation/z-index";
 import { useRepositionOnScroll } from "hooks";
 import { DialogFocusContext } from "hooks/useDialogFocus";
 import React, {
@@ -52,7 +53,7 @@ const PortalFrame = styled.div<{
   $left: number;
   $width?: number;
 }>`
-  z-index: 9999;
+  z-index: ${ZIndex.menu};
   position: fixed;
   top: ${({ $top }) => $top}px;
   left: ${({ $left }) => $left}px;
@@ -178,7 +179,7 @@ export const PortalMenu = ({
       <PortalFrame
         ref={panelRef}
         data-mf-dialog-owner={dialogId ?? undefined}
-        style={dialogId ? { zIndex: 20001 } : undefined}
+        style={dialogId ? { zIndex: ZIndex.dialogPopover } : undefined}
         $top={pos.top}
         $left={pos.left}
         $width={width}

@@ -1,4 +1,6 @@
 import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
+import { ZIndex } from "foundation/z-index";
 import { forwardRef } from "react";
 import { styled } from "styled-components";
 
@@ -15,7 +17,7 @@ interface IMenuWrapperProps {
 }
 
 const MenuWrapper = styled.div<IMenuWrapperProps>`
-  z-index: 999;
+  z-index: ${ZIndex.dropdown};
   position: relative;
   background: ${Surface.Default.Default};
   top: ${({ $disableInlinePosition, ...props }) =>
@@ -37,7 +39,7 @@ const MenuWrapper = styled.div<IMenuWrapperProps>`
         : "0px -2px 10px 0px rgba(0, 0, 0, 0.10)"};
     border: 1px solid ${Borders.Default.Muted};
     background-color: ${Surface.Default.Default};
-    border-radius: 6px;
+    border-radius: ${Radii.md};
 
     &:focus {
       outline: none;

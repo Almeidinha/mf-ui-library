@@ -3,6 +3,7 @@ import { TransformIconWrapper } from "components/shared-styled-components";
 import { Slide } from "components/transitions/slide";
 import { Typography } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { useControllableState } from "hooks/useControllableState";
 import React, {
   ButtonHTMLAttributes,
@@ -116,7 +117,7 @@ const Root = styled.div.withConfig({
   $variant: AccordionVariant;
 }>`
   width: 100%;
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   overflow: hidden;
 
   ${({ $size }) => SIZE_STYLES_MAP[$size]}

@@ -1,5 +1,6 @@
 import { Label } from "components/typography";
 import { Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { If, Nothing } from "helpers/nothing";
@@ -21,7 +22,7 @@ const Container = styled(Flex).attrs({
 const Circle = styled.div<{ size: string }>`
   width: ${({ size }) => size};
   height: ${({ size }) => size};
-  border-radius: 50%;
+  border-radius: ${Radii.circle};
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -31,7 +32,7 @@ const Circle = styled.div<{ size: string }>`
 const Image = styled.img`
   width: 100%;
   height: 100%;
-  border-radius: 50%;
+  border-radius: ${Radii.circle};
 `;
 
 const FullName = styled(Label)`

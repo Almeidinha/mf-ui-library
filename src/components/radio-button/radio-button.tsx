@@ -1,4 +1,5 @@
 import { Borders, Focus, Icons, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { FC } from "helpers/generic-types";
@@ -15,7 +16,7 @@ const Radio = styled.input`
   height: 1.5em;
 
   border: 2px solid ${Borders.Default.Dark};
-  border-radius: 50%;
+  border-radius: ${Radii.circle};
 
   cursor: pointer;
   display: grid;
@@ -33,7 +34,7 @@ const Radio = styled.input`
     display: block;
     width: 0.75em;
     height: 0.75em;
-    border-radius: 50%;
+    border-radius: ${Radii.circle};
     background-color: transparent;
     transition: background-color 0.1s ease-in-out;
   }

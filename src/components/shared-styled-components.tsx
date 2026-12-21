@@ -1,4 +1,5 @@
 import { Borders, Focus, Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadow } from "foundation/shadows";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
@@ -11,7 +12,7 @@ export const CardFrame = styled.section.withConfig({
 }>`
   background: ${Surface.Default.Default};
 
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   margin-bottom: ${Margin.m};
 
   ${shadow};
@@ -25,7 +26,7 @@ export const CardFrameV2 = styled.div.withConfig({
   column?: boolean;
 }>`
   background: ${Surface.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   margin-bottom: ${Margin.m};
   ${shadow};
   display: flex;
@@ -61,7 +62,7 @@ export const CloseButton = styled.button.attrs({ type: "button" })`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 3px;
+  border-radius: ${Radii.xs};
   padding: 4px;
 
   &:hover {
@@ -83,7 +84,7 @@ export const NativeSelect = styled.select`
   height: 36px;
   box-sizing: border-box;
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   padding: 0 32px 0 ${Padding.s};
   background: ${Surface.Default.Default};
   background-image:

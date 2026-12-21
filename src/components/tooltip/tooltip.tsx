@@ -1,6 +1,8 @@
 import { Caption } from "components/typography";
 import { Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
+import { ZIndex } from "foundation/z-index";
 import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
@@ -161,7 +163,7 @@ export const TooltipContainer = styled.div<{
   $width?: number;
 }>`
   position: absolute;
-  z-index: 1000;
+  z-index: ${ZIndex.tooltip};
   pointer-events: none;
   width: ${({ $width }) => (isDefined($width) ? `${$width}px` : "max-content")};
   max-width: min(320px, calc(100vw - 16px));
@@ -174,7 +176,7 @@ export const TooltipBox = styled(Caption)<{ $position: Position }>`
   background-color: ${Surface.Default.Inverse};
   color: ${TextColors.OnInverse};
   text-align: center;
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   padding: ${Padding.xxs} ${Padding.xs};
   white-space: normal;
   animation: ${fadeIn} 0.1s linear;

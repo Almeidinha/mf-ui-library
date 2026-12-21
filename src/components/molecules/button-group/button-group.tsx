@@ -1,4 +1,5 @@
 import { Borders } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import React from "react";
 import { css, styled } from "styled-components";
 
@@ -98,7 +99,7 @@ const GroupItem = styled.div<{
           }
 
           &:not(:first-child):not(:last-child) > * {
-            border-radius: 0;
+            border-radius: ${Radii.none};
           }
 
           &:last-child > * {
@@ -117,7 +118,7 @@ const GroupItem = styled.div<{
           }
 
           &:not(:first-child):not(:last-child) > * {
-            border-radius: 0;
+            border-radius: ${Radii.none};
           }
 
           &:last-child > * {

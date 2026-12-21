@@ -1,6 +1,8 @@
 import { Overlay } from "components/overlay";
 import { Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadowXl } from "foundation/shadows";
+import { ZIndex } from "foundation/z-index";
 import { DialogFocusContext, useDialogFocus } from "hooks/useDialogFocus";
 import React, { HTMLAttributes, ReactNode, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -42,7 +44,7 @@ const ModalFrame = styled.div<{
           height: 100vh;
           max-width: 100vw;
           max-height: 100vh;
-          border-radius: 0;
+          border-radius: ${Radii.none};
         `
       : css`
           width: ${$fullWidth
@@ -50,7 +52,7 @@ const ModalFrame = styled.div<{
             : `min(calc(100vw - 32px), ${$resolvedMaxWidth})`};
           max-width: ${$resolvedMaxWidth};
           max-height: ${$scroll === "body" ? "none" : `calc(100vh - 32px)`};
-          border-radius: 8px;
+          border-radius: ${Radii.lg};
         `}
 
   ${({ $fullScreen, $scroll }) =>
@@ -175,7 +177,7 @@ export function ModalBase({
     <Overlay
       open={open}
       lockBodyScroll
-      zIndex={20000}
+      zIndex={ZIndex.modal}
       onOverlayClick={handleOverlayClick}
       transparent={false}
       padded={!fullScreen}

@@ -1,5 +1,6 @@
 import { Body } from "components/typography";
 import { Focus, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
@@ -62,7 +63,7 @@ const Slider = styled.span`
   cursor: pointer;
   background-color: ${Surface.Neutral.Default};
   transition: background-color 0.2s ease;
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
 
   &::before {
     content: "";
@@ -71,7 +72,7 @@ const Slider = styled.span`
     bottom: ${Margin.xxxs};
     width: 16px;
     height: 16px;
-    border-radius: 50%;
+    border-radius: ${Radii.circle};
     background-color: ${Surface.Default?.Default ?? "#fff"};
     transform: translateX(0);
     transition: transform 0.2s ease;

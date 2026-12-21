@@ -5,6 +5,7 @@ import {
   Interactive,
   Surface,
 } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin } from "foundation/spacing";
 import { styled } from "styled-components";
 
@@ -27,7 +28,7 @@ export const StyledCheckbox = styled.input.withConfig({
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: 4px;
+    border-radius: ${Radii.sm};
     box-sizing: border-box;
     border: 2px solid
       ${({ $error }) =>

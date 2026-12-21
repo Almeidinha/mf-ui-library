@@ -4,6 +4,7 @@ import { Slide } from "components/transitions";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { Padding } from "foundation/spacing";
+import { ZIndex } from "foundation/z-index";
 import { If } from "helpers/nothing";
 import { clamp } from "helpers/numbers";
 import { isNilOrEmpty, safeArray } from "helpers/safe-navigation";
@@ -57,7 +58,7 @@ const PortalMenuFrame = styled.div<{
   box-sizing: border-box;
   background-color: ${Surface.Default.Default};
   position: fixed;
-  z-index: 9999;
+  z-index: ${ZIndex.menu};
   overflow-y: auto;
   top: ${({ $top }) => $top}px;
   left: ${({ $left }) => $left}px;

@@ -2,8 +2,10 @@ import { IconMinor } from "components/icon";
 import { Button } from "components/molecules";
 import { Body, Heading3 } from "components/typography";
 import { Borders, Focus, Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Gap, Margin, Padding } from "foundation/spacing";
+import { ZIndex } from "foundation/z-index";
 import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
@@ -168,7 +170,7 @@ export const ToastViewport = styled.div<{ $position: ToastPosition }>`
   max-width: 100vw;
   padding: var(--viewport-padding);
   margin: ${Margin.none};
-  z-index: 44000;
+  z-index: ${ZIndex.toast};
   pointer-events: none;
 
   ${({ $position }: { $position: ToastPosition }) =>
@@ -190,7 +192,7 @@ const ToastRoot = styled.div<{
   $position: ToastPosition;
 }>`
   box-shadow: ${shadowMd};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   padding: ${Padding.s} ${Padding.m};
   display: flex;
   align-items: flex-start;
@@ -277,7 +279,7 @@ const ToastClose = styled(Button).attrs({
     border: none;
     outline: none;
     border-bottom: 2px solid ${Focus.Default};
-    border-radius: 0;
+    border-radius: ${Radii.none};
   }
 `;
 
@@ -294,7 +296,7 @@ const ActionButton = styled(Button).attrs({
     border: none;
     outline: none;
     border-bottom: 2px solid ${Focus.Default};
-    border-radius: 0;
+    border-radius: ${Radii.none};
   }
 `;
 

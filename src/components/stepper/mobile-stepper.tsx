@@ -2,6 +2,7 @@ import { Container, Flex } from "components/layout";
 import { Button } from "components/molecules";
 import { ProgressBar } from "components/progress-bar";
 import { Borders, Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { TypographyStyles } from "foundation/typography";
 import { If } from "helpers/nothing";
 import { clamp } from "helpers/numbers";
@@ -91,7 +92,7 @@ const Dot = styled.span<{
 }>`
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
   background: ${({ $active }) =>
     $active ? Surface.Selected.Active : Surface.Default.Default};
 `;

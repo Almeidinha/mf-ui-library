@@ -1,4 +1,5 @@
 import { Background } from "foundation/colors";
+import { ZIndex } from "foundation/z-index";
 import { useLockBodyScroll } from "hooks/useLockBodyScroll";
 import React from "react";
 import { css, keyframes, styled } from "styled-components";
@@ -80,7 +81,7 @@ export function Overlay({
   children,
   onOverlayClick,
   lockBodyScroll = false,
-  zIndex = 999,
+  zIndex = ZIndex.overlay,
   transparent = false,
   padded = true,
   scroll = "none",

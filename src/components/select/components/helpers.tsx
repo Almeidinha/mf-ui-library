@@ -2,6 +2,7 @@ import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import { Label } from "components/typography";
 import { Borders, Icons, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { styled } from "styled-components";
 
@@ -21,7 +22,7 @@ export const OptionItem = styled(Flex).attrs({
   cursor: pointer;
   box-sizing: border-box;
   padding: ${Padding.xxs} ${Padding.xxs} ${Padding.none};
-  border-radius: 8px;
+  border-radius: ${Radii.lg};
   background-clip: content-box;
 
   background-color: ${({ $state }) => {

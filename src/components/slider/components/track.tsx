@@ -1,4 +1,5 @@
 import { Actions } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
 import { memo } from "react";
 import { GetTrackProps, SliderItem } from "react-compound-slider";
@@ -24,7 +25,7 @@ const Track = styled.div<{
   pointer-events: none;
   left: ${({ $left }) => `${$left}%`};
   width: ${({ $width }) => `${$width}%`};
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
 `;
 
 const TrackHotSpot = styled.div<{

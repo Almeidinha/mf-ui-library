@@ -1,4 +1,5 @@
 import { Borders, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { clamp } from "helpers/numbers";
 import React, {
   type ComponentPropsWithoutRef,
@@ -168,7 +169,7 @@ const Thumb = styled.div.attrs<{
         },
 }))`
   position: absolute;
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
   background: ${Borders.Default.Active};
   pointer-events: auto;
   cursor: pointer;

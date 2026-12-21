@@ -1,4 +1,5 @@
 import { Actions, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
 import { clamp } from "helpers/numbers";
 import { is } from "helpers/safe-navigation";
@@ -13,7 +14,7 @@ const Track = styled.div<{ $size: string }>`
   width: 100%;
   height: ${({ $size }) => $size};
   background-color: ${Surface.Neutral.Default};
-  border-radius: 999px;
+  border-radius: ${Radii.pill};
   overflow: hidden;
 `;
 

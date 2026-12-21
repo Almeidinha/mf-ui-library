@@ -1,6 +1,7 @@
 import { Flex } from "@components";
 import { FC, isDefined } from "@helpers";
 import { Caption, Label } from "components/typography";
+import { Radii } from "foundation/radii";
 import { styled } from "styled-components";
 
 import { Margin } from "../../spacing";
@@ -22,7 +23,7 @@ const ColorSample = styled.div<{ color: string; border?: string }>`
       : ""}
 
   height: 40px;
-  border-radius: 4px;
+  border-radius: ${Radii.sm};
 `;
 
 const RectangularColorSample = styled(ColorSample)`
@@ -34,7 +35,7 @@ const SquareColorSample = styled(ColorSample)`
   width: 40px;
   flex-shrink: 0;
   margin-right: ${Margin.s};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
 
   ${({ border, color }) =>
     isDefined(border)

@@ -4,6 +4,7 @@ import { Button } from "components/molecules/button";
 import { TransformIconWrapper } from "components/shared-styled-components";
 import { Body, Label } from "components/typography";
 import { Borders, Focus, Icons, Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { If, maybeRender, Nothing } from "helpers/nothing";
@@ -58,7 +59,7 @@ const ValueContainer = styled(Flex).attrs({
   border: 1px solid
     ${({ $invalid }) =>
       is($invalid) ? Borders.Critical.Default : Borders.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   outline-offset: -2px;
 
   flex-direction: ${({ $iconPosition }) =>

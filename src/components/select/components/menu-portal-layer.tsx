@@ -1,3 +1,4 @@
+import { ZIndex } from "foundation/z-index";
 import {
   computeAnchoredPosition,
   FixedPos,
@@ -166,7 +167,7 @@ export function MenuPortalLayer({
         top: layout.top,
         left: layout.left,
         width: layout.width,
-        zIndex: dialogId ? 20001 : 1300,
+        zIndex: dialogId ? ZIndex.dialogPopover : ZIndex.overlay,
         boxSizing: "border-box",
       };
 

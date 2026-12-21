@@ -1,5 +1,6 @@
 import { Label } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { isDefined } from "helpers/safe-navigation";
@@ -30,7 +31,7 @@ const TextAreaFrame = styled.textarea<{
   width: 100%;
   min-height: 100px;
   resize: ${({ $resize }) => resizeMap[$resize]};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   border-width: 1px;
   border-style: solid;
   border-color: ${({ $isInvalid }) =>

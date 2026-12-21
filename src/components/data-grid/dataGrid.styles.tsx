@@ -4,6 +4,7 @@ import { Flex } from "components/layout";
 import { SimpleMenu } from "components/molecules";
 import { Button } from "components/molecules/button";
 import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Gap, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
@@ -53,7 +54,7 @@ export const GridContainer = styled(Flex)`
   position: relative;
   flex-direction: column;
   border: 1px solid ${Borders.Default.Default};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   overflow: hidden;
   ${shadowMd};
   background: ${Surface.Default.Default};

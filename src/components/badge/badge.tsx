@@ -1,4 +1,5 @@
 import { Label } from "components/typography";
+import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { styled } from "styled-components";
@@ -10,7 +11,7 @@ const BadgeFrame = styled(Label)<{ color: string }>`
   display: flex;
   align-items: center;
   padding: ${Padding.xxxs} ${Padding.xs};
-  border-radius: 10px;
+  border-radius: ${Radii.xl};
   height: fit-content;
   max-width: fit-content;
   white-space: nowrap;

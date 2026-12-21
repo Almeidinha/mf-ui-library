@@ -1,4 +1,5 @@
 import { Actions } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
 import { HTMLAttributes, memo } from "react";
 import { styled } from "styled-components";
@@ -18,7 +19,7 @@ const HandleContainer = styled.div<{ $left: number; $thumbHeight: number }>`
   width: ${({ $thumbHeight }) => $thumbHeight}px;
   height: ${({ $thumbHeight }) => $thumbHeight}px;
   border: 0;
-  border-radius: 50%;
+  border-radius: ${Radii.circle};
   white-space: nowrap;
   position: absolute;
   z-index: 2;

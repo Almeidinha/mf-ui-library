@@ -1,4 +1,5 @@
 import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
 import { useState } from "react";
 import { styled } from "styled-components";
@@ -22,7 +23,7 @@ const SIZE_MAP: Record<ThumbnailSize, string> = {
 const Box = styled.div<{ $size: string }>`
   width: ${({ $size }) => $size};
   height: ${({ $size }) => $size};
-  border-radius: 6px;
+  border-radius: ${Radii.md};
   border: 1px solid ${Borders.Default.Muted};
   box-sizing: border-box;
   overflow: hidden;
