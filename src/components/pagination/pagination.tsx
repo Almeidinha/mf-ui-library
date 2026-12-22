@@ -3,6 +3,7 @@ import { InputNumber } from "components/input-field";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules/button";
 import { Select } from "components/select";
+import { DirectionalIcon } from "components/shared-styled-components";
 import { Body } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
@@ -70,6 +71,18 @@ const RightArrowButton = styled(Button).attrs({
 })`
   border-radius: 0px 6px 6px 0px;
 `;
+
+const PreviousPageIcon = () => (
+  <DirectionalIcon>
+    <IconMinor.ChevronLeftSolid />
+  </DirectionalIcon>
+);
+
+const NextPageIcon = () => (
+  <DirectionalIcon>
+    <IconMinor.ChevronRightSolid />
+  </DirectionalIcon>
+);
 
 const PageSizeContainer = styled(Flex)`
   align-items: center;
@@ -178,7 +191,7 @@ export const Pagination = ({
       <Flex>
         <LeftArrowButton
           aria-label="Previous page"
-          IconPrefix={IconMinor.ChevronLeftSolid}
+          IconPrefix={PreviousPageIcon}
           onClick={handlePrevious}
           disabled={clampedPage <= FIRST_PAGE}
           type="button"
@@ -187,7 +200,7 @@ export const Pagination = ({
         </LeftArrowButton>
         <RightArrowButton
           aria-label="Next page"
-          IconSuffix={IconMinor.ChevronRightSolid}
+          IconSuffix={NextPageIcon}
           onClick={handleNext}
           disabled={clampedPage >= safeTotal}
           type="button"

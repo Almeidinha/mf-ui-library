@@ -5,6 +5,7 @@ import { Flex } from "components/layout";
 import { Button } from "components/molecules/button";
 import { Pagination } from "components/pagination";
 import {
+  DirectionalIcon,
   TransformIconWrapper,
   VisuallyHidden,
 } from "components/shared-styled-components";
@@ -492,7 +493,9 @@ export function DataGrid<T extends Record<string, unknown>>(
             $angle={90}
             aria-hidden="true"
           >
-            <IconMinor.ChevronRightSolid />
+            <DirectionalIcon>
+              <IconMinor.ChevronRightSolid />
+            </DirectionalIcon>
           </TransformIconWrapper>
           {content}
         </GroupToggleButton>

@@ -21,6 +21,16 @@ export const CardFrame = styled.section.withConfig({
   flex-direction: ${({ column }) => (column ? "column" : "row")};
 `;
 
+/** Mirrors directional icons (chevrons, arrows) in right-to-left layouts. */
+export const DirectionalIcon = styled.span`
+  display: inline-flex;
+  flex: none;
+
+  [dir="rtl"] & {
+    transform: scaleX(-1);
+  }
+`;
+
 /** Hidden from sight, still announced by screen readers. */
 export const VisuallyHidden = styled.span`
   position: absolute;

@@ -2,6 +2,7 @@ import { Checkbox } from "components/checkbox";
 import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules/button";
+import { DirectionalIcon } from "components/shared-styled-components";
 import { Spinner } from "components/spinner";
 import { Collapse } from "components/transitions";
 import { Label } from "components/typography";
@@ -15,6 +16,12 @@ import { css, styled } from "styled-components";
 
 import { hasCustomParentIcons, runLabelAction } from "../helper";
 import { CheckboxState, TreeItemProps } from "../types";
+
+const CollapsedDisclosureIcon = () => (
+  <DirectionalIcon>
+    <IconMinor.ChevronRightSolid />
+  </DirectionalIcon>
+);
 
 const ListItem = styled.li<{ $disabled: boolean }>`
   ${({ $disabled }) =>
@@ -211,7 +218,7 @@ export const TreeNode = ({
 
   const disclosureIcon = expanded
     ? IconMinor.ChevronDownSolid
-    : IconMinor.ChevronRightSolid;
+    : CollapsedDisclosureIcon;
 
   return (
     <ListItem

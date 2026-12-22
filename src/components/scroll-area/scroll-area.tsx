@@ -15,6 +15,11 @@ import React, {
 } from "react";
 import { css, styled } from "styled-components";
 
+import {
+  getNormalizedScrollLeft,
+  setNormalizedScrollLeft,
+} from "./scroll-area.shared";
+
 type ScrollAreaProps = Omit<
   ComponentPropsWithoutRef<"div">,
   "children" | "onScroll"
@@ -127,14 +132,14 @@ const Track = styled.div.attrs<{
     $axis === "y"
       ? {
           top: $overlayScrollbar ? 4 : 0,
-          right: $overlayScrollbar ? 4 : 0,
+          insetInlineEnd: $overlayScrollbar ? 4 : 0,
           bottom: $overlayScrollbar ? 4 : 0,
           width: $size,
           opacity: $visible ? 1 : 0,
         }
       : {
-          left: $overlayScrollbar ? 4 : 0,
-          right: $overlayScrollbar ? 4 : 0,
+          insetInlineStart: $overlayScrollbar ? 4 : 0,
+          insetInlineEnd: $overlayScrollbar ? 4 : 0,
           bottom: $overlayScrollbar ? 4 : 0,
           height: $size,
           opacity: $visible ? 1 : 0,
@@ -157,12 +162,12 @@ const Thumb = styled.div.attrs<{
     $axis === "y"
       ? {
           top: $offset,
-          right: 0,
+          insetInlineEnd: 0,
           width: $size,
           height: $length,
         }
       : {
-          left: $offset,
+          insetInlineStart: $offset,
           bottom: 0,
           height: $size,
           width: $length,
@@ -238,7 +243,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
 
       setMetrics({
         scrollTop: el.scrollTop,
-        scrollLeft: el.scrollLeft,
+        scrollLeft: getNormalizedScrollLeft(el),
         scrollHeight: el.scrollHeight,
         scrollWidth: el.scrollWidth,
         clientHeight: el.clientHeight,
@@ -384,7 +389,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         dragAxisRef.current = axis;
         dragStartPointerRef.current = axis === "y" ? clientY : clientX;
         dragStartScrollRef.current =
-          axis === "y" ? el.scrollTop : el.scrollLeft;
+          axis === "y" ? el.scrollTop : getNormalizedScrollLeft(el);
 
         if (axis === "y") {
           setIsDraggingY(true);
@@ -425,8 +430,10 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
             1,
           );
 
-          el.scrollLeft =
-            dragStartScrollRef.current + (delta / thumbScrollable) * scrollable;
+          setNormalizedScrollLeft(
+            el,
+            dragStartScrollRef.current + (delta / thumbScrollable) * scrollable,
+          );
         }
 
         updateMetrics();

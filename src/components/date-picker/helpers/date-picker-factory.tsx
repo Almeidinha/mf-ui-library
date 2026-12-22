@@ -18,6 +18,7 @@ import { styled } from "styled-components";
 
 import { IconMinor } from "../../icon";
 import { InputField as InputFieldBase } from "../../input-field";
+import { DirectionalIcon } from "../../shared-styled-components";
 import { CustomCalendar } from "../components";
 import { DateObject, type DateObjectInstance } from "../datePickerVendor";
 
@@ -283,7 +284,9 @@ export function renderArrows(direction: string, handleClick: () => void) {
       onClick={handleClick}
       aria-label={isNext ? "Next month" : "Previous month"}
     >
-      {isNext ? <IconMinor.ArrowRight /> : <IconMinor.ArrowLeft />}
+      <DirectionalIcon>
+        {isNext ? <IconMinor.ArrowRight /> : <IconMinor.ArrowLeft />}
+      </DirectionalIcon>
     </button>
   );
 }

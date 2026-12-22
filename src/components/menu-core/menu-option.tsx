@@ -1,4 +1,5 @@
 import { IconMinor } from "components/icon";
+import { DirectionalIcon } from "components/shared-styled-components";
 import { Label } from "components/typography";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
@@ -124,7 +125,9 @@ export function MenuOption<T, O extends MenuOptionData<T>>({
     >
       {isParent ? (
         <>
-          <IconMinor.ChevronLeftSolid />
+          <DirectionalIcon>
+            <IconMinor.ChevronLeftSolid />
+          </DirectionalIcon>
           <ParentLabel>{option.label}</ParentLabel>
         </>
       ) : (
@@ -143,7 +146,9 @@ export function MenuOption<T, O extends MenuOptionData<T>>({
           )}
           {withCheck && is(active) ? <CheckIcon /> : null}
           {withExpandIcon && hasChildren ? (
-            <IconMinor.ChevronRightSolid />
+            <DirectionalIcon>
+              <IconMinor.ChevronRightSolid />
+            </DirectionalIcon>
           ) : null}
           {trailing}
         </>

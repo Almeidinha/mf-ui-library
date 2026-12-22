@@ -3,7 +3,10 @@ import { IconMinor } from "components/icon";
 import { InputText } from "components/input-field";
 import { Flex } from "components/layout";
 import { Pagination } from "components/pagination";
-import { VisuallyHidden } from "components/shared-styled-components";
+import {
+  DirectionalIcon,
+  VisuallyHidden,
+} from "components/shared-styled-components";
 import { Spinner } from "components/spinner";
 import {
   Table,
@@ -485,7 +488,9 @@ export function DataTable<T extends Record<string, unknown>>(
           style={{ paddingInlineStart: entry.depth * 16 }}
         >
           {entry.collapsed ? (
-            <IconMinor.ChevronRightSolid />
+            <DirectionalIcon>
+              <IconMinor.ChevronRightSolid />
+            </DirectionalIcon>
           ) : (
             <IconMinor.ChevronDownSolid />
           )}
