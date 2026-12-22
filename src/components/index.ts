@@ -26,6 +26,7 @@ export * from "./action-link";
 export * from "./modal";
 export * from "./progress-bar";
 export * from "./query-builder";
+export * from "./saved-views";
 export * from "./slider";
 export * from "./skeleton";
 export * from "./switch";

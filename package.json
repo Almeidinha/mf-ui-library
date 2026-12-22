@@ -182,6 +182,11 @@
       "import": "./dist/radio-button.mjs",
       "require": "./dist/radio-button.js"
     },
+    "./saved-views": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/saved-views.mjs",
+      "require": "./dist/saved-views.js"
+    },
     "./scroll-area": {
       "types": "./dist/index.d.ts",
       "import": "./dist/scroll-area.mjs",

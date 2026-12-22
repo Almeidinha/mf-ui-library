@@ -7,6 +7,7 @@ export {
 export {
   type DataTableAction,
   type DataTableColumn,
+  type DataTableColumnVisibility,
   type DataTableDataSource,
   type DataTableDataSourceCache,
   type DataTableGetRowsParams,
