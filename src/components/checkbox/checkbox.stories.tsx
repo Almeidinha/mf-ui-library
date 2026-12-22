@@ -138,49 +138,6 @@ export const Docs: Story = {
   },
 };
 
-export const CheckBoxExamples: Story = {
-  render: function Render() {
-    const [{ checked }, updateArgs] = useArgs<CheckboxProps>();
-
-    return (
-      <Flex style={{ gap: Gap.m, alignItems: "center" }}>
-        <Checkbox
-          aria-label="Interactive checkbox"
-          checked={checked}
-          onChange={(nextState) => updateArgs({ checked: nextState })}
-        />
-        <Checkbox aria-label="Unchecked checkbox" />
-        <Checkbox
-          aria-label="Read-only checkbox"
-          checked={checked}
-          readOnly
-          onChange={(nextState) => updateArgs({ checked: nextState })}
-        />
-        <Checkbox aria-label="Disabled checkbox" disabled />
-        <Checkbox
-          aria-label="Disabled checked checkbox"
-          checked={checked}
-          disabled
-          readOnly
-          onChange={(nextState) => updateArgs({ checked: nextState })}
-        />
-        <Checkbox aria-label="Checkbox with error" error />
-        <Checkbox
-          aria-label="Checked checkbox with error"
-          checked={checked}
-          error
-          readOnly
-          onChange={(nextState) => updateArgs({ checked: nextState })}
-        />
-      </Flex>
-    );
-  },
-  parameters: {
-    docs: { disable: true },
-    controls: { disable: true },
-  },
-};
-
 export const IntegratedExample: Story = {
   render: function Render() {
     const [{ checked, error }, updateArgs] = useArgs<CheckboxProps>();

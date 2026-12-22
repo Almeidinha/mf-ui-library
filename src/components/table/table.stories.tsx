@@ -4,10 +4,6 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  SortDirection,
-  SortingState,
   useReactTable,
 } from "@tanstack/react-table";
 import { Badge } from "components/badge";
@@ -29,7 +25,6 @@ import {
   useFilteredRows,
   usePaginatedRows,
   useSortedRows,
-  useTable,
 } from "./hooks";
 import {
   Table,
@@ -189,84 +184,6 @@ export const SpecialCellExample: Story = {
   },
 };
 
-export const CustomHookExample: Story = {
-  render: function Render() {
-    const { rows, pagination, sortBy, filterBy, getSort, goto } = useTable({
-      data: MOCK_DATA,
-      initialState: {
-        pagination: {
-          pageIndex: 0,
-          pageSize: 5,
-        },
-      },
-    });
-
-    const sortByUser = () =>
-      sortBy({
-        id: "user",
-        getter: (el) => el.user.name.toLocaleLowerCase(),
-      });
-
-    const sortBySchool = () =>
-      sortBy({
-        id: "school",
-        getter: (el) => el.school.name.toLocaleLowerCase(),
-      });
-
-    return (
-      <Flex column style={{ padding: "44px" }}>
-        <ActionsWrapper>
-          <InputField
-            placeholder="Search"
-            onChange={(e) => filterBy(e.target.value)}
-          >
-            <InputField.Icon>
-              <IconMinor.MagnifyingGlass />
-            </InputField.Icon>
-          </InputField>
-          <Pagination
-            page={pagination.pageIndex + 1}
-            totalPages={pagination.pageCount}
-            onChange={(index) => goto(index - 1)}
-          />
-        </ActionsWrapper>
-        <Table style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0 }}>
-          <TableHead>
-            <TableRow>
-              <TableHeaderCell onClick={sortByUser} sort={getSort("user")}>
-                User
-              </TableHeaderCell>
-              <TableHeaderCell style={{ width: 65 }}>Status</TableHeaderCell>
-              <TableHeaderCell onClick={sortBySchool} sort={getSort("school")}>
-                School
-              </TableHeaderCell>
-              <TableHeaderCell style={{ width: 120 }}>Body</TableHeaderCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {rows.map(({ id, user, status, school, course }) => (
-              <TableRow key={id}>
-                <TableBodyCell>
-                  <UserCell {...user} />
-                </TableBodyCell>
-                <TableBodyCell fitContent>
-                  <Badge success={status === "Active"}>{status}</Badge>
-                </TableBodyCell>
-                <TableBodyCell>
-                  <SchoolCell {...school} />
-                </TableBodyCell>
-                <TableBodyCell>
-                  <Body>{course.name}</Body>
-                </TableBodyCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Flex>
-    );
-  },
-};
-
 export const ControlledCustomHookExample: Story = {
   render: function Render() {
     const [filter, setFilter] = useState("");
@@ -386,106 +303,6 @@ export const TanstackReactTableExample: Story = {
                     )}
                   </TableHeaderCell>
                 ))}
-              </TableRow>
-            ))}
-          </TableHead>
-          <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => {
-                  const fitContent = cell.column.id === "status";
-
-                  return (
-                    <TableBodyCell key={cell.id} fitContent={fitContent}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableBodyCell>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Flex>
-    );
-  },
-};
-
-export const TanstackReactTableDecoratedExample: Story = {
-  render: function Render() {
-    const [sorting, setSorting] = useState<SortingState>([]);
-
-    const table = useReactTable({
-      data: MOCK_DATA,
-      columns: tanCols,
-      onSortingChange: setSorting,
-      getCoreRowModel: getCoreRowModel(),
-      getSortedRowModel: getSortedRowModel(),
-      getPaginationRowModel: getPaginationRowModel(),
-      initialState: {
-        sorting,
-        pagination: {
-          pageSize: 3,
-        },
-      },
-    });
-
-    function toSort(
-      isSorted: false | SortDirection,
-    ): "ASC" | "DESC" | undefined {
-      if (isSorted === false) {
-        return undefined;
-      }
-
-      switch (isSorted) {
-        case "asc":
-          return "ASC";
-        case "desc":
-          return "DESC";
-        default:
-          return undefined;
-      }
-    }
-
-    return (
-      <Flex column>
-        <ActionsWrapper>
-          <InputField placeholder="Search">
-            <InputField.Icon>
-              <IconMinor.MagnifyingGlass />
-            </InputField.Icon>
-          </InputField>
-          <Pagination
-            page={table.getState().pagination.pageIndex + 1}
-            totalPages={table.getPageCount()}
-            onChange={(index) => table.setPageIndex(index - 1)}
-          />
-        </ActionsWrapper>
-        <Table style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0 }}>
-          <TableHead>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHeaderCell
-                      key={header.id}
-                      isPlaceholder={header.isPlaceholder}
-                      sort={toSort(header.column.getIsSorted())}
-                      onClick={
-                        header.column.getCanSort()
-                          ? header.column.getToggleSortingHandler()
-                          : undefined
-                      }
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                    </TableHeaderCell>
-                  );
-                })}
               </TableRow>
             ))}
           </TableHead>

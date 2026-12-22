@@ -79,30 +79,6 @@ export const Primary: Story = {
   render: (args) => <ComboboxDemo {...args} />,
 };
 
-export const WithSelection: Story = {
-  args: {
-    defaultValue: "mango",
-    clearable: true,
-  },
-  render: (args) => <ComboboxDemo {...args} />,
-};
-
-export const AsyncSearch: Story = {
-  args: {
-    shouldFilter: false,
-    loadingText: "Searching...",
-  },
-  render: (args) => <ComboboxDemo {...args} />,
-};
-
-export const Loading: Story = {
-  args: {
-    loading: true,
-    options: [],
-  },
-  render: (args) => <ComboboxDemo {...args} />,
-};
-
 export const CustomOption: Story = {
   render: (args) => (
     <ComboboxDemo

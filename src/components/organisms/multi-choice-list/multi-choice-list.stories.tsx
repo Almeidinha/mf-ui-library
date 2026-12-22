@@ -1,6 +1,7 @@
+import "components/molecules";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
-import { Button } from "components/molecules";
 import { BodyLarge, Caption } from "components/typography";
 import { Gap } from "foundation/spacing";
 import { useState } from "react";
@@ -247,76 +248,6 @@ export const Controlled: Story = {
         />
         <Caption>{`Currently selected values: ${selected.join(", ")}`}</Caption>
       </Flex>
-    );
-  },
-};
-
-export const Uncontrolled: Story = {
-  render: (args) => {
-    const handleChange = (values: string[]) => {
-      alert(`Selected values: ${values.join(", ")}`);
-    };
-    const { value, ...restArgs } = args;
-    return (
-      <Flex column gap={Gap.m}>
-        <BodyLarge>
-          For the uncontrolled version, the component manages its own state
-          internally. In this example, we show an alert with the selected values
-          whenever a change occurs.
-        </BodyLarge>
-        <MultiChoiceList
-          {...restArgs}
-          defaultValue={[]}
-          onChange={(values) => handleChange(values)}
-        />
-        <Caption>
-          In uncontrolled mode, the component manages its own state. The
-          onChange callback is optional and can be used to listen for changes,
-          but the parent component does not control the selected values.
-        </Caption>
-      </Flex>
-    );
-  },
-};
-
-export const WithError: Story = {
-  render: function Render(args) {
-    const { value: argValue, ...restArgs } = args;
-
-    const [value, setValue] = useState<string[]>(argValue ?? []);
-    const [errorMessage, setErrorMessage] = useState<string>("");
-    const handleClick = () => {
-      setErrorMessage(
-        value.length < 2 ? "Please select at least two options" : "",
-      );
-      if (value.length >= 2) {
-        alert(`Form submitted with values: ${value.join(", ")}`);
-      }
-    };
-
-    return (
-      <form onSubmit={(e) => e.preventDefault()}>
-        <Flex column gap={Gap.m}>
-          <MultiChoiceList
-            {...restArgs}
-            defaultValue={[]}
-            onChange={(values) => {
-              setErrorMessage("");
-              setValue(values);
-            }}
-            errorMessage={errorMessage}
-          />
-          <Button type="submit" primary onClick={handleClick}>
-            Submit
-          </Button>
-          <Caption>
-            In this example, we demonstrate how to display an error message when
-            the user tries to submit the form without selecting at least two
-            options. The error message will appear below the list if the
-            validation fails.
-          </Caption>
-        </Flex>
-      </form>
     );
   },
 };

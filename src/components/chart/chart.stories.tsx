@@ -45,9 +45,9 @@ const meta = {
     ],
   },
   argTypes: {
-    data: { control: false, table: { category: "Data" } },
-    series: { control: false, table: { category: "Data" } },
-    xKey: { control: false, table: { category: "Data" } },
+    data: { control: "object", table: { category: "Data" } },
+    series: { control: "object", table: { category: "Data" } },
+    xKey: { control: "text", table: { category: "Data" } },
     variant: {
       control: { type: "radio" },
       options: ["line", "bar", "area", "composed", "pie", "radar"],
@@ -67,7 +67,7 @@ const meta = {
       control: { type: "number", min: 180, max: 640, step: 20 },
       table: { category: "Layout" },
     },
-    yAxes: { control: false, table: { category: "Layout" } },
+    yAxes: { control: "object", table: { category: "Layout" } },
     pieInnerRadius: { table: { category: "Appearance" } },
     pieOuterRadius: { table: { category: "Appearance" } },
     pieShowLabels: { table: { category: "Appearance" } },
@@ -92,116 +92,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {};
-
-export const Bar: Story = {
-  args: {
-    variant: "bar",
-    series: [
-      { key: "revenue", label: "Revenue", color: "#2563EB" },
-      { key: "target", label: "Target", color: "#F97316" },
-    ],
-  },
-};
-
-export const VerticalBar: Story = {
-  args: {
-    variant: "bar",
-    cartesianLayout: "vertical",
-    series: [
-      { key: "revenue", label: "Revenue", color: "#2563EB" },
-      { key: "target", label: "Target", color: "#F97316" },
-    ],
-  },
-};
-
-export const StackedBar: Story = {
-  args: {
-    variant: "bar",
-    series: [
-      { key: "revenue", label: "Revenue", color: "#2563EB", stackId: "totals" },
-      {
-        key: "forecast",
-        label: "Forecast",
-        color: "#10B981",
-        stackId: "totals",
-      },
-    ],
-  },
-};
-
-export const MultiAxis: Story = {
-  args: {
-    variant: "composed",
-    yAxes: [
-      { id: "revenue", orientation: "left", label: "Revenue" },
-      { id: "forecast", orientation: "right", label: "Forecast" },
-    ],
-    series: [
-      {
-        key: "revenue",
-        label: "Revenue",
-        type: "bar",
-        color: "#2563EB",
-        yAxisId: "revenue",
-      },
-      {
-        key: "forecast",
-        label: "Forecast",
-        type: "line",
-        color: "#10B981",
-        yAxisId: "forecast",
-      },
-    ],
-  },
-};
-
-export const Composed: Story = {
-  args: {
-    variant: "composed",
-    series: [
-      { key: "revenue", label: "Revenue", type: "bar", color: "#2563EB" },
-      {
-        key: "forecast",
-        label: "Forecast",
-        type: "line",
-        color: "#10B981",
-        dashed: true,
-      },
-      { key: "target", label: "Target", type: "area", color: "#F97316" },
-    ],
-  },
-};
-
-export const Pie: Story = {
-  args: {
-    variant: "pie",
-    pieVariant: "pie",
-    xAxisLabel: undefined,
-    yAxisLabel: undefined,
-    series: [{ key: "revenue", label: "Revenue" }],
-  },
-};
-
-export const Donut: Story = {
-  args: {
-    variant: "pie",
-    pieVariant: "donut",
-    pieShowLabels: true,
-    xAxisLabel: undefined,
-    yAxisLabel: undefined,
-    series: [{ key: "revenue", label: "Revenue" }],
-  },
-};
-
-export const Radar: Story = {
-  args: {
-    variant: "radar",
-    series: [
-      { key: "revenue", label: "Revenue", type: "radar", color: "#2563EB" },
-      { key: "forecast", label: "Forecast", type: "radar", color: "#10B981" },
-    ],
-  },
-};
 
 export const Empty: Story = {
   args: {

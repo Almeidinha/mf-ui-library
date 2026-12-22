@@ -1,47 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flag } from "components/flag";
-import { CountryList } from "components/flag/helpers/country-codes";
-import { CountryCodes } from "components/flag/types";
 import { IconMinor } from "components/icon";
-import { InputText } from "components/input-field";
 import { Flex } from "components/layout";
-import { Body, Heading4, Label } from "components/typography";
-import { Borders, Icons, Surface } from "foundation/colors";
-import { shadowMd } from "foundation/shadows";
-import { Gap, Margin, Padding } from "foundation/spacing";
-import {
-  is,
-  isDefined,
-  isEmpty,
-  isNil,
-  safeArray,
-  toArray,
-} from "helpers/safe-navigation";
+import { Body, Label } from "components/typography";
+import { Gap } from "foundation/spacing";
+import { isDefined, isEmpty, toArray } from "helpers/safe-navigation";
 import useDebounce from "hooks/useDebounce";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useArgs } from "storybook/internal/preview-api";
-import styled from "styled-components";
 
 import { MenuList } from "./components/menu-list";
 import { Select } from "./select";
-import {
-  IOption,
-  ISelectProps,
-  LabelComponentProps,
-  MenuComponentProps,
-  SelectLabelComponent,
-  SelectMenuComponent,
-} from "./types";
+import { IOption, ISelectProps } from "./types";
 
 interface IValue {
   id: string;
   value: string;
 }
-
-type ICountryValue = {
-  code: string;
-  value: string;
-};
 
 const options1: IOption<string>[] = [
   {
@@ -91,56 +65,6 @@ const options1: IOption<string>[] = [
     value: "08",
     helperText: "An acclaimed Western anime-inspired series",
     icon: <IconMinor.StarSolid />,
-  },
-];
-
-const options2: IOption<IValue>[] = [
-  {
-    value: { id: "BR", value: "Brasil" },
-    label: "Brasil",
-    code: "BR",
-  },
-  {
-    value: { id: "CA", value: "Canada" },
-    label: "Canada",
-    code: "CA",
-  },
-  {
-    value: { id: "MX", value: "Mexico" },
-    label: "Mexico",
-    code: "MX",
-  },
-  {
-    value: { id: "US", value: "United States" },
-    label: "United States",
-    code: "US",
-  },
-];
-
-const options3: IOption<string>[] = [
-  {
-    value: "Brasil",
-    label: "Brasil",
-    icon: <IconMinor.MugTea color={Icons.Success} />,
-    helperText: "Largest in the South America",
-  },
-  {
-    value: "Canada",
-    label: "Canada",
-    icon: <IconMinor.FireBurner color={Icons.Highlight} />,
-    helperText: "Very very cold",
-  },
-  {
-    value: "Mexico",
-    label: "Mexico",
-    icon: <IconMinor.PersonPraying color={Icons.Warning} />,
-    helperText: "Really hot food!",
-  },
-  {
-    value: "United States",
-    label: "United States",
-    icon: <IconMinor.StarSolid color={Icons.Critical} />,
-    helperText: "Land of the Free",
   },
 ];
 
@@ -242,80 +166,6 @@ const options4: IOption<IValue>[] = [
     code: "US",
   },
 ];
-
-const countryList: IOption<ICountryValue>[] = (
-  Object.keys(CountryList) as CountryCodes[]
-).map((code) => ({
-  label: CountryList[code],
-  value: {
-    code: code,
-    value: CountryList[code],
-  },
-}));
-
-const CustomListFrame = styled.div`
-  border: 1px solid ${Borders.Default.Muted};
-  background-color: ${Surface.Default.Default};
-  position: absolute;
-  width: 100%;
-  max-height: 180px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  ::-webkit-scrollbar {
-    width: 6px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    border-radius: 4px;
-    background: ${Surface.Neutral.Default};
-    min-height: 50px;
-  }
-  ${shadowMd};
-`;
-
-const CustomRow = styled.div<{ active?: boolean }>`
-  border: none;
-  padding: ${Padding.xs};
-  text-align: left;
-  border: 1px solid ${Borders.Default.Muted};
-  margin: ${Margin.xxxs};
-  border-radius: 6px;
-  background-color: ${(props) =>
-    is(props.active) ? Surface.Selected.Default : Surface.Default.Default};
-
-  &:hover {
-    background-color: ${Surface.Default.Hover};
-  }
-
-  &:hover {
-    background-color: ${(props) =>
-      is(props.active) ? Surface.Selected.Hover : Surface.Default.Hover};
-  }
-
-  &:active {
-    background-color: ${(props) =>
-      is(props.active) ? Surface.Selected.Pressed : Surface.Default.Pressed};
-  }
-`;
-
-const LabelWrapper = styled(Label)`
-  cursor: pointer;
-  padding: ${Padding.xxs} ${Padding.xs};
-  margin-left: ${Margin.l};
-`;
-
-const SupportText = styled(LabelWrapper)`
-  padding-top: ${Padding.none};
-`;
-
-const IconWraper = styled.div`
-  position: relative;
-  left: 6px;
-  & i {
-    position: absolute;
-  }
-`;
 
 const meta = {
   title: "Components/Select",
@@ -698,131 +548,6 @@ export const Docs: Story = {
   },
 };
 
-export const CustomLabel: Story = {
-  render: function Render(args) {
-    const [value, setValue] = useState<IValue>();
-
-    const onChange = (selectedValue: IValue | undefined) => {
-      setValue(selectedValue);
-    };
-
-    const passthroughArgs = (() => {
-      const next = { ...(args as unknown as Record<string, unknown>) };
-      delete next.value;
-      delete next.onChange;
-      delete next.labelComponent;
-      return next as Omit<
-        ISelectProps<IValue>,
-        "value" | "onChange" | "labelComponent" | "multi" | "options"
-      >;
-    })();
-
-    const labelComponent: SelectLabelComponent<IValue> = (
-      prop: LabelComponentProps<IValue>,
-    ) => {
-      return (
-        <Flex gap={Gap.m}>
-          <Flag
-            medium
-            code={prop.value.id as CountryCodes}
-            style={{ right: "0" }}
-          />
-          <Body default style={{ padding: "0" }}>
-            {prop.label}
-          </Body>
-        </Flex>
-      );
-    };
-    return (
-      <Flex column gap={Gap.l} style={{ width: "100%" }}>
-        <Body>
-          You can provide a custom label component to render the selected value.
-        </Body>
-        <Select<IValue>
-          {...passthroughArgs}
-          onChange={onChange}
-          labelComponent={labelComponent}
-          value={value}
-        />
-      </Flex>
-    );
-  },
-  args: {
-    menuPosition: "top",
-    labelPosition: "side",
-    label: "Select a Country",
-    options: options2,
-  },
-  argTypes: {
-    value: { control: false, table: { disable: true } },
-    emptyText: { control: false, table: { disable: true } },
-  },
-};
-
-export const HugeListWithCustomLabel: Story = {
-  render: function Render(args) {
-    const [value, setValue] = useState<ICountryValue>();
-
-    const onChange = (selectedValue: ICountryValue) => {
-      setValue(selectedValue);
-    };
-
-    const passthroughArgs = (() => {
-      const next = { ...(args as unknown as Record<string, unknown>) };
-      delete next.value;
-      delete next.onChange;
-      delete next.labelComponent;
-      delete next.multi;
-      return next as Omit<
-        ISelectProps<ICountryValue>,
-        "value" | "onChange" | "labelComponent" | "multi" | "options"
-      >;
-    })();
-
-    const labelComponent: SelectLabelComponent<ICountryValue> = (
-      props: LabelComponentProps<ICountryValue>,
-    ) => (
-      <Flex gap={Gap.m}>
-        <Flag medium code={props.value.code as CountryCodes} />
-        <Body default>{String(props.label)}</Body>
-      </Flex>
-    );
-
-    return (
-      <Flex column gap={Gap.l} style={{ width: "100%" }}>
-        <Body>
-          By default, the menu list render with react window, so it can handle
-          huge lists with no performance issues.
-          <br /> You can combine this with a custom label to render complex
-          values.
-        </Body>
-        <Select<ICountryValue>
-          {...passthroughArgs}
-          onChange={onChange}
-          labelComponent={labelComponent}
-          value={value}
-        />
-        <Flex column gap={Gap.m}>
-          <Label>
-            {isNil(value?.code)
-              ? "Select Something..."
-              : `You Selected: ${JSON.stringify(value)}`}
-          </Label>
-        </Flex>
-      </Flex>
-    );
-  },
-  args: {
-    options: countryList,
-    label: "Select a Country",
-  },
-  argTypes: {
-    value: { control: false, table: { disable: true } },
-    multi: { control: false, table: { disable: true } },
-    emptyText: { control: false, table: { disable: true } },
-  },
-};
-
 export const MultiLevel: Story = {
   render: function Render(args) {
     const [value, setValue] = useState<IValue>();
@@ -865,136 +590,6 @@ export const MultiLevel: Story = {
     options: options4,
     label: "Select a Location",
     multiLevel: true,
-  },
-  argTypes: {
-    value: { control: false, table: { disable: true } },
-    multi: { control: false, table: { disable: true } },
-    emptyText: { control: false, table: { disable: true } },
-    multiLevel: { control: false, table: { disable: true } },
-  },
-};
-
-export const CustomFilter: Story = {
-  render: function Render(args) {
-    const [value, setValue] = useState<string>();
-    const [searchString, setSearchString] = useState<string>();
-
-    const onChange = (selectedValue: string) => {
-      setValue(selectedValue);
-    };
-
-    const passthroughArgs = (() => {
-      const next = { ...(args as unknown as Record<string, unknown>) };
-      delete next.value;
-      delete next.onChange;
-      delete next.filterBehavior;
-      return next as Omit<
-        ISelectProps<string>,
-        "value" | "onChange" | "filterBehavior" | "multi"
-      >;
-    })();
-
-    return (
-      <Flex column>
-        <Flex column gap={Gap.l} style={{ width: "100%" }}>
-          <Heading4>No Search, but you can type</Heading4>
-          <Select
-            {...passthroughArgs}
-            value={value}
-            onChange={onChange}
-            onSearch={(search) => setSearchString(search)}
-            filterBehavior={() => true}
-          />
-          <div>Searching: {searchString}</div>
-        </Flex>
-        <Flex column gap={Gap.l} style={{ width: "350px", marginTop: "40px" }}>
-          <Heading4>Case Sensitive Search</Heading4>
-          <Select
-            {...passthroughArgs}
-            value={value}
-            onChange={onChange}
-            filterBehavior={(searchValue: string, option: IOption<string>) =>
-              option.label.includes(searchValue)
-            }
-          />
-        </Flex>
-      </Flex>
-    );
-  },
-  args: {
-    options: options1,
-    searchable: true,
-  },
-  argTypes: {
-    value: { control: false, table: { disable: true } },
-    multi: { control: false, table: { disable: true } },
-    emptyText: { control: false, table: { disable: true } },
-    multiLevel: { control: false, table: { disable: true } },
-  },
-};
-
-export const CustomValidation: Story = {
-  render: function Render(args) {
-    const [value, setValue] = useState<string>();
-    const [errorsList, setErrorsList] = useState<{ message: string }[]>([]);
-    const isMounted = useRef(false);
-
-    const checkForErros = useCallback(() => {
-      const errors: { message: string }[] = [];
-      if (isNil(value)) {
-        errors.push({ message: "This field is required" });
-      }
-      setErrorsList(errors);
-    }, [value]);
-
-    useEffect(() => {
-      if (!isMounted.current) {
-        isMounted.current = true;
-        return;
-      }
-      checkForErros();
-    }, [checkForErros]);
-
-    const onChange = (selectedValue: string) => {
-      setValue(selectedValue);
-    };
-
-    const onClose = () => {
-      checkForErros();
-    };
-
-    const passthroughArgs = (() => {
-      const next = { ...(args as unknown as Record<string, unknown>) };
-      delete next.value;
-      delete next.onChange;
-      delete next.filterBehavior;
-      return next as Omit<
-        ISelectProps<string>,
-        "value" | "onChange" | "filterBehavior" | "multi"
-      >;
-    })();
-
-    return (
-      <Flex column gap={Gap.l} style={{ width: "100%" }}>
-        <Body>
-          You can use the onChange and onClose events to trigger your own
-          validation <br />
-          and pass the errors to the component.
-        </Body>
-        <Select
-          {...passthroughArgs}
-          value={value}
-          onChange={onChange}
-          onClose={onClose}
-          invalid={errorsList.length > 0}
-          errors={errorsList}
-        />
-      </Flex>
-    );
-  },
-  args: {
-    options: options1,
-    clearable: true,
   },
   argTypes: {
     value: { control: false, table: { disable: true } },
@@ -1099,88 +694,6 @@ export const RemoteData: Story = {
   },
 };
 
-export const CustomMenu: Story = {
-  render: function Render(args) {
-    const [value, setValue] = useState<string>();
-    const [errors, setErrors] = useState<{ message: string }[]>([]);
-
-    const handleClick = (
-      props: MenuComponentProps<string>,
-      option: IOption<string>,
-    ) => {
-      alert(`You choose ${option.label}`);
-      props.onSelect(option.value);
-    };
-
-    const handleChange = (selected: string) => {
-      const newErros = [];
-      setValue(selected);
-      if (selected !== "Brasil") {
-        newErros.push({ message: "Wrong one =(" });
-      }
-      setErrors(newErros);
-    };
-
-    const passthroughArgs = (() => {
-      const next = { ...(args as unknown as Record<string, unknown>) };
-      delete next.value;
-      delete next.onChange;
-      delete next.menuComponent;
-      return next as Omit<
-        ISelectProps<string>,
-        "value" | "onChange" | "menuComponent" | "multi"
-      >;
-    })();
-
-    const menuComponent: SelectMenuComponent<string> = (
-      props: MenuComponentProps<string>,
-    ) => (
-      <CustomListFrame>
-        {safeArray(props.options).map((option, i) => (
-          <CustomRow
-            active={props.selectedIndex === i}
-            key={option.label}
-            onClick={() => handleClick(props, option)}
-          >
-            <IconWraper>{option["icon"]}</IconWraper>
-            <LabelWrapper>{option.label}</LabelWrapper>
-            <SupportText muted>{option["helperText"]}</SupportText>
-          </CustomRow>
-        ))}
-      </CustomListFrame>
-    );
-    return (
-      <Flex gap={Gap.l} column style={{ width: "100%" }}>
-        <Body>
-          You can provide a custom menu component to render the options list.
-        </Body>
-        <InputText.Label label={passthroughArgs.label} errors={errors}>
-          <Select
-            {...passthroughArgs}
-            label=""
-            invalid={errors.length > 0}
-            value={value}
-            onChange={handleChange}
-            menuComponent={menuComponent}
-          />
-        </InputText.Label>
-      </Flex>
-    );
-  },
-  args: {
-    label: "The Southernmost Country?",
-    options: options3,
-    customIcon: <IconMinor.GlobeRegular />,
-  },
-  argTypes: {
-    value: { control: false, table: { disable: true } },
-    multi: { control: false, table: { disable: true } },
-    emptyText: { control: false, table: { disable: true } },
-    options: { control: false, table: { disable: true } },
-    multiLevel: { control: false, table: { disable: true } },
-  },
-};
-
 export const CustomMenuList: Story = {
   // or use MenuListExpanded
   render: function Render(args) {
@@ -1229,39 +742,5 @@ export const CustomMenuList: Story = {
     emptyText: { control: false, table: { disable: true } },
     options: { control: false, table: { disable: true } },
     multiLevel: { control: false, table: { disable: true } },
-  },
-};
-
-export const PortalSelct: Story = {
-  render: function Render(args) {
-    const [, sbUpdateArgs] = useArgs();
-    const updateArgs = sbUpdateArgs as unknown as (next: {
-      value?: string;
-    }) => void;
-
-    const passthroughArgs = (() => {
-      const next = { ...(args as unknown as Record<string, unknown>) };
-      delete next.value;
-      delete next.onChange;
-      delete next.multi;
-      return next as Omit<ISelectProps<string>, "value" | "onChange" | "multi">;
-    })();
-
-    const value = typeof args.value === "string" ? args.value : undefined;
-
-    return (
-      <Flex style={{ minHeight: 250, width: 300, alignItems: "center" }}>
-        <Select<string>
-          {...passthroughArgs}
-          multi={false}
-          value={value}
-          onChange={(nextValue) => updateArgs({ value: nextValue })}
-        />
-      </Flex>
-    );
-  },
-  args: {
-    disablePortal: false,
-    options: options1,
   },
 };

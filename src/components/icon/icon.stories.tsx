@@ -1,6 +1,7 @@
+import "components/input-field";
+import "components/molecules";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { InputField } from "components/input-field";
-import { Button } from "components/molecules";
 import { Body, Heading3 } from "components/typography";
 import { Interactive, Surface } from "foundation/colors";
 import { Margin, Padding } from "foundation/spacing";
@@ -95,13 +96,6 @@ const CopyHint = styled.span`
     border-color: ${Interactive.Subtle.Disabled} transparent transparent
       transparent;
   }
-`;
-
-const ExampleRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  margin: ${Margin.l} 0;
 `;
 
 const PreviewPanel = styled.div`
@@ -291,54 +285,6 @@ export const Gallery: Story = {
     );
   },
   parameters: {
-    controls: { disable: true },
-  },
-};
-
-export const UsageExamples: Story = {
-  render: function Render() {
-    return (
-      <div>
-        <ExampleRow>
-          <Icon.BuildingColumns />
-          <Icon.BullseyeArrow />
-        </ExampleRow>
-        <ExampleRow>
-          <Button IconPrefix={IconMinor.CircleInfo}>Basic</Button>
-          <Button primary IconPrefix={IconMinor.FolderOpen}>
-            Primary
-          </Button>
-          <Button destructive IconPrefix={IconMinor.School}>
-            Destructive
-          </Button>
-          <Button destructive primary IconPrefix={IconMinor.PlaneArrival}>
-            Destructive Primary
-          </Button>
-          <Button outline IconPrefix={IconMinor.PlaneDeparture}>
-            Outline
-          </Button>
-          <Button plain IconPrefix={IconMinor.BadgeCheck}>
-            Plain
-          </Button>
-          <Button plain subtle IconPrefix={IconMinor.Fire}>
-            Plain Subtle
-          </Button>
-        </ExampleRow>
-        <InputField.Label label="I can have Icons too!" htmlFor="input_example">
-          <InputField name="input_example">
-            <InputField.Icon>
-              <IconMinor.CreditCard title="Icons render before the input" />
-            </InputField.Icon>
-            <InputField.Controls>
-              <IconMinor.CreditCard title="Controls render after the input" />
-            </InputField.Controls>
-          </InputField>
-        </InputField.Label>
-      </div>
-    );
-  },
-  parameters: {
-    docs: { disable: true },
     controls: { disable: true },
   },
 };

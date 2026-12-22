@@ -3,9 +3,7 @@ import { useState } from "react";
 
 import { QueryBuilder, QueryBuilderProps } from "./query-builder";
 import {
-  createCondition,
   createDefaultQuery,
-  createGroup,
   QueryField,
   QueryGroup,
 } from "./query-builder.shared";
@@ -26,14 +24,6 @@ const fields: QueryField[] = [
   { id: "active", label: "Active", type: "boolean" },
   { id: "createdAt", label: "Created at", type: "date" },
 ];
-
-const nestedQuery = createGroup("and", [
-  createCondition("status", "equals"),
-  createGroup("or", [
-    createCondition("amount", "gt"),
-    createCondition("name", "contains"),
-  ]),
-]);
 
 const meta = {
   title: "Components/QueryBuilder",
@@ -93,18 +83,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {};
 
-export const NestedGroups: Story = {
-  args: {
-    defaultValue: nestedQuery,
-  },
-};
-
-export const MaxDepth: Story = {
-  args: {
-    maxDepth: 1,
-  },
-};
-
 export const Controlled: Story = {
   render: function Render(args) {
     const [query, setQuery] = useState<QueryGroup>(() =>
@@ -128,12 +106,5 @@ export const Controlled: Story = {
         </pre>
       </div>
     );
-  },
-};
-
-export const Disabled: Story = {
-  args: {
-    disabled: true,
-    defaultValue: nestedQuery,
   },
 };

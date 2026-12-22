@@ -39,17 +39,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-
-export const MatchTriggerWidth: Story = {
-  args: {
-    matchAnchorWidth: true,
-    trigger: <Button outline>Same width as this button</Button>,
-    content: <Body>This panel matches the trigger width.</Body>,
-  },
-};
-
-export const TopPlacement: Story = {
-  args: {
-    placement: "top-start",
-  },
-};

@@ -406,26 +406,11 @@ export const Playground: Story = {
   },
 };
 
-export const SlidePreset: Story = {
-  args: {
-    kind: "slide",
-    direction: "up",
-    offset: 20,
-  },
-};
-
 export const CollapsePreset: Story = {
   args: {
     kind: "collapse",
     orientation: "vertical",
     collapsedSize: 12,
     animateOpacity: true,
-  },
-};
-
-export const ZoomPreset: Story = {
-  args: {
-    kind: "zoom",
-    origin: "center center",
   },
 };

@@ -1,13 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import styled from "styled-components";
 
 import { Badge } from "./badge";
-
-const Wrapper = styled.div`
-  display: flex;
-  gap: 16px;
-`;
 
 type Variant = "neutral" | "info" | "success" | "warning" | "critical";
 
@@ -87,20 +81,4 @@ export const Docs: Story = {
       {args.children}
     </Badge>
   ),
-};
-
-export const TypeVariant: Story = {
-  render: () => (
-    <Wrapper>
-      <Badge neutral>Neutral</Badge>
-      <Badge info>Info</Badge>
-      <Badge success>Success</Badge>
-      <Badge warning>Warning</Badge>
-      <Badge critical>Critical</Badge>
-    </Wrapper>
-  ),
-  parameters: {
-    docs: { disable: true },
-    controls: { disable: true },
-  },
 };

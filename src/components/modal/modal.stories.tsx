@@ -32,19 +32,6 @@ const MainText = styled(Body)`
   text-align: center;
 `;
 
-const LongContent = () => (
-  <Flex column gap={Gap.m}>
-    {Array.from({ length: 18 }).map((_, index) => (
-      // eslint-disable-next-line react/no-array-index-key
-      <Body key={index}>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer
-        facilisis, nisl eu aliquam luctus, purus justo faucibus massa, vitae
-        volutpat ipsum sem at velit. Section {index + 1}.
-      </Body>
-    ))}
-  </Flex>
-);
-
 const meta = {
   title: "Components/Modal",
   component: Modal,
@@ -52,54 +39,17 @@ const meta = {
     docs: {
       description: {
         component: `
-Modals are overlays that prevent users from interacting with the rest of the platform until a specific action is taken.
-It should be used thoughtfully.
-
----
-
-## How to use
+Modals are overlays that block interaction with the rest of the platform until the user takes an action. Use them sparingly.
 
 \`\`\`tsx
-import { Modal } from "./index";
+import { Modal } from "@almeidinha/mf-ui";
 
-<Modal
-  open={isOpen}
-  title="Modal title"
-  closeButtonLabel="Close"
-  onClose={() => setIsOpen(false)}
->
+<Modal open={isOpen} title="Modal title" onClose={() => setIsOpen(false)}>
   <Body>Modal text</Body>
 </Modal>
 \`\`\`
 
----
-
-## Sizing
-
-Use:
-
-- \`maxWidth\`
-- \`fullWidth\`
-- \`fullScreen\`
-
-\`\`\`tsx
-<Modal open onClose={handleClose} maxWidth="sm" />
-<Modal open onClose={handleClose} maxWidth="900px" />
-<Modal open onClose={handleClose} fullWidth maxWidth="md" />
-<Modal open onClose={handleClose} fullScreen />
-\`\`\`
-
----
-
-## Scroll behavior
-
-- \`scroll="paper"\` keeps scrolling inside the modal content
-- \`scroll="body"\` makes the overlay/container scroll instead
-
-\`\`\`tsx
-<Modal open onClose={handleClose} scroll="paper" />
-<Modal open onClose={handleClose} scroll="body" />
-\`\`\`
+Sizing (\`maxWidth\`, \`fullWidth\`, \`fullScreen\`), scroll behavior (\`paper\` vs \`body\`), footer actions and loading states are all props - try them in the controls below.
         `,
       },
     },
@@ -337,61 +287,6 @@ export const AsyncAction: Story = {
   args: {
     primaryButtonLabel: "Async Action",
     secondaryButtonLabel: undefined,
-  },
-};
-
-export const FullWidth: Story = {
-  render: ModalStoryRenderer,
-  args: {
-    title: "Full width modal",
-    fullWidth: true,
-    maxWidth: false,
-    children: <LongContent />,
-  },
-};
-
-export const FullScreen: Story = {
-  render: ModalStoryRenderer,
-  args: {
-    title: "Full screen modal",
-    fullScreen: true,
-    children: <LongContent />,
-  },
-};
-
-export const MaxWidthPresets: Story = {
-  render: ModalStoryRenderer,
-  args: {
-    title: "Preset max width",
-    maxWidth: "lg",
-    children: <LongContent />,
-  },
-};
-
-export const CustomMaxWidth: Story = {
-  render: ModalStoryRenderer,
-  args: {
-    title: "Custom max width",
-    maxWidth: "720px",
-    children: <LongContent />,
-  },
-};
-
-export const ScrollPaper: Story = {
-  render: ModalStoryRenderer,
-  args: {
-    title: "Scroll inside the modal",
-    scroll: "paper",
-    children: <LongContent />,
-  },
-};
-
-export const ScrollBody: Story = {
-  render: ModalStoryRenderer,
-  args: {
-    title: "Scroll on the overlay/container",
-    scroll: "body",
-    children: <LongContent />,
   },
 };
 

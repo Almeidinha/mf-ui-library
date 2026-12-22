@@ -77,12 +77,6 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
-
 export const Open: Story = {
   args: { initialOpen: true },
-};
-
-export const Loading: Story = {
-  args: { initialOpen: true, loading: true },
 };

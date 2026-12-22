@@ -88,31 +88,3 @@ export const Primary: Story = {
     );
   },
 };
-
-export const Vertical: Story = {
-  args: {
-    direction: "vertical",
-  },
-  render: function Render(args) {
-    return (
-      <Flex style={{ height: 120, alignItems: "stretch" }}>
-        <Divider {...args} />
-      </Flex>
-    );
-  },
-};
-
-export const VerticalCustomSize: Story = {
-  args: {
-    direction: "vertical",
-    height: 48,
-    width: 2,
-  },
-  render: function Render(args) {
-    return (
-      <Flex style={{ height: 120, alignItems: "center" }}>
-        <Divider {...args} />
-      </Flex>
-    );
-  },
-};

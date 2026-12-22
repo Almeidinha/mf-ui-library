@@ -311,14 +311,3 @@ export const ControlledSingle: Story = {
     );
   },
 };
-
-export const MultipleOpen: Story = {
-  args: {
-    value: undefined,
-    type: "multiple",
-    defaultValue: ["overview", "implementation"],
-  },
-  render: function Render(args) {
-    return <StoryAccordion {...args} />;
-  },
-};

@@ -12,12 +12,6 @@ const StoryLayout = styled.div`
   width: min(720px, 100%);
 `;
 
-const ShowcaseGrid = styled.div`
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-`;
-
 const Card = styled.div`
   display: grid;
   gap: 12px;
@@ -124,35 +118,6 @@ export const Primary: Story = {
         </Body>
         <Skeleton {...args} />
       </StoryLayout>
-    );
-  },
-};
-
-export const Variants: Story = {
-  args: {
-    animation: "wave",
-  },
-  render: function Render(args) {
-    return (
-      <ShowcaseGrid>
-        <Card>
-          <Body>Text</Body>
-          <Skeleton {...args} variant="text" width="100%" />
-          <Skeleton {...args} variant="text" width="72%" />
-        </Card>
-        <Card>
-          <Body>Rectangular</Body>
-          <Skeleton {...args} variant="rectangular" width="100%" height={96} />
-        </Card>
-        <Card>
-          <Body>Rounded</Body>
-          <Skeleton {...args} variant="rounded" width="100%" height={96} />
-        </Card>
-        <Card>
-          <Body>Circular</Body>
-          <Skeleton {...args} variant="circular" width={72} height={72} />
-        </Card>
-      </ShowcaseGrid>
     );
   },
 };

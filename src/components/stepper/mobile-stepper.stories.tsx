@@ -138,51 +138,11 @@ function ControlledMobileStepperStory(args: MobileStepperProps) {
   );
 }
 
-export const Text: Story = {
-  args: {
-    steps: 3,
-    activeStep: 0,
-    variant: "text",
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Displays progress as current-step text between the back and next actions.",
-      },
-    },
-  },
-  render: ControlledMobileStepperStory,
-};
-
-export const Dots: Story = {
+export const Primary: Story = {
   args: {
     steps: 3,
     activeStep: 0,
     variant: "dots",
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "Represents progress with a compact set of dots.",
-      },
-    },
-  },
-  render: ControlledMobileStepperStory,
-};
-
-export const Progress: Story = {
-  args: {
-    steps: 6,
-    activeStep: 0,
-    variant: "progress",
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: "Uses a progress bar for flows with a larger number of steps.",
-      },
-    },
   },
   render: ControlledMobileStepperStory,
 };

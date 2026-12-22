@@ -1,8 +1,9 @@
+import "components/layout";
+import "components/typography";
+import "foundation/spacing";
+import "react";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flex } from "components/layout";
-import { Body, Label } from "components/typography";
-import { Gap } from "foundation/spacing";
-import { useState } from "react";
 import { useArgs } from "storybook/internal/preview-api";
 
 import { Switch, SwitchProps } from "./switch";
@@ -114,28 +115,6 @@ export const Docs: Story = {
         checked={checked}
         onChange={(newChecked) => updateArgs({ checked: newChecked })}
       />
-    );
-  },
-};
-
-export const Uncontrolled: Story = {
-  render: function Render() {
-    const [isChecked, setIsChecked] = useState<boolean>(true);
-
-    return (
-      <Flex column gap={Gap.l} style={{ maxWidth: 350 }}>
-        <Body>
-          Switch is drop-in compatible with an html input checkbox. You can use
-          states to be affected on the onChange and change label values.
-        </Body>
-        <Label>{`Now you can ${isChecked ? "see me!" : "can't!"}`}</Label>
-        <Switch
-          label="Uncontrolled Switch"
-          defaultChecked
-          helpText="This switch is uncontrolled, it manages its own state internally."
-          onChange={setIsChecked}
-        />
-      </Flex>
     );
   },
 };

@@ -1,7 +1,8 @@
+import "components/icon";
+import "components/layout";
+import "foundation/spacing";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Icon } from "components/icon";
-import { Flex } from "components/layout";
-import { Gap } from "foundation/spacing";
 
 import { ActionLink } from "./action-link";
 
@@ -72,19 +73,5 @@ type Story = StoryObj<typeof meta>;
 export const Docs: Story = {
   render: function Render(args) {
     return <ActionLink {...args} />;
-  },
-};
-
-export const Primary: Story = {
-  render: function Render(args) {
-    return <ActionLink {...args} />;
-  },
-  args: {
-    children: (
-      <Flex gap={Gap.xs}>
-        Visit Example.com <Icon.CircleInfo />
-      </Flex>
-    ),
-    href: "https://www.example.com",
   },
 };

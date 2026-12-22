@@ -1,7 +1,8 @@
+import "components/layout";
+import "foundation/spacing";
+import "react";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flex } from "components/layout";
-import { Gap } from "foundation/spacing";
-import { useState } from "react";
 
 import { Tag } from "./tag";
 
@@ -116,40 +117,4 @@ type Story = StoryObj<typeof meta>;
 
 export const Docs: Story = {
   render: (args) => <Tag {...args} color="red" />,
-};
-
-export const Example: Story = {
-  render: function Render() {
-    const [selectedCities, setSelected] = useState([
-      { id: 1, name: "Vancouver, BC", disabled: true },
-      { id: 2, name: "Montreal, QC" },
-      { id: 3, name: "Toronto, ON" },
-    ]);
-
-    return (
-      <Flex gap={Gap.l}>
-        {selectedCities.map((city) => {
-          return (
-            <Tag
-              closable
-              disabled={city.disabled}
-              key={city.id}
-              onClick={() => {
-                setSelected((prevCities) =>
-                  prevCities.filter(
-                    (filteredCity) => filteredCity.id !== city.id,
-                  ),
-                );
-              }}
-            >
-              {city.name}
-            </Tag>
-          );
-        })}
-      </Flex>
-    );
-  },
-  parameters: {
-    docs: { disable: true },
-  },
 };

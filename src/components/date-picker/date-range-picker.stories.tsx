@@ -44,13 +44,3 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-
-export const SingleMonth: Story = {
-  args: { numberOfMonths: 1 },
-};
-
-export const WithValue: Story = {
-  args: {
-    initialRange: { start: "2024-01-01", end: "2024-01-31" },
-  },
-};

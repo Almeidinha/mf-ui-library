@@ -1,5 +1,6 @@
+import "components/molecules";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button } from "components/molecules";
 import { Body, Heading3 } from "components/typography";
 import { Margin } from "foundation/spacing";
 import { safeCallback } from "helpers/safe-navigation";
@@ -14,10 +15,6 @@ type Variant = "neutral" | "info" | "success" | "warning" | "critical";
 type AlertBannerStoryArgs = React.ComponentProps<typeof AlertBanner> & {
   variant?: Variant;
 };
-
-const ToggleButton = styled(Button)`
-  margin-bottom: ${Margin.s};
-`;
 
 const AlertBannerHeading = styled(Heading3)`
   margin-bottom: ${Margin.xs};
@@ -170,73 +167,6 @@ export const Docs: Story = {
         Lorem ipsum dolor sit amet.
       </AlertBanner>
     );
-  },
-};
-
-export const TypeVariant: Story = {
-  render: () => (
-    <>
-      <AlertBanner>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      </AlertBanner>
-      <AlertBanner info>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      </AlertBanner>
-      <AlertBanner success>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      </AlertBanner>
-      <AlertBanner warning>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      </AlertBanner>
-      <AlertBanner critical>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-      </AlertBanner>
-    </>
-  ),
-  parameters: {
-    docs: { disable: true },
-    controls: { disable: true },
-  },
-};
-
-export const Dismissible: Story = {
-  render: function Render() {
-    const [{ open, dismissible, variant }, updateArgs] =
-      useArgs<AlertBannerStoryArgs>();
-
-    return (
-      <>
-        <ToggleButton onClick={() => updateArgs({ open: !open })}>
-          {`${open ? "Close" : "Open"} the alert banner!`}
-        </ToggleButton>
-        <AlertBanner
-          {...(variant ? { [variant]: true } : {})}
-          dismissible={dismissible}
-          open={open}
-          onClose={() => updateArgs({ open: false })}
-        >
-          <AlertBannerHeading>Info</AlertBannerHeading>
-          <Body>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Arcu mollis
-            viverra duis in scelerisque condimentum aenean sit turpis. Donec
-            dictum bibendum non tristique placerat aliquet massa, odi.
-          </Body>
-        </AlertBanner>
-      </>
-    );
-  },
-  args: {
-    variant: "info",
-  },
-  argTypes: {
-    onPrimaryAction: { control: false, table: { disable: true } },
-    onSecondaryAction: { control: false, table: { disable: true } },
-    primaryButtonLabel: { control: false, table: { disable: true } },
-    secondaryButtonLabel: { control: false, table: { disable: true } },
-    onClose: { control: false, table: { disable: true } },
-  },
-  parameters: {
-    docs: { disable: true },
   },
 };
 

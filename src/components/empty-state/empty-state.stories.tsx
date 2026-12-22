@@ -1,5 +1,6 @@
+import "components/icon";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { IconMinor } from "components/icon";
 import { Button } from "components/molecules/button";
 
 import { EmptyState, EmptyStateProps } from "./empty-state";
@@ -64,33 +65,5 @@ export const Primary: Story = {
       {...args}
       action={<Button variant="primary">New report</Button>}
     />
-  ),
-};
-
-export const WithIcon: Story = {
-  args: { title: "No results found" },
-  render: (args) => (
-    <EmptyState
-      {...args}
-      description="Try a different search term or clear the filters."
-      icon={<IconMinor.MagnifyingGlass />}
-      action={<Button variant="outline">Clear filters</Button>}
-    />
-  ),
-};
-
-export const Sizes: Story = {
-  render: () => (
-    <div style={{ display: "grid", gap: 24, width: 520 }}>
-      {(["small", "medium", "large"] as const).map((size) => (
-        <EmptyState
-          key={size}
-          size={size}
-          title={`${size} empty state`}
-          description="Same component, different density."
-          icon={<IconMinor.MagnifyingGlass />}
-        />
-      ))}
-    </div>
   ),
 };

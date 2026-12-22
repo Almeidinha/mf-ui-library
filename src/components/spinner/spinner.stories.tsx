@@ -1,8 +1,9 @@
+import "components/molecules";
+import "components/typography";
+import "foundation/spacing";
+
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
-import { Button } from "components/molecules";
-import { BodyLarge } from "components/typography";
-import { Gap } from "foundation/spacing";
 import React from "react";
 
 import { Spinner } from "./spinner";
@@ -86,28 +87,5 @@ export const Docs: Story = {
         <Spinner {...args} {...size} />
       </Flex>
     );
-  },
-};
-
-export const SpinnerCodeExample: Story = {
-  render: () => (
-    <Flex column gap={Gap.m}>
-      <BodyLarge>
-        When rendering the spinner on a primary or critical surface, use
-        onPrimary or onCritical.
-      </BodyLarge>
-      <Button primary>
-        <Spinner onPrimary />
-      </Button>
-      <Button destructive primary>
-        <Spinner onCritical />
-      </Button>
-      <Button destructive>
-        <Spinner onCritical />
-      </Button>
-    </Flex>
-  ),
-  parameters: {
-    docs: { disable: true },
   },
 };

@@ -107,14 +107,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithError: Story = {
-  args: { error: "Project name is required" },
-};
-
-export const Disabled: Story = {
-  args: { disabled: true },
-};
-
 export const WithReactHookForm: StoryObj = {
   render: () => <ReactHookFormDemo />,
 };
