@@ -39,6 +39,7 @@ keep bundles small. Live examples and controls are in
 | `RadioButton`, `ChoiceList`, `MultiChoiceList` | `radio-button`, `organisms` |
 | `Switch` | `switch` |
 | `SegmentedControl` | `segmented-control` |
+| `Rating` | `rating` |
 | `ColorPicker` | `color-picker` |
 | `TransferList` | `transfer-list` |
 | `FormField` | `form-field` |
@@ -67,7 +68,7 @@ keep bundles small. Live examples and controls are in
 | Component | Entry |
 | --- | --- |
 | `Modal`, `Drawer`, `Popover`, `Tooltip`, `HoverCard`, `Overlay` | `modal`, `drawer`, `popover`, `tooltip`, `hover-card`, `overlay` |
-| `Menu`, `SimpleMenu`, `CommandPalette`, `ContextMenu` | `menu`, `molecules`, `command-palette`, `context-menu` |
+| `Menu`, `SimpleMenu`, `CommandPalette`, `ContextMenu`, `Menubar` | `menu`, `molecules`, `command-palette`, `context-menu`, `menubar` |
 | `Tabs`, `Accordion` | `tabs`, `accordion` |
 | `Breadcrumbs` | `breadcrumbs` |
 | `Toast` + `useToast` | `toast` |

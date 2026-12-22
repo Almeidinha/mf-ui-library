@@ -192,6 +192,11 @@
       "import": "./dist/menu.mjs",
       "require": "./dist/menu.js"
     },
+    "./menubar": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/menubar.mjs",
+      "require": "./dist/menubar.js"
+    },
     "./modal": {
       "types": "./dist/index.d.ts",
       "import": "./dist/modal.mjs",
@@ -241,6 +246,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/radio-button.mjs",
       "require": "./dist/radio-button.js"
+    },
+    "./rating": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/rating.mjs",
+      "require": "./dist/rating.js"
     },
     "./resizable-panes": {
       "types": "./dist/index.d.ts",
