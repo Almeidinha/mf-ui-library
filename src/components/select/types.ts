@@ -61,6 +61,7 @@ interface SelectCommonProps<T> {
   portalOffset?: number;
   viewportPadding?: number;
   matchAnchorWidth?: boolean;
+  loading?: boolean;
 
   filterBehavior?: (this: void, search: string, option: IOption<T>) => boolean;
   getOptionKey?: (this: void, value: T) => string;
@@ -108,6 +109,7 @@ export type IValueProps<T> = {
   focused?: boolean;
   multi?: boolean;
   multiLevel?: boolean;
+  loading?: boolean;
   labelId?: string;
 
   label?: string;

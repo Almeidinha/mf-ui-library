@@ -71,6 +71,7 @@ const SelectImpl = <T,>(
     labelPosition,
     customIcon,
     multiLevel,
+    loading,
     ariaLabel,
     searchable,
     searchDebounce = 250,
@@ -387,6 +388,7 @@ const SelectImpl = <T,>(
         disabled={disabled}
         multi={isMulti}
         focused={focused}
+        loading={loading}
         options={options}
         placeholder={placeholder}
         invalid={invalid}

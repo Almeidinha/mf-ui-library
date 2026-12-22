@@ -43,18 +43,37 @@ describe("Tooltip Tests", () => {
     );
   });
 
-  it("should render the Tooltip", () => {
+  it("should render the Tooltip", async () => {
     render(<Tooltip content="Tooltip Content">Text For Tooltip</Tooltip>);
 
     expect(screen.queryByText("Tooltip Content")).not.toBeInTheDocument();
 
     fireEvent.mouseOver(screen.getByText("Text For Tooltip"));
 
-    expect(screen.queryByText("Tooltip Content")).toBeInTheDocument();
+    expect(await screen.findByText("Tooltip Content")).toBeInTheDocument();
     expect(screen.getByRole("tooltip")).toBeInTheDocument();
   });
 
-  it("portals the tooltip outside overflow-hidden ancestors", () => {
+  it("opens immediately on focus but waits to open on hover", () => {
+    render(
+      <>
+        <Tooltip content="Focused" openDelay={10_000}>
+          <button>Focus trigger</button>
+        </Tooltip>
+        <Tooltip content="Hovered" openDelay={10_000}>
+          <button>Hover trigger</button>
+        </Tooltip>
+      </>,
+    );
+
+    fireEvent.focus(screen.getByRole("button", { name: "Focus trigger" }));
+    expect(screen.getByText("Focused")).toBeInTheDocument();
+
+    fireEvent.mouseOver(screen.getByRole("button", { name: "Hover trigger" }));
+    expect(screen.queryByText("Hovered")).not.toBeInTheDocument();
+  });
+
+  it("portals the tooltip outside overflow-hidden ancestors", async () => {
     const { container } = render(
       <div style={{ overflow: "hidden", height: 20 }}>
         <Tooltip content="Portalled content">
@@ -67,7 +86,7 @@ describe("Tooltip Tests", () => {
       screen.getByRole("button", { name: "Clipped trigger" }),
     );
 
-    const tooltip = screen.getByRole("tooltip");
+    const tooltip = await screen.findByRole("tooltip");
     expect(container).not.toContainElement(tooltip);
     expect(document.body).toContainElement(tooltip);
   });

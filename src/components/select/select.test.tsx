@@ -237,6 +237,15 @@ describe("Select Tests", () => {
     expect(handleClose).toHaveBeenCalledTimes(0);
   });
 
+  it("shows a loading indicator and marks the combobox busy", () => {
+    render(<Select label="Country" options={options} loading />);
+
+    const combobox = screen.getByRole("combobox", { name: "Country" });
+
+    expect(combobox).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
   it("Should hide the placeholder when the user types", async () => {
     const handleInputChange = vi.fn();
     const user = userEvent.setup();

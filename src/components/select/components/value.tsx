@@ -2,6 +2,7 @@ import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules/button";
 import { TransformIconWrapper } from "components/shared-styled-components";
+import { Spinner } from "components/spinner";
 import { Body, Label } from "components/typography";
 import { Borders, Focus, Icons, Surface, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
@@ -309,6 +310,7 @@ const ValueImpl = <T,>({
   focused,
   invalid,
   errors,
+  loading,
   label,
   searchable,
   labelPosition = labelPositionType.TOP,
@@ -518,6 +520,7 @@ const ValueImpl = <T,>({
         aria-controls={listboxId}
         aria-activedescendant={activeOptionId}
         aria-disabled={disabled}
+        aria-busy={loading || undefined}
         aria-label={
           ariaLabel ??
           (isDefined(ariaLabelledBy) || isDefined(labelId)
@@ -559,7 +562,9 @@ const ValueImpl = <T,>({
           align="center"
           $iconPosition={iconPosition}
         >
-          {isDefined(customIcon) ? (
+          {loading ? (
+            <Spinner small />
+          ) : isDefined(customIcon) ? (
             customIcon
           ) : isSearchable ? (
             <IconMinor.MagnifyingGlass />

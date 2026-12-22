@@ -15,6 +15,8 @@ import {
   type PropsWithChildren,
   type ReactElement,
   type ReactNode,
+  useEffect,
+  useRef,
 } from "react";
 import {
   createGlobalStyle,
@@ -198,12 +200,35 @@ const ThemeVariables = createGlobalStyle`
   }
 `;
 
+const ThemeTransitionStyles = createGlobalStyle`
+  html.mfui-theme-transition,
+  html.mfui-theme-transition *,
+  html.mfui-theme-transition *::before,
+  html.mfui-theme-transition *::after {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      fill 150ms ease,
+      stroke 150ms ease !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.mfui-theme-transition,
+    html.mfui-theme-transition * {
+      transition: none !important;
+    }
+  }
+`;
+
 type MfUIThemeProviderProps = PropsWithChildren<{
   theme?: MfUITheme;
   /** Force a mode, or follow the OS setting with "system". */
   mode?: MfUIThemeMode | "system";
   /** Scales spacing tokens for the subtree. */
   density?: Density;
+  /** Cross-fades colors for a moment when the theme mode changes. */
+  themeTransition?: boolean;
 }>;
 
 export function ThemeProvider({
@@ -211,11 +236,38 @@ export function ThemeProvider({
   theme: activeTheme,
   mode,
   density,
+  themeTransition = false,
 }: MfUIThemeProviderProps): ReactElement {
   const systemMode = usePrefersColorScheme();
   const resolvedTheme = mode
     ? resolveTheme(mode === "system" ? systemMode : mode)
     : (activeTheme ?? lightTheme);
+  const previousModeRef = useRef(resolvedTheme.mode);
+
+  useEffect(() => {
+    const previousMode = previousModeRef.current;
+    previousModeRef.current = resolvedTheme.mode;
+
+    if (
+      !themeTransition ||
+      previousMode === resolvedTheme.mode ||
+      typeof document === "undefined"
+    ) {
+      return;
+    }
+
+    const root = document.documentElement;
+    root.classList.add("mfui-theme-transition");
+
+    const timer = window.setTimeout(() => {
+      root.classList.remove("mfui-theme-transition");
+    }, 200);
+
+    return () => {
+      window.clearTimeout(timer);
+      root.classList.remove("mfui-theme-transition");
+    };
+  }, [resolvedTheme.mode, themeTransition]);
 
   const content = density
     ? createElement(DensityProvider, { density }, children)
@@ -225,6 +277,7 @@ export function ThemeProvider({
     StyledThemeProvider,
     { theme: resolvedTheme },
     createElement(ThemeVariables),
+    themeTransition ? createElement(ThemeTransitionStyles) : null,
     content,
   );
 }

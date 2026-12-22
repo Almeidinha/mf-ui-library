@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 
 import { createMfUITheme, darkTheme, lightTheme, ThemeProvider } from "./theme";
 
@@ -54,5 +54,32 @@ describe("createMfUITheme", () => {
 
     expect(styles).toContain("--mfui-color-actions-primary-default:#123456;");
     expect(styles).toContain("--mfui-color-primary:#654321;");
+  });
+
+  it("briefly enables color transitions when the theme mode changes", async () => {
+    const { rerender } = render(
+      <ThemeProvider mode="light">
+        <div>content</div>
+      </ThemeProvider>,
+    );
+
+    expect(document.documentElement).not.toHaveClass("mfui-theme-transition");
+
+    rerender(
+      <ThemeProvider mode="dark" themeTransition>
+        <div>content</div>
+      </ThemeProvider>,
+    );
+
+    expect(document.documentElement).toHaveClass("mfui-theme-transition");
+
+    await waitFor(
+      () => {
+        expect(document.documentElement).not.toHaveClass(
+          "mfui-theme-transition",
+        );
+      },
+      { timeout: 1000 },
+    );
   });
 });

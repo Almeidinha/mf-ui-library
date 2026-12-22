@@ -177,6 +177,10 @@ export type TooltipProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Delay before a hover tooltip opens. Focus opens immediately. */
+  openDelay?: number;
+  /** Delay before the tooltip closes. */
+  closeDelay?: number;
 };
 
 export const Tooltip: FC<TooltipProps> = ({
@@ -189,9 +193,13 @@ export const Tooltip: FC<TooltipProps> = ({
   open,
   defaultOpen = false,
   onOpenChange,
+  openDelay = 100,
+  closeDelay = 0,
 }) => {
   const id = `tooltip-${useId()}`;
   const anchorRef = useRef<HTMLSpanElement>(null);
+  const openTimerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
   const [isOpen, setOpen] = useControllableState<boolean, false>({
     value: open,
@@ -199,8 +207,51 @@ export const Tooltip: FC<TooltipProps> = ({
     onChange: onOpenChange,
   });
 
-  const show = () => setOpen(true);
-  const hide = () => setOpen(false);
+  const clearTimers = () => {
+    if (openTimerRef.current !== null) {
+      window.clearTimeout(openTimerRef.current);
+      openTimerRef.current = null;
+    }
+
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (openTimerRef.current !== null) {
+        window.clearTimeout(openTimerRef.current);
+      }
+
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const show = (delay = openDelay) => {
+    clearTimers();
+
+    if (delay <= 0) {
+      setOpen(true);
+      return;
+    }
+
+    openTimerRef.current = window.setTimeout(() => setOpen(true), delay);
+  };
+
+  const hide = (delay = closeDelay) => {
+    clearTimers();
+
+    if (delay <= 0) {
+      setOpen(false);
+      return;
+    }
+
+    closeTimerRef.current = window.setTimeout(() => setOpen(false), delay);
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -254,7 +305,8 @@ export const Tooltip: FC<TooltipProps> = ({
       onMouseLeave={handleMouseLeave}
       onFocus={(event) => {
         if (!event.defaultPrevented) {
-          show();
+          // Keyboard users get the hint immediately.
+          show(0);
         }
       }}
       onBlur={handleBlur}

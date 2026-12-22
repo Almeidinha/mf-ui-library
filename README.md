@@ -303,7 +303,9 @@ pnpm format:check  # verify (used in CI)
 
 Wrap the app in `ThemeProvider` to get light/dark tokens as CSS variables. It
 follows the OS setting by default; pass `mode="light" | "dark"` to force one, or
-`mode="system"` explicitly.
+`mode="system"` explicitly. `density` (`compact`, `comfortable`, `spacious`)
+scales spacing for data-heavy layouts, and `themeTransition` cross-fades colors
+for a moment when the mode changes.
 
 Use `createMfUITheme` to override individual tokens without replacing the whole
 theme:
