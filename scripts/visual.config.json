@@ -1,0 +1,5 @@
+{
+  "grep": "Components/(Button|Card|Checkbox|Combobox|CommandPalette|DataGrid|DataTable|DatePicker|Drawer|EmptyState|Menu|Modal|Pagination|Popover|QueryBuilder|RangeSlider|SavedViews|Select|Slider|Stepper|Table|Tabs|Toast|Tooltip|TreeView)",
+  "direction": "both",
+  "theme": "light"
+}

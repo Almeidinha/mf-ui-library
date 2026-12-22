@@ -29,12 +29,17 @@ const getArg = (name, fallback) => {
   return arg ? arg.slice(name.length + 3) : fallback;
 };
 
+const configPath = path.join(project, "scripts", "visual.config.json");
+const config = existsSync(configPath)
+  ? JSON.parse(readFileSync(configPath, "utf8"))
+  : {};
+
 const update = hasFlag("--update");
 const allowMissing = hasFlag("--allow-missing");
 const headed = hasFlag("--headed");
-const grep = getArg("grep", "");
-const themeArg = getArg("theme", "light");
-const directionArg = getArg("direction", "ltr");
+const grep = getArg("grep", config.grep ?? "");
+const themeArg = getArg("theme", config.theme ?? "light");
+const directionArg = getArg("direction", config.direction ?? "ltr");
 const threshold = Number(getArg("threshold", "0.1"));
 const maxDiff = Number(getArg("maxdiff", "0.002"));
 const port = Number(getArg("port", "6100"));

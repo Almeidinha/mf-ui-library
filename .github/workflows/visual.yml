@@ -1,0 +1,46 @@
+name: Visual
+
+on:
+  pull_request:
+    paths:
+      - "src/**/*.stories.tsx"
+      - "src/components/**"
+      - "scripts/visual-tests.mjs"
+      - "scripts/visual.config.json"
+  workflow_dispatch:
+
+jobs:
+  visual:
+    # Playwright 1.58 doesn't support chromium on ubuntu-26.04 yet.
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: "pnpm"
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build-storybook
+      - run: pnpm visual:test --allow-missing
+
+      # Linux baselines don't exist in the repo yet: the first runs write them
+      # here so a maintainer can review and commit visual-baselines/linux.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-output
+          path: |
+            visual-baselines/linux
+            visual-current
+            visual-diffs
+          if-no-files-found: ignore
+          retention-days: 7
