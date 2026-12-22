@@ -51,6 +51,8 @@ keep bundles small. Live examples and controls are in
 | `Badge`, `Tag`, `Flag`, `Avatar`, `Thumbnail` | `badge`, `tag`, `flag`, `molecules`, `thumbnail` |
 | `StatCard` | `stat-card` |
 | `TreeView` | `tree-view` |
+| `Timeline` | `timeline` |
+| `Sparkline` | `sparkline` |
 | `ProgressBar`, `Spinner`, `Skeleton` | `progress-bar`, `spinner`, `skeleton` |
 
 ## Overlays & navigation

@@ -8,6 +8,8 @@ export * from "./stat-card";
 export * from "./hover-card";
 export * from "./flag";
 export * from "./tag";
+export * from "./timeline";
+export * from "./sparkline";
 export * from "./molecules";
 export * from "./organisms";
 export * from "./card";

@@ -237,6 +237,11 @@
       "import": "./dist/slider.mjs",
       "require": "./dist/slider.js"
     },
+    "./sparkline": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/sparkline.mjs",
+      "require": "./dist/sparkline.js"
+    },
     "./spinner": {
       "types": "./dist/index.d.ts",
       "import": "./dist/spinner.mjs",
@@ -286,6 +291,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/thumbnail.mjs",
       "require": "./dist/thumbnail.js"
+    },
+    "./timeline": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/timeline.mjs",
+      "require": "./dist/timeline.js"
     },
     "./toast": {
       "types": "./dist/index.d.ts",
