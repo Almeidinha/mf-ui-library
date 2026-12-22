@@ -62,4 +62,5 @@ export * from "./form-field";
 export * from "./file-upload";
 export * from "./drawer";
 export * from "./chart";
+export * from "./carousel";
 export * from "./scroll-area";

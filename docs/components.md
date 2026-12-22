@@ -53,6 +53,7 @@ keep bundles small. Live examples and controls are in
 | `DataGrid` | `data-grid` |
 | `Table` | `table` |
 | `Chart` | `chart` |
+| `Carousel` | `carousel` |
 | `Pagination` | `pagination` |
 | `Badge`, `Tag`, `Flag`, `Avatar`, `Thumbnail` | `badge`, `tag`, `flag`, `molecules`, `thumbnail` |
 | `StatCard` | `stat-card` |

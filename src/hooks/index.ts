@@ -1,6 +1,7 @@
 export * from "./useBreakpoint";
 export * from "./useControllableState";
 export * from "./useDebounce";
+export * from "./useDirection";
 export * from "./useFetchData";
 export * from "./useIsMobile";
 export * from "./useKeyDown";

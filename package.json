@@ -47,6 +47,11 @@
       "import": "./dist/card.mjs",
       "require": "./dist/card.js"
     },
+    "./carousel": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/carousel.mjs",
+      "require": "./dist/carousel.js"
+    },
     "./chart": {
       "types": "./dist/index.d.ts",
       "import": "./dist/chart.mjs",
