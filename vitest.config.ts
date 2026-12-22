@@ -22,10 +22,10 @@ export default defineConfig({
       provider: "v8",
       // Ratchet these up as tests are added; they should never go down.
       thresholds: {
-        statements: 77,
-        branches: 65,
-        functions: 80,
-        lines: 77,
+        statements: 78,
+        branches: 67,
+        functions: 82,
+        lines: 78,
       },
     },
     projects: [

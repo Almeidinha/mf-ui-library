@@ -41,11 +41,6 @@ const defaultFilterOption = (
   option: IOption<unknown>,
 ): boolean => option.label.toLowerCase().includes(searchValue.toLowerCase());
 
-/**
- *
- * TODO: IMPLEMENT LOADING STATE
- */
-
 const SelectImpl = <T,>(
   {
     className,
@@ -356,7 +351,6 @@ const SelectImpl = <T,>(
   }
 
   function onOptionRemove(removedValue: T): void {
-    //TODO check is need to chec for array
     if (Array.isArray(value) && isMulti) {
       const removedKey = getOptionKey(removedValue);
       const next = value.filter((v) => getOptionKey(v) !== removedKey);

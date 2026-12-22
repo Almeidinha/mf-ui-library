@@ -30,6 +30,7 @@ export default defineConfig([
     name: "generated-files",
     ignores: [
       "**/node_modules/**",
+      "**/.runtime/**",
       "dist/**",
       "docs/.vitepress/dist/**",
       "docs/.vitepress/cache/**",
