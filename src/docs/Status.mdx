@@ -1,0 +1,33 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Status" />
+
+# Component status
+
+| Status         | Meaning                                                             |
+| -------------- | ------------------------------------------------------------------- |
+| **Stable**     | Covered by tests, API is expected to stay backwards compatible.      |
+| **New**        | Recently added. Usable now, but the API may still be refined.        |
+| **Deprecated** | Still exported, but new code should use the replacement.             |
+
+## Deprecated
+
+| Component  | Replacement   | Notes                                      |
+| ---------- | ------------- | ------------------------------------------ |
+| `Card`     | `CardV2`      | Loose children and slots differ. See [the migration guide](https://github.com/Almeidinha/mf-ui-library/blob/main/MIGRATION.md). |
+| `Checkbox` | `CheckboxV2`  | Adds `defaultChecked` and a three-state cycle. See [the migration guide](https://github.com/Almeidinha/mf-ui-library/blob/main/MIGRATION.md). |
+
+## New
+
+| Component                         | Entry point        |
+| --------------------------------- | ------------------ |
+| `Combobox`                        | `/combobox`        |
+| `EmptyState`                      | `/empty-state`     |
+| `QueryBuilder`                    | `/query-builder`   |
+| `SavedViewsMenu`, `useSavedViews`  | `/saved-views`     |
+| `DensityProvider`, `useDensity`    | `/theme`           |
+| `createMfUITheme`                 | `/theme`           |
+
+## Stable
+
+Every other exported component, hook and foundation token is stable.

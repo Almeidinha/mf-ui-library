@@ -133,7 +133,7 @@ const preview: Preview = {
         method: "alphabetical",
         order: [
           "Docs",
-          ["Introduction", "Components"],
+          ["Introduction", "Components", "Status"],
           "Foundations",
           [
             "Colors",

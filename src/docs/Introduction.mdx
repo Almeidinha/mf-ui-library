@@ -1,0 +1,57 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Docs/Introduction" />
+
+# MF UI
+
+A React design system and UI component library for data-heavy BI interfaces.
+
+- **Foundation**: color, typography, spacing, radii, shadows, motion, z-index and
+  breakpoint tokens, exposed as CSS variables.
+- **Components**: forms, overlays, menus, tables, data grids, charts, a command
+  palette and a QueryBuilder, all typed and accessible.
+- **Theming**: light and dark modes plus `createMfUITheme` for partial overrides.
+- **Density**: `compact`, `comfortable` and `spacious` spacing through one provider.
+
+## Install
+
+```bash
+pnpm add @almeidinha/mf-ui styled-components react react-dom
+```
+
+Heavy integrations are optional peers - install the ones you use:
+
+```bash
+pnpm add recharts react-virtuoso react-multi-date-picker date-fns react-compound-slider
+```
+
+## Quick start
+
+```tsx
+import { Button, ThemeProvider } from "@almeidinha/mf-ui";
+
+export const App = () => (
+  <ThemeProvider mode="system">
+    <Button variant="primary">Save</Button>
+  </ThemeProvider>
+);
+```
+
+## Entry points
+
+Import from the package root, or from a focused subpath to keep bundles small:
+
+```tsx
+import { Button } from "@almeidinha/mf-ui/button";
+import { DataTable } from "@almeidinha/mf-ui/data-table";
+import { useToggle } from "@almeidinha/mf-ui/hooks";
+```
+
+Every component folder is a subpath. See `package.json` exports for the full
+list.
+
+## Links
+
+- [Component status](?path=/docs/docs-status--docs)
+- [Migration guide](https://github.com/Almeidinha/mf-ui-library/blob/main/MIGRATION.md)
+- [Roadmap](https://github.com/Almeidinha/mf-ui-library/blob/main/ROADMAP.md)
