@@ -20,6 +20,8 @@ keep bundles small. Live examples and controls are in
 | `Typography`, `Body`, `BodyLarge`, `Label`, `Caption`, headings | `typography` |
 | `Divider` | `divider` |
 | `Kbd` | `kbd` |
+| `CopyButton` | `copy-button` |
+| `InlineEdit` | `inline-edit` |
 
 ## Forms
 

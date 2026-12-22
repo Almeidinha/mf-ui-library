@@ -67,6 +67,11 @@
       "import": "./dist/command-palette.mjs",
       "require": "./dist/command-palette.js"
     },
+    "./copy-button": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/copy-button.mjs",
+      "require": "./dist/copy-button.js"
+    },
     "./data-grid": {
       "types": "./dist/index.d.ts",
       "import": "./dist/data-grid.mjs",
@@ -131,6 +136,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/icons.mjs",
       "require": "./dist/icons.js"
+    },
+    "./inline-edit": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/inline-edit.mjs",
+      "require": "./dist/inline-edit.js"
     },
     "./input-field": {
       "types": "./dist/index.d.ts",
