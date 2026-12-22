@@ -14,35 +14,16 @@ const meta = {
     docs: {
       description: {
         component: `
-# Checkbox
-
-Checkboxes are most commonly used to give users a way to make a range
-of selections (zero, one, or multiple). They may also be used as a way to have users indicate they agree to specific terms and services.
-
-## How to use
+Compact label for categories, filters and selections.
 
 \`\`\`tsx
+import { Tag } from "@almeidinha/mf-ui";
 
-import { Tag } from './index'
-
-<Tag>Label</Tag>
+<Tag>Revenue</Tag>
+<Tag closable onClose={remove}>Draft</Tag>
 \`\`\`
 
-### API
-
-The available optional properties are as follows.
-
-| Prop         | Type           | Description                                          |
-| ------------ | -------------- | ---------------------------------------------------- |
-| \`closable?\`  | \`boolean\`  | Add a close button to the tag                        |
-| \`disabled?\`  | \`boolean\`  | Disabled the tag                                     |
-| \`className?\` | \`string\`   | Add the class to the tag                             |
-| \`onClick?\`   | \`function\` | Called when the close button is clicked              |
-| \`onClose?\`   | \`function\` | Called when the close button is clicked              |
-
----
-
-\`\`\`
+Props: \`closable\`, \`disabled\`, \`onClick\`, \`onClose\` and \`className\`.
         `,
       },
     },

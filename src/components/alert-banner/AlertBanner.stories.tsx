@@ -27,36 +27,19 @@ const meta: Meta<AlertBannerStoryArgs> = {
     docs: {
       description: {
         component: `
-Alert Banners inform users about important changes or persistent conditions.
-Use this component if you need to communicate to users in a prominent way.
-
----
-
-## How to use
+Alert banners communicate important changes or persistent conditions.
 
 \`\`\`tsx
-import { AlertBanner } from './index'
+import { AlertBanner } from "@almeidinha/mf-ui";
 
-<AlertBanner default>
-  <div> Content </div>
+<AlertBanner info dismissible onClose={handleClose}>
+  Your report will refresh in 5 minutes.
 </AlertBanner>
 \`\`\`
 
----
-
-### API
-
-| Name | Type | Description |
-|------|------|------------|
-| dismissible? | boolean | Defines if the user can dismiss alert |
-| className? | string | Class to be attached to the Container |
-| open? | boolean | Defines if the alert is visible on screen |
-| primaryButtonLabel? | string | Text on the primary button |
-| secondaryButtonLabel? | string | Text on the secondary button |
-| onPrimaryAction? | () => void | Primary button event handler |
-| onSecondaryAction? | () => void | Secondary button event handler |
-| onClose? | () => void | Callback function invoked to close the alert banner |
-| neutral \\| info \\| success \\| warning \\| critical | boolean | Defines the color and icons of the alert |
+Use \`info\`, \`success\`, \`warning\` or \`critical\` for the tone, and
+\`primaryButtonLabel\`/\`secondaryButtonLabel\` with their handlers for actions.
+Every prop is available in the controls below.
         `,
       },
     },

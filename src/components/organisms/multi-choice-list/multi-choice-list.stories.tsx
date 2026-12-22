@@ -17,46 +17,20 @@ const meta = {
     docs: {
       description: {
         component: `
-This is a organism, composed by checkbox molecule and some atoms.
+A checkbox list for choosing any number of options.
 
-## How to use
-
-\`\`\`javascript
-import { MultiChoiceList } from './index'
+\`\`\`tsx
+import { MultiChoiceList } from "@almeidinha/mf-ui";
 
 <MultiChoiceList
-  options={[
-    {
-      label: 'My Awesome label',
-      value: 'my-awesome-label',
-      id: '1',
-    },
-    {
-      label: 'Another label',
-      value: 'another-label',
-      id: '2',
-    },
-  ]
-  value={['my-awesome-label']}
+  options={[{ id: "1", label: "Email", value: "email" }]}
+  value={["email"]}
   onChange={(next) => console.log(next)}
 />
 \`\`\`
 
-## API
-This component receive a list (\`options\` parameter) from N amount of Checkbox if you'd like to render.
-So all the possible values from Checkbox component can be passed here.
-Also, you can sen this parameters:
-
-
-| Name | Type | Description | Required (Y/N)|
-| ---- | ----- | ------ | ----- |
-| \`value\` | \`string\` | The value from each checkbox in the list | Y |
-| \`label\` | \`string\` | The label from each checkbox in the list | Y |
-| \`id\` | \`string\` | The id from each checkbox in the list | N |
-| \`disabled\` | \`boolean\` | Whether the checkbox is disabled | N |
-| \`helpMessage\` | \`string\` | Message that will be render bellow each checkbox field | N |
-
-## Examples
+Each option accepts the Checkbox props (\`value\`, \`label\`, \`id\`, \`disabled\`,
+\`helpMessage\`). See the controls below for the full list.
         `,
       },
     },

@@ -33,34 +33,25 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
+Build a nested filter tree with AND/OR groups.
 
 \`\`\`tsx
 import { QueryBuilder } from "@almeidinha/mf-ui/query-builder";
 
-const fields = [
-  { id: "name", label: "Name", type: "text" },
-  { id: "status", label: "Status", type: "select", options: [...] },
-];
-
-<QueryBuilder fields={fields} onChange={(query) => run(query)} />
+<QueryBuilder
+  fields={[
+    { id: "name", label: "Name", type: "text" },
+    { id: "status", label: "Status", type: "select", options: [...] },
+  ]}
+  onChange={(query) => run(query)}
+/>
 \`\`\`
 
-The builder produces a tree of groups and conditions:
-
-\`\`\`ts
-type QueryGroup = {
-  id: string;
-  kind: "group";
-  conjunction: "and" | "or";
-  children: QueryNode[];
-};
-\`\`\`
-
-Use \`value\`/\`onChange\` for a controlled builder, or \`defaultValue\` for an
-uncontrolled one. \`maxDepth\` limits how deeply groups can nest.
-
+\`onChange\` receives a \`QueryGroup\` of groups and conditions. Use
+\`matchesQuery\` to evaluate it against a row, or
+\`toDataTableAdvancedFilters\` to feed a DataTable. Use \`value\`/\`onChange\` for a
+controlled builder, \`defaultValue\` for uncontrolled, and \`maxDepth\` to limit
+nesting.
         `,
       },
     },

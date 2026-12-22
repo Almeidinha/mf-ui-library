@@ -175,103 +175,23 @@ const meta = {
     docs: {
       description: {
         component: `
-[\`Jump to Playground\`](#anchor--primary--components-select--docs)
 ## How to use
 
 \`\`\`tsx
-import { select } from './index'
+import { Select } from "@almeidinha/mf-ui";
 
-<Select />
+<Select
+  label="Fruit"
+  options={[{ label: "Apple", value: "apple" }]}
+  onChange={(value) => console.log(value)}
+/>
 \`\`\`
 
----
+Supports single and multi selection, search, clearable values, multi-level
+options, custom labels/menus and portal positioning - all in the controls below.
 
-## API
-### \`Select : ISelectProps<T>\`
-
-| Prop                                   | Type                                                                | Description                                                           |
-| -------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| \`className?\`                         | \`string\`                                                          | A Class name to be added to the wrapper                               |
-| [\`options?\`](#option)                | \`IOption<T>[]\`                                                    | A list of values to be selected                                       |
-| \`value?\`                             | \`T\` \\| \`T[]\`                                                    | The current value selected                                            |
-| \`placeholder?\`                       | \`string\`                                                          | The placeholder to be displayed                                       |
-| \`emptyText?\`                         | \`string\`                                                          | The text to be displayed when there are no values                     |
-| \`clearable?\`                         | \`boolean\`                                                         | Allow the selected value to be cleared                                |
-| \`searchable?\`                        | \`boolean\`                                                         | Enable search in the select (always true if onInputChange is defined) |
-| \`iconPosition?\`                      | \`left\` \\| \`right\`                                               | The position where the icon should be rendered                        |
-| \`disabled?\`                          | \`boolean\`                                                         | Disable the component                                                 |
-| \`multi?\`                             | \`boolean\`                                                         | Enable multi selection                                                |
-| \`invalid?\`                           | \`boolean\`                                                         | Indicate there's an error in the component                            |
-| \`multiLevel?\`                        | \`boolean\`                                                         | Indicates that the options in the select can have children options    |
-| \`rowHeight?\`                         | \`number\`                                                          | The height of the fields, defaults to 38px                            |
-| \`menuHeight?\`                        | \`number\`                                                          | The height of the menu, defaults to 190px                             |
-| \`menuPosition?\`                      | \`top\` \\| \`bottom\`                                               | The position where the menu should be rendered                        |
-| \`menuTitle?\`                         | \`string\`                                                          | Menu title when using the [Customized Menu](#fancy-menu)              |
-| \`label?\`                             | \`string\`                                                          | The Label of the select                                               |
-| \`labelPosition?\`                     | \`top\` \\| \`side\`                                                 | The position where the label should be rendered                       |
-| [\`menuComponent?\`](#menuComponent)   | \`JSX.Element<IMenuComponentProps<T>>\`                             | Replaces the default List Menu component                              |
-| [\`labelComponent?\`](#labelComponent) | \`JSX.Element<SelectLabelComponent>\`                             | Replaces the default Label component                                  |
-| \`maxLength?\`                         | \`number\`                                                          | The maxLength of the select                                           |
-| \`onChange?\`                          | \`(value: T[]\` \\| \`T\` \`undefined, option?: IOption<T>) => void\` | Called when an option is changed                                  |
-| \`onSearch?\`                          | \`(value: string) => void\`                                         | Called when the search is triggers                                    |
-| \`onOpen?\`                            | \`() => void\`                                                      | Called when the menu opens                                            |
-| \`onClose?\`                           | \`() => void\`                                                      | Called when the menu closes                                           |
-| \`onInputChange?\`                     | \`() => string\`                                                    | Called when the user types something, returns the value typed         |
-
-
-<div id="option"></div>
-### \`option: IOption\`
-The options property expects an array of objects of a type:
-\`\`\`tsx
-{
-    label: string,
-    value: T | T[],
-}
-\`\`\`
-
-| Prop              | Type           | Description                                     |
-| ----------------- | -------------- | ----------------------------------------------- |
-| value             | T              | The Option value                                |
-| label             | string         | The Option label to be displayed                |
-| disabled?         | boolean        | Whether the option is disabled (not implemented)|
-| [key: string]     | any            | key to the custom properties                    |
-
-
-<div id="menuComponent"></div>
-### \`menuComponent: IMenuComponentProps\`
-When using the custom menuComponent, the select exposes this properties.
-
-| Prop              | Type                                                        | Description                                    |
-| ----------------- | ------------------------------------------------------------| --------------------------------------------- |
-| \`options\`         | \`IOption<T>[]\`                                          | The list of values of the selected            |
-| \`value\`           | \`T\` \\| \`T[]\`                                         | The Selected Value                           |
-| \`labelComponent\`  | \`JSX.Element<SelectLabelComponent>\`                   | The Select Label Component                    |
-| \`emptyText\`       | \`string\`                                                | Text displayed when there are no values       |
-| \`multi\`           | \`boolean\`                                               | Indicate multi selection is active            |
-| \`rowHeight\`       | \`number\`                                                | The height of the fields                      |
-| \`menuHeight\`      | \`number\`                                                | The height of the menu                        |
-| \`menuPosition\`    | \`top\` \\| \`bottom\`                                    | The position of the menu                     |
-| \`invalid\`         | \`boolean\`                                               | Indicate an error in the component            |
-| \`selectedIndex?\`  | \`number\`                                                | The index of the Selected Item                |
-| \`open\`            | \`boolean\`                                               | Indicates if the menu is open                 |
-| \`search?\`         | \`string\`                                                | The string typed in the search field          |
-| \`labelPosition?\`  | \`string\`                                                | The position where the label                  |
-| \`label?\`          | \`string\`                                                | The Label of the select                       |
-| \`onSelect\`        |\`(value: T extends any[] ? T[] : T, option?: T) => void\` | Triggers when the selected option changes     |
-
-<div id="labelComponent"></div>
-### \`labelComponent: LabelComponentProps extends IOption\`
-| Prop              | Type            | Description                                                   |
-| ----------------- | --------------- | ------------------------------------------------------------- |
-| \`active\`        | \`boolean\`     | indicates the option is active                                |
-| \`type\`          | \`value-single\` \\| \`value-multi\` \\| \`option\` | used to style accordingly |
-| \`label\`         | \`string\`     | The label of the option                                        |
-| \`disabled\`      | \`boolean\`    | Indicates if the option is disabled                            |
-| \`icon\`          | \`React.ReactNode\` | The icon of the option                                    |
-| [key: string]     | any            | key to the custom properties                                   |
-
-
-\`\`\`
+An option is \`{ label: string; value: T; disabled?: boolean; options?: IOption<T>[] }\`
+plus any custom properties, which are forwarded to custom label components.
         `,
       },
     },

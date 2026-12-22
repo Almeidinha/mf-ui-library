@@ -11,45 +11,20 @@ const meta = {
     docs: {
       description: {
         component: `
-This is a organism, composed by radio button molecule and some atoms.
-
-## How to use
+A radio list for choosing a single option.
 
 \`\`\`tsx
-import { ChoiceList } from './index'
-
-const [selected, setSelected] = useState('')
-const handleChange = (value: string) => setSelected(value)
-const options = [
-  {
-    label: 'My Awesome label',
-    value: '1',
-    id: '1',
-  }
-]
+import { ChoiceList } from "@almeidinha/mf-ui";
 
 <ChoiceList
-  options={options}
-  onChange={handleChange}
-  selected={selectedState}
+  options={[{ id: "1", label: "Monthly", value: "monthly" }]}
+  selected={selected}
+  onChange={setSelected}
 />
 \`\`\`
 
----
-
-## API
-This component receive a list (\`options\` parameter) from N amount of Radio Buttons if you'd like to render.
-So all the possible values from Radio Buttons component can be passed here.
-Also, you can sen this parameters:
-
-| Name | Type | Description | Required (Y/N)|
-| ---- | ----- | ------ | ----- |
-| \`options\` | \`IOption[]\` | The items that are going to be rendered inside the list | Y |
-| \`onChange\` | \`function\` | Function that will return the value of the option that was chosen | Y |
-| \`selected\` | \`string\` | Variable that contains the value of the selected item | Y |
-| \`name\` | \`string\` | The name that will represent the group of radios, in order to render more instances and they not affect each other | N |
-
-\`\`\`
+Options accept the RadioButton props, and \`name\` groups multiple instances so
+they don't affect each other. See the controls below.
         `,
       },
     },
