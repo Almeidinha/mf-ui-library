@@ -31,33 +31,14 @@ const meta: Meta<ButtonStoryArgs> = {
     docs: {
       description: {
         component: `
+The primary action control.
 
-## How to use
-
-\`\`\`javascript
-import { Button } from '@almeidinha/mf-ui/button'
-
-<Button variant="primary">Save</Button>
+\`\`\`tsx
+<Button variant="primary" onClick={save}>Save</Button>
 \`\`\`
 
-## Properties
-
-The Button accepts the same properties as a normal button and has some additional ones.
-
-| Prop          | Type                          | Description                                                         |
-| ----------    | ---------                     | ------------------------------------------------------------------- |
-|  variant?     |  see below                    | Visual treatment. Defaults to \`basic\`                                  |
-|  size?        |  small / medium / large       | Padding scale. Defaults to \`medium\`                                    |
-|  IconPrefix?  |  Icon                         | It will add the given Icon before the text                           |
-|  IconSuffix?  |  Icon                         | It will add the given Icon after the text                            |
-|  loading?     |  boolean                      | Replaces the text with a loading icon                                |
-|  type ?       |  string                       | Changes the type of the button. Leave it empty for the default type |
-
-The available variants are: \`basic\`, \`primary\`, \`destructive\`,
-\`destructive-primary\`, \`outline\`, \`plain\`, \`subtle\` and \`plain-subtle\`.
-
-The legacy boolean flags (\`primary\`, \`small\`, ...) still work but are deprecated.
-
+Use \`variant\` for the visual treatment and \`size\` for the padding scale. The
+legacy boolean flags still work but are deprecated.
         `,
       },
     },

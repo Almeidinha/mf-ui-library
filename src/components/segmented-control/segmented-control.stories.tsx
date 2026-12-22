@@ -24,26 +24,14 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
+A compact single-choice control.
 
 \`\`\`tsx
-import { SegmentedControl } from "@almeidinha/mf-ui/segmented-control";
-
-<SegmentedControl
-  aria-label="Period"
-  options={[
-    { value: "day", label: "Day" },
-    { value: "week", label: "Week" },
-  ]}
-  defaultValue="day"
-  onChange={(value) => console.log(value)}
-/>
+<SegmentedControl aria-label="Period" options={options} defaultValue="day" />
 \`\`\`
 
-Implements the ARIA radiogroup pattern: arrow keys move the selection (reversed in RTL), Home/End jump to the edges, and disabled options are skipped.
-Roving tabindex keeps the group to a single tab stop.
-
+Implements the radiogroup pattern with roving tabindex; arrow keys follow the
+writing direction.
         `,
       },
     },

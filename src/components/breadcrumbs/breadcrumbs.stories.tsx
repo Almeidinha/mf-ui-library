@@ -11,25 +11,14 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
+A navigational trail.
 
 \`\`\`tsx
-import { Breadcrumbs } from "@almeidinha/mf-ui/breadcrumbs";
-
-<Breadcrumbs
-  items={[
-    { label: "Home", href: "/" },
-    { label: "Reports", href: "/reports" },
-    { label: "Q4 revenue" },
-  ]}
-/>
+<Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Reports" }]} />
 \`\`\`
 
-The last item is rendered as the current page (\`aria-current="page"\`).
-Items with \`href\` render links, items with \`onClick\` render buttons.
-Set \`maxItems\` to collapse the middle of long trails.
-
+The last item is the current page. Items with \`href\` render links, items with
+\`onClick\` render buttons, and \`maxItems\` collapses long trails.
         `,
       },
     },

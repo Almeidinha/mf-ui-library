@@ -123,34 +123,16 @@ const meta = {
     docs: {
       description: {
         component: `
-The Drawer component provides temporary and persistent side panels with support for
-anchor positioning, overlays, mini mode, and configurable entry transitions.
-
----
-
-## How to use
+A panel that slides in from an edge.
 
 \`\`\`tsx
-import { Drawer } from "./index";
-
-<Drawer open={open} onClose={() => setOpen(false)}>
-  Drawer content
+<Drawer open={open} anchor="left" onClose={close}>
+  Navigation
 </Drawer>
 \`\`\`
 
----
-
-## Variants
-
-- \`temporary\` renders as an overlay panel.
-- \`persistent\` stays in the layout and can optionally use mini mode.
-
-For gesture support, use the separate \`SwipeableDrawer\` component.
-
-## State modes
-
-- Controlled: provide \`open\` and react to \`onOpenChange\`.
-- Uncontrolled: provide \`defaultOpen\` and let the component manage its own state.
+Temporary drawers are modal and focus-trapped; persistent and mini variants
+stay in the layout. Swipeable drawers add touch gestures.
         `,
       },
     },

@@ -33,25 +33,15 @@ const meta = {
     docs: {
       description: {
         component: `
-Build a nested filter tree with AND/OR groups.
+Builds a nested AND/OR filter tree.
 
 \`\`\`tsx
-import { QueryBuilder } from "@almeidinha/mf-ui/query-builder";
-
-<QueryBuilder
-  fields={[
-    { id: "name", label: "Name", type: "text" },
-    { id: "status", label: "Status", type: "select", options: [...] },
-  ]}
-  onChange={(query) => run(query)}
-/>
+<QueryBuilder fields={fields} onChange={setQuery} />
 \`\`\`
 
-\`onChange\` receives a \`QueryGroup\` of groups and conditions. Use
-\`matchesQuery\` to evaluate it against a row, or
-\`toDataTableAdvancedFilters\` to feed a DataTable. Use \`value\`/\`onChange\` for a
-controlled builder, \`defaultValue\` for uncontrolled, and \`maxDepth\` to limit
-nesting.
+Use \`matchesQuery\` to evaluate the tree against a row, or
+\`toDataTableAdvancedFilters\` to feed a DataTable. Supports controlled and
+uncontrolled values and a \`maxDepth\`.
         `,
       },
     },

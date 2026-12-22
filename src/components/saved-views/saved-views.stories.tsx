@@ -140,31 +140,13 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
+A menu for named table-state snapshots.
 
 \`\`\`tsx
-import { SavedViewsMenu, useSavedViews } from "@almeidinha/mf-ui/saved-views";
-
-const savedViews = useSavedViews<TableState>({
-  storageKey: "team-directory-views",
-  onApply: (view) => restoreTableState(view.state),
-});
-
-<SavedViewsMenu
-  views={savedViews.views}
-  activeViewId={savedViews.activeViewId}
-  onSelect={(view) => savedViews.applyView(view.id)}
-  onSave={(name) => savedViews.saveView(name, currentTableState)}
-  onRename={savedViews.renameView}
-  onDelete={savedViews.deleteView}
-/>
+<SavedViewsMenu views={views} onSelect={apply} onSave={save} />
 \`\`\`
 
-\`useSavedViews\` is generic: store whatever defines your view (column
-visibility, order, pinning, sort, filters, page size). Pass \`storageKey\` to
-persist to localStorage, or \`views\`/\`onViewsChange\` to control it yourself.
-
+Pairs with \`useSavedViews\` for persistence and CRUD.
         `,
       },
     },

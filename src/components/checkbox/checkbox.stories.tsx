@@ -17,31 +17,13 @@ const meta = {
     docs: {
       description: {
         component: `
-Checkboxes are most commonly used to give users a way to make a range of selections (zero, one, or multiple).
-They may also be used as a way to have users indicate they agree to specific terms and services.
-
-## How to use
+A checkbox input with an optional error state.
 
 \`\`\`tsx
-import { Checkbox } from './index'
-
-<Checkbox />
+<Checkbox checked={accepted} onChange={setAccepted} />
 \`\`\`
 
----
-
-## API
-
-Extends HTMLAttributes<HTMLInputElement>
-
-| Name      | Type    | Description                                                         |
-| --------- | ------- | ------------------------------------------------------------------- |
-| checked?  | boolean | Set checkbox as filled                                              |
-| disabled? | boolean | Set checkbox as a disabled way (can't click or interact with that)  |
-| error?    | boolean | Useful to work inside a form or show some feedback from user action |
-| onChange? | event   | You can listen the changes from the component                       |
-
-\`\`\`
+\`CheckboxV2\` adds \`defaultChecked\` and a three-state \`indeterminate\` cycle.
         `,
       },
     },

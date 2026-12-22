@@ -17,29 +17,8 @@ const meta: Meta<BadgeStoryArgs> = {
     docs: {
       description: {
         component: `
-This is an atom.
-
----
-
-## How to use
-
-\`\`\`tsx
-import { Badge } from './index'
-
-<Badge>Contents</Badge>
-\`\`\`
-
----
-
-### API
-
-| Name        | Type      | Description                |
-| ----------- | --------- | -------------------------- |
-|  neutral?   |  boolean  | renders the neutral badge  |
-|  info?      |  boolean  | renders the info badge     |
-|  warning?   |  boolean  | renders the warning badge  |
-|  success?   |  boolean  | renders the success badge  |
-|  critical?  |  boolean  | renders the critical badge |
+A small status or count label. Pick a tone with the type flags (\`info\`,
+\`success\`, \`warning\`, \`critical\`, \`neutral\`).
         `,
       },
     },

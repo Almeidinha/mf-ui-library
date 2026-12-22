@@ -38,24 +38,8 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
-
-\`\`\`tsx
-import { Timeline } from "@almeidinha/mf-ui/timeline";
-
-<Timeline
-  items={[
-    { title: "Report created", timestamp: "2 hours ago", status: "success" },
-    { title: "Filters changed", timestamp: "1 hour ago", status: "active" },
-  ]}
-/>
-\`\`\`
-
-Renders an ordered list with a marker and connector per item.
-\`status\` colors the marker (\`default\`, \`active\`, \`success\`, \`warning\`, \`critical\`),
-and \`icon\` replaces the default dot.
-
+A vertical activity list. Items take a title, optional description,
+timestamp, icon and status color, with connectors drawn between items.
         `,
       },
     },

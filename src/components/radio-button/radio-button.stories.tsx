@@ -12,32 +12,8 @@ const meta = {
     docs: {
       description: {
         component: `
-# RadioButton
-
-RadioButton is "drop-in" compatible with an html input radio.
-
-## How to use
-
-\`\`\`tsx
-import { RadioButton } from '/index'
-
-<RadioButton />
-\`\`\`
-
----
-
-## API
-
-Extends \`HTMLAttributes<HTMLInputElement>\`
-
-| Name        | Type      | Description                                                             |
-| ----------- | --------- | ----------------------------------------------------------------------- |
-|  label      |  string   | The label for the radio button                                          |
-|  checked?   |  boolean  | Set radio button as filled (only one can be filled)                     |
-|  disabled?  |  boolean  | Set radio button as a disabled way (can't click or interact with that)  |
-|  onChange?  |  event    | You can listen the changes from the component                           |
-
-\`\`\`
+A single radio input. Give a group of radios the same \`name\`, or use
+\`ChoiceList\` for a managed group.
         `,
       },
     },

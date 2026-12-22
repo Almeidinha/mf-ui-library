@@ -14,27 +14,8 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
-
-\`\`\`tsx
-import { NotificationCenter } from "@almeidinha/mf-ui/notification-center";
-
-<NotificationCenter
-  notifications={[
-    { id: "1", title: "Export ready", timestamp: "2m ago" },
-    { id: "2", title: "New comment", read: true },
-  ]}
-  onNotificationClick={(item) => open(item)}
-  onDismiss={(id) => remove(id)}
-  onMarkAllRead={() => markAllRead()}
-/>
-\`\`\`
-
-A bell trigger with an unread count, opening a panel of notifications.
-Items can be read or unread, have an icon, description and timestamp, and
-can be dismissed. Pair it with your own notification state.
-
+A bell trigger with an unread count that opens a panel of notifications.
+Items can be read or unread, dismissed, or marked all as read.
         `,
       },
     },

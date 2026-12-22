@@ -185,32 +185,14 @@ const meta = {
     docs: {
       description: {
         component: `
-Tree View displays hierarchical data with optional checkbox selection and keyboard navigation.
-It supports both rich trees with selection controls and simpler navigation-only trees. Parents can also lazy-load their children on first expansion.
-
-## How to use
+Hierarchical data as an accessible tree.
 
 \`\`\`tsx
-import { TreeView } from "./index";
-
-<TreeView
-  title="Countries"
-  nodes={[{ id: "root", label: "Root", children: [{ id: "leaf", label: "Leaf" }] }]}
-  onCheck={(checkedIds, node) => console.log(checkedIds, node)}
-  onExpand={(expandedIds, node) => console.log(expandedIds, node)}
-/>
+<TreeView nodes={nodes} defaultExpandedIds={["1"]} />
 \`\`\`
 
-### Variants
-
-- Rich tree: default mode with checkboxes and \`labelAction="check" | "expand" | "select"\`.
-- Simple tree: set \`isRichTreeView={false}\` to remove checkboxes and allow only \`expand\` or \`select\` label actions.
-- Lazy tree: mark nodes with \`hasChildren\` and provide \`loadChildren\` to fetch descendants on demand.
-
-### Accessibility
-
-- The tree uses \`role="tree"\` and supports arrow-key navigation.
-- \`ariaLabel\` falls back to \`title\`, then "Tree view".
+Supports expand/collapse, checkboxes, lazy-loaded children, keyboard navigation
+and controlled or uncontrolled expansion.
         `,
       },
     },

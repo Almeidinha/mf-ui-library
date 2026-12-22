@@ -30,28 +30,9 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
-
-\`\`\`tsx
-import { ContextMenu } from "@almeidinha/mf-ui/context-menu";
-
-<ContextMenu
-  items={[
-    { label: "Rename", onClick: rename },
-    { label: "Duplicate", onClick: duplicate },
-    { separator: true },
-    { label: "Delete", onClick: remove, destructive: true },
-  ]}
->
-  <ReportCard />
-</ContextMenu>
-\`\`\`
-
-Right-click anywhere in the trigger area, or press the Context Menu key /
-Shift+F10 while focus is inside it. Items support icons, disabled and
-destructive states, and separators. Escape closes the menu and restores focus.
-
+Opens on right-click, or from the keyboard (Context Menu key / Shift+F10)
+at the pointer or focused element. Items support icons, disabled and
+destructive states and separators.
         `,
       },
     },

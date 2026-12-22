@@ -26,27 +26,14 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
+An input with a filtered list of options.
 
 \`\`\`tsx
-import { Combobox } from "@almeidinha/mf-ui/combobox";
-
-<Combobox
-  label="Fruit"
-  options={[
-    { value: "apple", label: "Apple" },
-    { value: "banana", label: "Banana" },
-  ]}
-  onChange={(value) => console.log(value)}
-/>
+<Combobox label="Fruit" options={options} onChange={setValue} />
 \`\`\`
 
-Combobox follows the ARIA combobox + listbox pattern: the input keeps focus and
-the highlighted option is exposed with \`aria-activedescendant\`.
-Use \`shouldFilter={false}\` together with \`onInputChange\` for async search, and
-\`getOptionKey\` when values are objects.
-
+Follows the ARIA combobox pattern with active-descendant highlighting. Use
+\`shouldFilter={false}\` with \`onInputChange\` for async search.
         `,
       },
     },

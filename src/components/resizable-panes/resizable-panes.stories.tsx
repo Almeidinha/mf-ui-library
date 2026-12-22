@@ -20,25 +20,15 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
+Two panes with a draggable separator.
 
 \`\`\`tsx
-import { ResizablePanes } from "@almeidinha/mf-ui/resizable-panes";
-
-<ResizablePanes
-  first={<Filters />}
-  second={<Results />}
-  defaultSize={30}
-  storageKey="report-layout"
-/>
+<ResizablePanes first={<Filters />} second={<Results />} defaultSize={30} />
 \`\`\`
 
-Sizes are percentages for the first pane. Drag the separator, use the arrow keys
-(Shift for 10% steps, Home/End for the limits), or double-click to reset.
-Arrows follow the writing direction. The root fills its container, so give the
-parent an explicit height.
-
+Sizes are percentages for the first pane. The separator also supports arrow
+keys (Shift for 10% steps), Home/End and double-click to reset. The root fills
+its container.
         `,
       },
     },

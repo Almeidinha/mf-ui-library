@@ -19,27 +19,8 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
-
-\`\`\`tsx
-import { TransferList } from "@almeidinha/mf-ui/transfer-list";
-
-<TransferList
-  items={[
-    { value: "revenue", label: "Revenue" },
-    { value: "cost", label: "Cost" },
-  ]}
-  defaultValue={["revenue"]}
-  onChange={(selected) => console.log(selected)}
-/>
-\`\`\`
-
-\`value\` holds the items in the target list. Check items and use the arrows (or
-double-click an item) to move them between lists. \`onChange\` receives both the
-next target values and what moved.
-Supports search, select-all, disabled items and a fully disabled state.
-
+Moves items between an available and a selected list with checkboxes,
+select-all, search and double-click. \`value\` holds the selected items.
         `,
       },
     },

@@ -12,33 +12,9 @@ const meta = {
     docs: {
       description: {
         component: `
-
-Pagination is a component that receives a page number, a total amount of pages,
-and a onChange function to act whenever the pagination changes.
-
-## How to use
-
-\`\`\`javascript
-import { Pagination } from './index'
-
-<Pagination />
-\`\`\`
-
-## API
-
-Extends \`InputHTMLAttributes<HTMLInputElement>\`
-
-| Name                      | Type                          | Description                                     |
-| ------------------------- | ----------------------------- | ----------------------------------------------- |
-| \`page\`                  | \`number\`                    | The page currently selected on the pagination   |
-| \`totalPages\`            | \`number\`                    | The amount of pages that are available          |
-| \`pageSize?\`             | \`number\`                    | The number of items per page                    |
-| \`showPageSizeSelector?\` | \`boolean\`                   | Display a page size selector                    |
-| \`pageSizeOptions?\`      | \`readonly number[]\`         | The options available for page size selection   |
-| \`showPageInfo?\`         | \`boolean\`                   | Display a page indicator                        |
-| \`onChange\`              | \`(page: number) => void\`    | You can listen the changes from the component   |
-| \`onPageSizeChange\`     | \`(pageSize: number) => void\` | You can listen the changes from the component   |
-
+Navigates paged results with previous/next controls, an optional page
+input, page-size selector and page info. Control it with \`page\`, \`totalPages\`
+and \`onChange\`.
         `,
       },
     },

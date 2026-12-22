@@ -11,31 +11,8 @@ const meta = {
     docs: {
       description: {
         component: `
-# Checkbox
-
-This is a molecule, composed by the atoms checkbox input and typography as well.
-
-## How to use
-
-\`\`\`tsx
-import { InputCheckbox } from './index'
-
-<InputCheckbox label="MY-TEXT-HERE" />
-\`\`\`
-
----
-
-## API
-You can send all the possible values from Checkbox component.
-Also, you can sen this parameters:
-
-
-| Name      | Type     | Description                   | Required (Y/N) |
-| --------- | -------- | ----------------------------- | -------------- |
-|  label    |  string  |  The label from the checkbox  |  Y             |
-|  onChange |  event   |  Listen for changes           |  N             |
-
-\`\`\`
+A checkbox with a visible label, wrapping the Checkbox component. Use
+\`fullWidth\` to stretch it.
         `,
       },
     },

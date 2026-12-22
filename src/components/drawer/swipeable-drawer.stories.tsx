@@ -85,28 +85,8 @@ const meta = {
     docs: {
       description: {
         component: `
-The SwipeableDrawer component adds gesture-driven edge discovery and drag-to-open/close
-behavior on top of the shared drawer renderer.
-
----
-
-## How to use
-
-\`\`\`tsx
-import { SwipeableDrawer } from "./index";
-
-<SwipeableDrawer open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)}>
-  Drawer content
-</SwipeableDrawer>
-\`\`\`
-
----
-
-## Swipe behavior
-
-- \`swipeAreaWidth\` controls how much edge area can start an open gesture.
-- \`disableSwipeToOpen\` removes edge-open gestures while keeping close swipes.
-- \`allowSwipeInChildren\` allows gestures to begin from interactive children when needed.
+A Drawer with touch gestures: swipe from the edge to open, or swipe to
+close. Keyboard and pointer behavior match the regular Drawer.
         `,
       },
     },
