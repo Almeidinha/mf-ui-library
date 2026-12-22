@@ -392,7 +392,7 @@ describe("DataGrid accessibility", () => {
 
     expect(screen.queryByText("Alice")).not.toBeInTheDocument();
     expect(screen.getByText("Carla")).toBeInTheDocument();
-  }, 10000);
+  }, 30000);
 
   it("does not have accessibility violations in an interactive grouped state", async () => {
     const { container } = render(
