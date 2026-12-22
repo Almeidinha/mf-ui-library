@@ -35,6 +35,9 @@ import {
   TableRow,
 } from "./table";
 
+// Keep generated story data stable between runs.
+faker.seed(44);
+
 const meta = {
   title: "Components/Table",
   component: Table,
@@ -387,7 +390,7 @@ const makeData = (
     name,
     email,
   },
-  status: Math.random() < 0.5 ? "Active" : "Inactive",
+  status: Number(id) % 2 === 0 ? "Active" : "Inactive",
   school: {
     name: schoolName,
     country: "Canada",

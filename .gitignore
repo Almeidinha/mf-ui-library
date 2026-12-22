@@ -8,3 +8,5 @@ coverage
 .DS_Store
 debug-storybook.log
 ROADMAP.md
+visual-current
+visual-diffs

@@ -6,9 +6,10 @@ import { useArgs } from "storybook/internal/preview-api";
 
 import { RangeSlider, RangeSliderProps } from "./range-slider";
 
+// Deterministic sample data keeps stories and visual tests reproducible.
 const prices: number[] = [];
 for (let i = 0; i < 500; i++) {
-  prices.push(Math.floor(Math.random() * 50) + 1);
+  prices.push(((i * 37) % 50) + 1);
 }
 
 const meta = {

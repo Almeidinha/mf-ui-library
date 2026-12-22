@@ -15,6 +15,9 @@ import { useMemo, useState } from "react";
 
 import { DataTable } from "./data-table";
 
+// Keep generated story data stable between runs.
+faker.seed(42);
+
 type PersonRow = {
   id: number;
   firstName: string | null;

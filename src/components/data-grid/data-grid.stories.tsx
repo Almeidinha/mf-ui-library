@@ -16,6 +16,9 @@ import type {
   DataGridProps,
 } from "./types";
 
+// Keep generated story data stable between runs.
+faker.seed(43);
+
 type PersonRow = {
   id: number;
   firstName: string | null;
