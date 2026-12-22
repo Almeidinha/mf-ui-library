@@ -167,9 +167,11 @@ https://almeidinha.github.io/mf-ui-library/.
 
 ## Publishing
 
-Releases are published to npm by the [Publish workflow](.github/workflows/publish.yml)
-when a version tag matching `v*.*.*` is pushed to GitHub. Pushing commits to `main`
-does not publish a release. The commit message does not trigger publishing.
+Versions and changelogs are managed with
+[Changesets](https://github.com/changesets/changesets). Releases are published to
+npm by the [Publish workflow](.github/workflows/publish.yml) when a version tag
+matching `v*.*.*` is pushed to GitHub. Pushing commits to `main` does not publish
+a release.
 
 The workflow installs dependencies from the frozen lockfile, runs typechecking,
 ESLint, lint configuration checks, and unit tests, then builds the library and
@@ -178,26 +180,32 @@ with ESM, CommonJS, and TypeScript declarations.
 
 ### Release steps
 
-1. Update `package.json` to a new, unpublished version. For future minor releases,
-   run `pnpm version minor --no-git-tag-version`. The current release has already
-   been bumped to `2.1.1`, so skip this step when releasing it.
-2. Commit the version change and any release changes, then tag that commit.
-3. Push the commit and the specific release tag to trigger publishing.
+1. Add a changeset with every user-facing change and commit it with the change:
 
-For the current `2.1.1` release, after reviewing and committing the other changes:
+   ```bash
+   pnpm changeset
+   ```
 
-```bash
-git add package.json README.md
-git commit -m "release: v2.1.1"
-git tag v2.1.1
-git push origin main
-git push origin v2.1.1
-```
+   Pick the bump (`patch`, `minor`, `major`) and describe the change. `pnpm
+   changeset:status` shows what is pending against `main`.
 
-For future releases, replace `2.1.1` in the commit message and tag with the version
-in `package.json`. Commit `pnpm-lock.yaml` too if dependency changes updated it;
-a package version bump alone does not require a pnpm lockfile change. Push only
-the release tag you intend to publish, rather than all local tags.
+2. On `main`, the [Release workflow](.github/workflows/release.yml) opens or
+   updates a **Version Packages** pull request. Merging it bumps `package.json`
+   and writes `CHANGELOG.md`. The repository must allow GitHub Actions to create
+   pull requests (**Settings → Actions → General → Workflow permissions**). The
+   workflow only opens the version PR; it never publishes.
+
+3. When the release is ready, merge the Version Packages PR, pull `main`, and tag
+   the merged version:
+
+   ```bash
+   git pull
+   git tag v3.0.0
+   git push origin v3.0.0
+   ```
+
+Use the version from `package.json` in the tag (`v3.0.0` for `3.0.0`). Push only
+the release tag you intend to publish, not all local tags.
 
 ### Authentication and verification
 
@@ -222,10 +230,10 @@ After pushing the tag, check the **Publish** run in the repository's **Actions**
 tab. Once it succeeds, verify the release:
 
 ```bash
-pnpm view @almeidinha/mf-ui@2.1.1 version
+pnpm view @almeidinha/mf-ui@<version> version
 ```
 
-The tag must match the package version (`v2.1.1` for `2.1.1`). npm does not allow
+The tag must match the package version (`v3.0.0` for `3.0.0`). npm does not allow
 republishing an existing version. If validation or publishing fails, inspect the
 workflow logs before creating another release; first check whether the version
 was already published.
