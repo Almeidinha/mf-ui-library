@@ -19,6 +19,7 @@ keep bundles small. Live examples and controls are in
 | `Box`, `Flex`, `Stack`, `Grid`, `Paper`, `Container`, `LeftRightLayout` | `layout` |
 | `Typography`, `Body`, `BodyLarge`, `Label`, `Caption`, headings | `typography` |
 | `Divider` | `divider` |
+| `ResizablePanes` | `resizable-panes` |
 | `Kbd` | `kbd` |
 | `CopyButton` | `copy-button` |
 | `InlineEdit` | `inline-edit` |
@@ -35,6 +36,7 @@ keep bundles small. Live examples and controls are in
 | `RadioButton`, `ChoiceList`, `MultiChoiceList` | `radio-button`, `organisms` |
 | `Switch` | `switch` |
 | `SegmentedControl` | `segmented-control` |
+| `ColorPicker` | `color-picker` |
 | `FormField` | `form-field` |
 | `FileUpload` | `file-upload` |
 | `QueryBuilder` | `query-builder` |

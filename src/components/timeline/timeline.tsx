@@ -163,9 +163,7 @@ export const Timeline: FC<TimelineProps> = ({
         const status = item.status ?? "default";
 
         return (
-          <ItemRow
-            key={getItemKey(item, index)}
-          >
+          <ItemRow key={getItemKey(item, index)}>
             <MarkerColumn>
               <Marker $status={status} aria-hidden="true">
                 {item.icon ?? <Dot />}

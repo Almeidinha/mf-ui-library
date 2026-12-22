@@ -57,6 +57,11 @@
       "import": "./dist/checkbox.mjs",
       "require": "./dist/checkbox.js"
     },
+    "./color-picker": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/color-picker.mjs",
+      "require": "./dist/color-picker.js"
+    },
     "./combobox": {
       "types": "./dist/index.d.ts",
       "import": "./dist/combobox.mjs",
@@ -206,6 +211,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/radio-button.mjs",
       "require": "./dist/radio-button.js"
+    },
+    "./resizable-panes": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/resizable-panes.mjs",
+      "require": "./dist/resizable-panes.js"
     },
     "./saved-views": {
       "types": "./dist/index.d.ts",
