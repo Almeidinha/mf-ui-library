@@ -1,14 +1,32 @@
-import {
-  Controls,
-  Description,
-  Primary,
-  Title,
-} from "@storybook/addon-docs/blocks";
 import type { Preview } from "@storybook/react-vite";
 import { createElement, Fragment, ReactNode, useEffect } from "react";
 import { createGlobalStyle } from "styled-components";
 
 import { resolveTheme, ThemeProvider } from "../src/theme/theme";
+import { CustomDocsPage } from "./DocsPage";
+
+const VIEWPORTS = {
+  mobileSmall: {
+    name: "Mobile Small",
+    styles: { width: "320px", height: "568px" },
+  },
+  mobileLarge: {
+    name: "Mobile Large",
+    styles: { width: "420px", height: "640px" },
+  },
+  tablet: {
+    name: "Tablet",
+    styles: { width: "768px", height: "1024px" },
+  },
+  desktopSmall: {
+    name: "Desktop Small",
+    styles: { width: "1200px", height: "800px" },
+  },
+  desktopLarge: {
+    name: "Desktop Large",
+    styles: { width: "1440px", height: "1080px" },
+  },
+};
 
 const DocsStoryBlockStyles = createGlobalStyle<{
   $themeMode: "light" | "dark";
@@ -97,20 +115,37 @@ const preview: Preview = {
   parameters: {
     docs: {
       codePanel: true,
-      page: () =>
-        createElement(
-          Fragment,
-          null,
-          createElement(Title),
-          createElement(Description),
-          createElement(Primary),
-          createElement(Controls),
-        ),
+      page: () => createElement(CustomDocsPage),
+      controls: { sort: "alpha" },
     },
     controls: {
+      sort: "alpha",
       matchers: {
         color: /(background|color)$/i,
         date: /Date$/i,
+      },
+    },
+    viewport: {
+      options: VIEWPORTS,
+    },
+    options: {
+      storySort: {
+        method: "alphabetical",
+        order: [
+          "Docs",
+          ["Introduction", "Components"],
+          "Foundations",
+          [
+            "Colors",
+            "Typography",
+            "Spacing",
+            "Breakpoints",
+            "Shadows",
+            "Motion",
+            "Density",
+          ],
+          "Components",
+        ],
       },
     },
 

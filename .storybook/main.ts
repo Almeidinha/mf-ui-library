@@ -10,6 +10,11 @@ const config: StorybookConfig = {
     "@storybook/addon-docs",
   ],
   framework: "@storybook/react-vite",
+  features: {
+    measure: false,
+    backgrounds: false,
+    outline: false,
+  },
   viteFinal(config) {
     return {
       ...config,
