@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-noninteractive-tabindex -- the scrollable demo pane needs a tab stop */
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Body, Heading4 } from "components/typography";
 import { Gap, Padding } from "foundation/spacing";
@@ -51,6 +52,8 @@ parent an explicit height.
     ),
     second: (
       <div
+        role="region"
+        aria-label="Results"
         style={{ ...paneStyle, height: "100%", overflow: "auto" }}
         tabIndex={0}
       >

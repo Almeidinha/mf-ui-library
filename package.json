@@ -317,6 +317,11 @@
       "import": "./dist/tooltip.mjs",
       "require": "./dist/tooltip.js"
     },
+    "./transfer-list": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/transfer-list.mjs",
+      "require": "./dist/transfer-list.js"
+    },
     "./transitions": {
       "types": "./dist/index.d.ts",
       "import": "./dist/transitions.mjs",

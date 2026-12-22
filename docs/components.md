@@ -37,6 +37,7 @@ keep bundles small. Live examples and controls are in
 | `Switch` | `switch` |
 | `SegmentedControl` | `segmented-control` |
 | `ColorPicker` | `color-picker` |
+| `TransferList` | `transfer-list` |
 | `FormField` | `form-field` |
 | `FileUpload` | `file-upload` |
 | `QueryBuilder` | `query-builder` |

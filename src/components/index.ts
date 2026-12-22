@@ -45,6 +45,7 @@ export * from "./thumbnail";
 export * from "./toast";
 export * from "./tooltip";
 export * from "./tree-view";
+export * from "./transfer-list";
 export * from "./transitions";
 export * from "./overlay";
 export * from "./popover";
