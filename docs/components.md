@@ -34,6 +34,7 @@ keep bundles small. Live examples and controls are in
 | `Switch` | `switch` |
 | `SegmentedControl` | `segmented-control` |
 | `FormField` | `form-field` |
+| `FileUpload` | `file-upload` |
 | `QueryBuilder` | `query-builder` |
 
 ## Data display

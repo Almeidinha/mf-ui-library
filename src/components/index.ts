@@ -47,6 +47,7 @@ export * from "./kbd";
 export * from "./command-palette";
 export * from "./combobox";
 export * from "./form-field";
+export * from "./file-upload";
 export * from "./drawer";
 export * from "./chart";
 export * from "./scroll-area";

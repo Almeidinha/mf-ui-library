@@ -97,6 +97,11 @@
       "import": "./dist/empty-state.mjs",
       "require": "./dist/empty-state.js"
     },
+    "./file-upload": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/file-upload.mjs",
+      "require": "./dist/file-upload.js"
+    },
     "./flag": {
       "types": "./dist/index.d.ts",
       "import": "./dist/flag.mjs",
