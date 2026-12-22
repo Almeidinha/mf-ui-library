@@ -52,6 +52,11 @@
       "import": "./dist/checkbox.mjs",
       "require": "./dist/checkbox.js"
     },
+    "./combobox": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/combobox.mjs",
+      "require": "./dist/combobox.js"
+    },
     "./command-palette": {
       "types": "./dist/index.d.ts",
       "import": "./dist/command-palette.mjs",
@@ -81,6 +86,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/drawer.mjs",
       "require": "./dist/drawer.js"
+    },
+    "./empty-state": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/empty-state.mjs",
+      "require": "./dist/empty-state.js"
     },
     "./flag": {
       "types": "./dist/index.d.ts",
@@ -161,6 +171,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/progress-bar.mjs",
       "require": "./dist/progress-bar.js"
+    },
+    "./query-builder": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/query-builder.mjs",
+      "require": "./dist/query-builder.js"
     },
     "./radio-button": {
       "types": "./dist/index.d.ts",

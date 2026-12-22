@@ -43,6 +43,9 @@ export type MenuOptionProps<T, O extends MenuOptionData<T>> = {
   /** ARIA role of the row. Defaults to `option`. */
   role?: "option" | "menuitem";
   tabIndex?: number;
+  /** Overrides aria-selected for listboxes where highlight differs from selection. */
+  ariaSelected?: boolean;
+  onHover?: () => void;
   onSelect: (value: T, option: O) => void;
   onExpand?: (option: O) => void;
   onReturn?: () => void;
@@ -68,6 +71,8 @@ export function MenuOption<T, O extends MenuOptionData<T>>({
   renderContent,
   role = "option",
   tabIndex,
+  ariaSelected,
+  onHover,
   onSelect,
   onExpand,
   onReturn,
@@ -107,11 +112,14 @@ export function MenuOption<T, O extends MenuOptionData<T>>({
       id={id}
       role={role}
       tabIndex={tabIndex}
-      aria-selected={role === "option" ? is(active) : undefined}
+      aria-selected={
+        role === "option" ? (ariaSelected ?? is(active)) : undefined
+      }
       aria-disabled={option.disabled || undefined}
       align="center"
       $state={getOptionState(active, selected)}
       height={height}
+      onMouseEnter={onHover}
       onClick={onClick}
     >
       {isParent ? (

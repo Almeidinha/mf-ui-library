@@ -6,28 +6,31 @@ import { Icon, IconMinor } from "./index";
 
 describe("Icon Tests", () => {
   describe("Icon Tests", () => {
-    it("should render the Icon", () => {
-      render(<Icon.Book />);
+    it("hides a decorative Icon from assistive tech by default", () => {
+      const { container } = render(<Icon.Book />);
 
-      const icon = screen.getByRole("img", { name: "icon" });
+      const svg = container.querySelector("svg");
+
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg).not.toHaveAttribute("role");
+      expect(svg).not.toHaveAttribute("aria-label");
+    });
+
+    it("exposes an Icon with a label", () => {
+      render(<IconMinor.Bookmark aria-label="Bookmark" />);
+
+      const icon = screen.getByRole("img", { name: "Bookmark" });
 
       expect(icon).toBeInTheDocument();
     });
 
-    it("should render the IconMinor", () => {
-      render(<IconMinor.Bookmark />);
+    it("keeps the drag IconMinor decorative", () => {
+      const { container } = render(<IconMinor.Drag />);
 
-      const icon = screen.getByRole("img", { name: "icon" });
-
-      expect(icon).toBeInTheDocument();
-    });
-
-    it("should render the drag IconMinor", () => {
-      render(<IconMinor.Drag />);
-
-      const icon = screen.getByRole("img", { name: "icon" });
-
-      expect(icon).toBeInTheDocument();
+      expect(container.querySelector("svg")).toHaveAttribute(
+        "aria-hidden",
+        "true",
+      );
     });
 
     it("Change the color when styles inside a button", () => {
@@ -39,13 +42,18 @@ describe("Icon Tests", () => {
         ),
       );
 
-      expect(screen.getByText("Button Test")).toBeInTheDocument();
+      const button = screen.getByRole("button", { name: "Button Test" });
 
-      const icon = screen.getByRole("img", { name: "icon" });
+      expect(button).toBeInTheDocument();
+      expect(screen.queryByRole("img")).not.toBeInTheDocument();
+
+      const icon = button.querySelector("svg");
 
       expect(icon).toBeInTheDocument();
-      expect(getComputedStyle(icon).color).toBe("var(--icon-color)");
-      expect(icon.querySelector("path")).toHaveAttribute(
+      expect(getComputedStyle(icon as SVGElement).color).toBe(
+        "var(--icon-color)",
+      );
+      expect(icon?.querySelector("path")).toHaveAttribute(
         "fill",
         "currentColor",
       );

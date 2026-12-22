@@ -206,10 +206,10 @@ export const InputField = forwardRef<
           </If>
           <HTMLInput
             ref={ref}
-            id={inputId}
             aria-invalid={props.invalid || undefined}
             aria-required={props.required || undefined}
             {...inputProps}
+            id={inputId}
           />
           <If is={suffix}>
             <SuffixFrame subtle muted>

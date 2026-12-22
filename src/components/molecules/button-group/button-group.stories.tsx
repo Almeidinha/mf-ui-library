@@ -64,7 +64,11 @@ export const InputAndButton: Story = {
     <div style={{ width: 420 }}>
       <ButtonGroup {...args}>
         <InputField aria-label="Search" placeholder="Search by country" />
-        <Button primary IconPrefix={IconMinor.Whatsapp} />
+        <Button
+          primary
+          IconPrefix={IconMinor.Whatsapp}
+          aria-label="Share on WhatsApp"
+        />
       </ButtonGroup>
     </div>
   ),

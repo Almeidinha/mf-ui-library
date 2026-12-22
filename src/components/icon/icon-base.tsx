@@ -45,19 +45,28 @@ const MfUIIcon = forwardRef<HTMLElement, IconProperties>(
     {
       icon,
       color,
-      role = "img",
-      "aria-label": ariaLabel = "icon",
+      role,
+      "aria-label": ariaLabel,
       viewBox = "0 0 20 20",
       ...rest
     },
     ref,
-  ) => (
-    <BoundingBox ref={ref} $color={color} {...rest}>
-      <Svg role={role} aria-label={ariaLabel} viewBox={viewBox}>
-        {icon}
-      </Svg>
-    </BoundingBox>
-  ),
+  ) => {
+    const resolvedRole = role ?? (ariaLabel ? "img" : undefined);
+
+    return (
+      <BoundingBox ref={ref} $color={color} {...rest}>
+        <Svg
+          role={resolvedRole}
+          aria-label={ariaLabel}
+          aria-hidden={resolvedRole || ariaLabel ? undefined : true}
+          viewBox={viewBox}
+        >
+          {icon}
+        </Svg>
+      </BoundingBox>
+    );
+  },
 );
 
 MfUIIcon.displayName = "MfUIIcon";

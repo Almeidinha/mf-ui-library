@@ -535,6 +535,7 @@ const TableCellActions: FC<ITableCellProps> = function TableCellActions({
           plain
           subtle
           type="button"
+          aria-label="Row actions"
           aria-haspopup="menu"
           aria-expanded={isOpen}
           onClick={toggle}

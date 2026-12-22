@@ -401,37 +401,37 @@ export const PersistentMini: Story = {
           anchor={anchor}
         >
           <Menu $anchor={anchor} $open={open}>
-            <SimpleMenuItem>
+            <SimpleMenuItem aria-label="Navigation">
               <Flex gap={Gap.xs}>
                 <IconMinor.Bars />
                 {open ? "Navigation" : null}
               </Flex>
             </SimpleMenuItem>
-            <SimpleMenuItem>
+            <SimpleMenuItem aria-label="Profile">
               <Flex gap={Gap.xs}>
                 <IconMinor.User />
                 {open ? "Profile" : null}
               </Flex>
             </SimpleMenuItem>
-            <SimpleMenuItem>
+            <SimpleMenuItem aria-label="Settings">
               <Flex gap={Gap.xs}>
                 <IconMinor.Utensils />
                 {open ? "Settings" : null}
               </Flex>
             </SimpleMenuItem>
-            <SimpleMenuItem>
+            <SimpleMenuItem aria-label="Notifications">
               <Flex gap={Gap.xs}>
                 <IconMinor.BarsFilter />
                 {open ? "Notifications" : null}
               </Flex>
             </SimpleMenuItem>
-            <SimpleMenuItem>
+            <SimpleMenuItem aria-label="Messages">
               <Flex gap={Gap.xs}>
                 <IconMinor.MugTea />
                 {open ? "Messages" : null}
               </Flex>
             </SimpleMenuItem>
-            <SimpleMenuItem>
+            <SimpleMenuItem aria-label="Help">
               <Flex gap={Gap.xs}>
                 <IconMinor.ShareNodes />
                 {open ? "Help" : null}
