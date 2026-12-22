@@ -1,5 +1,5 @@
-import { GroupedBodyEntry } from "components/data-table/dataTable.shared";
-import { ResolvedBodyCell } from "components/data-table/useDataTableBodySpans";
+import { GroupedBodyEntry } from "components/table-core/dataTable.shared";
+import { ResolvedBodyCell } from "components/table-core/useDataTableBodySpans";
 import {
   ComponentType,
   HTMLAttributes,
@@ -12,7 +12,7 @@ import { CSSProperties } from "styled-components";
 import type {
   DataTableProps,
   DataTableRegularColumn,
-} from "../data-table/types";
+} from "../table-core/types";
 
 export type {
   DataTableAction as DataGridAction,
@@ -39,7 +39,7 @@ export type {
   SortDirection as DataGridSortDirection,
   DataTableSpanArgs as DataGridSpanArgs,
   DataTableSpanValue as DataGridSpanValue,
-} from "../data-table/types";
+} from "../table-core/types";
 
 export type DataGridProps<T extends Record<string, unknown>> =
   DataTableProps<T> & {

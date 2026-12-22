@@ -3,7 +3,7 @@ export {
   createDataTableDataSourceCache,
   DEFAULT_DATA_TABLE_DATA_SOURCE_CACHE_TTL,
   serializeDataTableGetRowsParams,
-} from "./dataTableDataSource";
+} from "components/table-core/dataTableDataSource";
 export {
   type DataTableAction,
   type DataTableColumn,
@@ -16,4 +16,4 @@ export {
   type DataTableSize,
   type DataTableSpanArgs,
   type DataTableSpanValue,
-} from "./types";
+} from "components/table-core/types";

@@ -6,8 +6,8 @@ import { SortDirection } from "helpers/table-helpers";
 import { ComponentType } from "react";
 import { css } from "styled-components";
 
-import type { RenderedColumn } from "../data-table/dataTable.shared";
-import { getResolvedColumnWidth } from "../data-table/dataTable.shared";
+import type { RenderedColumn } from "../table-core/dataTable.shared";
+import { getResolvedColumnWidth } from "../table-core/dataTable.shared";
 import type { FocusableGridCell, GridCellStyleProps } from "./types";
 
 export const CHECKBOX_COLUMN_FIELD = "__checkbox__";

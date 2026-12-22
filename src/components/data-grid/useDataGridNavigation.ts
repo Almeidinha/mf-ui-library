@@ -15,8 +15,8 @@ import { VirtuosoHandle } from "react-virtuoso";
 import {
   GroupedBodyEntry,
   isActionsColumn,
-} from "../data-table/dataTable.shared";
-import { ResolvedBodyCell } from "../data-table/useDataTableBodySpans";
+} from "../table-core/dataTable.shared";
+import { ResolvedBodyCell } from "../table-core/useDataTableBodySpans";
 import {
   CHECKBOX_COLUMN_FIELD,
   EMPTY_FOCUSABLE_CELL_MAP,

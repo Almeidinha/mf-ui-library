@@ -1,8 +1,8 @@
-import { DataTableCellOverflow } from "components/data-table/types";
 import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import { SimpleMenu } from "components/molecules";
 import { Button } from "components/molecules/button";
+import { DataTableCellOverflow } from "components/table-core/types";
 import { Borders, Focus, Surface } from "foundation/colors";
 import { Motion } from "foundation/motion";
 import { Radii } from "foundation/radii";

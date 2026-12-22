@@ -7,7 +7,7 @@ import { Surface } from "foundation/colors";
 import { If } from "helpers/nothing";
 import { JSX, memo, useRef } from "react";
 
-import { isActionsColumn } from "../data-table/dataTable.shared";
+import { isActionsColumn } from "../table-core/dataTable.shared";
 import {
   CHECKBOX_COLUMN_FIELD,
   resolveActionFlag,

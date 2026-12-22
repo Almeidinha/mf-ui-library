@@ -2,18 +2,18 @@ import { faker } from "@faker-js/faker/locale/pt_BR";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
-import { Label } from "components/typography";
-import { useMemo, useState } from "react";
-
-import { DataTable } from "./data-table";
-import { createDataTableDataSourceCache } from "./dataTableDataSource";
+import { createDataTableDataSourceCache } from "components/table-core/dataTableDataSource";
 import type {
   DataTableColumn,
   DataTableDataSource,
   DataTableGetRowsParams,
   DataTableGroupValue,
   DataTableProps,
-} from "./types";
+} from "components/table-core/types";
+import { Label } from "components/typography";
+import { useMemo, useState } from "react";
+
+import { DataTable } from "./data-table";
 
 type PersonRow = {
   id: number;

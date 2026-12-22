@@ -30,29 +30,29 @@ import type {
   GroupedBodyEntry,
   HeaderCellDescriptor,
   RenderedColumn,
-} from "../data-table/dataTable.shared";
+} from "../table-core/dataTable.shared";
 import {
   getColumnId,
   getDefaultGroupLabel,
   getResolvedColumnWidth,
   getTextAlign,
   isActionsColumn,
-} from "../data-table/dataTable.shared";
-import { DataTableAdvancedFilters } from "../data-table/DataTableAdvancedFilters";
-import { DataTableColumnManager } from "../data-table/DataTableColumnManager";
+} from "../table-core/dataTable.shared";
+import { DataTableAdvancedFilters } from "../table-core/DataTableAdvancedFilters";
+import { DataTableColumnManager } from "../table-core/DataTableColumnManager";
 import {
   getDataTableCellPadding,
   getDataTableHeaderDividerInset,
   getDataTableShellPadding,
-} from "../data-table/dataTableSizing";
-import { useDataTable } from "../data-table/useDataTable";
+} from "../table-core/dataTableSizing";
+import { useDataTable } from "../table-core/useDataTable";
 import {
   type ResolvedBodyCell,
   useDataTableBodySpans,
-} from "../data-table/useDataTableBodySpans";
-import { useDataTableColumnGrouping } from "../data-table/useDataTableColumnGrouping";
-import { useDataTablePinnedStyles } from "../data-table/useDataTablePinnedStyles";
-import { useDataTableRowGrouping } from "../data-table/useDataTableRowGrouping";
+} from "../table-core/useDataTableBodySpans";
+import { useDataTableColumnGrouping } from "../table-core/useDataTableColumnGrouping";
+import { useDataTablePinnedStyles } from "../table-core/useDataTablePinnedStyles";
+import { useDataTableRowGrouping } from "../table-core/useDataTableRowGrouping";
 import {
   addScrollbarSpacerToSize,
   CHECKBOX_COLUMN_FIELD,

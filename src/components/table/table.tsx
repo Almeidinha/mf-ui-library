@@ -3,7 +3,6 @@ import {
   CheckboxPropsThreeState,
   CheckboxPropsTwoState,
 } from "components/checkbox";
-import { DataTableCellOverflow } from "components/data-table/types";
 import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import {
@@ -13,6 +12,7 @@ import {
 } from "components/molecules";
 import { Button } from "components/molecules/button";
 import { VisuallyHidden } from "components/shared-styled-components";
+import { DataTableCellOverflow } from "components/table-core/types";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { shadowMd } from "foundation/shadows";
@@ -35,12 +35,12 @@ import {
 } from "react";
 import { css, styled } from "styled-components";
 
+import { TransformIconWrapper } from "../shared-styled-components";
 import {
   getDataTableCellPadding,
   getDataTableHeaderDividerInset,
-} from "../data-table/dataTableSizing";
-import type { DataTableSize } from "../data-table/types";
-import { TransformIconWrapper } from "../shared-styled-components";
+} from "../table-core/dataTableSizing";
+import type { DataTableSize } from "../table-core/types";
 
 type TableHeadSelectProps = Omit<
   CheckboxPropsThreeState,

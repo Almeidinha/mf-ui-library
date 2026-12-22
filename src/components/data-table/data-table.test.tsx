@@ -7,11 +7,11 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { DataTableColumn } from "components/table-core/types";
 import React from "react";
 import { vi } from "vitest";
 
 import { DataTable } from "./data-table";
-import type { DataTableColumn } from "./types";
 
 type TestRow = {
   id: number;

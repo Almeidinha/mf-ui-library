@@ -6,7 +6,7 @@ import { Label } from "components/typography";
 import { Gap } from "foundation/spacing";
 import { useMemo, useState } from "react";
 
-import { createDataTableDataSourceCache } from "../data-table/dataTableDataSource";
+import { createDataTableDataSourceCache } from "../table-core/dataTableDataSource";
 import { DataGrid } from "./data-grid";
 import type {
   DataGridColumn,

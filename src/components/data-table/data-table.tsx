@@ -13,6 +13,34 @@ import {
   TableHeaderCell,
   TableRow,
 } from "components/table";
+import type {
+  GroupedBodyEntry,
+  HeaderCellDescriptor,
+  RenderedColumn,
+} from "components/table-core/dataTable.shared";
+import {
+  getColumnId,
+  getDefaultGroupLabel,
+  getResolvedColumnWidth,
+  getTextAlign,
+  isActionsColumn,
+} from "components/table-core/dataTable.shared";
+import { DataTableAdvancedFilters } from "components/table-core/DataTableAdvancedFilters";
+import { DataTableColumnManager } from "components/table-core/DataTableColumnManager";
+import {
+  getDataTableCellPadding,
+  getDataTableHeaderDividerInset,
+  getDataTableShellPadding,
+} from "components/table-core/dataTableSizing";
+import type { DataTableProps } from "components/table-core/types";
+import { useDataTable } from "components/table-core/useDataTable";
+import {
+  type ResolvedBodyCell,
+  useDataTableBodySpans,
+} from "components/table-core/useDataTableBodySpans";
+import { useDataTableColumnGrouping } from "components/table-core/useDataTableColumnGrouping";
+import { useDataTablePinnedStyles } from "components/table-core/useDataTablePinnedStyles";
+import { useDataTableRowGrouping } from "components/table-core/useDataTableRowGrouping";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
@@ -22,35 +50,6 @@ import { toCssSize } from "helpers/css-helpers";
 import { If } from "helpers/nothing";
 import React from "react";
 import { styled } from "styled-components";
-
-import type {
-  GroupedBodyEntry,
-  HeaderCellDescriptor,
-  RenderedColumn,
-} from "./dataTable.shared";
-import {
-  getColumnId,
-  getDefaultGroupLabel,
-  getResolvedColumnWidth,
-  getTextAlign,
-  isActionsColumn,
-} from "./dataTable.shared";
-import { DataTableAdvancedFilters } from "./DataTableAdvancedFilters";
-import { DataTableColumnManager } from "./DataTableColumnManager";
-import {
-  getDataTableCellPadding,
-  getDataTableHeaderDividerInset,
-  getDataTableShellPadding,
-} from "./dataTableSizing";
-import type { DataTableProps } from "./types";
-import { useDataTable } from "./useDataTable";
-import {
-  type ResolvedBodyCell,
-  useDataTableBodySpans,
-} from "./useDataTableBodySpans";
-import { useDataTableColumnGrouping } from "./useDataTableColumnGrouping";
-import { useDataTablePinnedStyles } from "./useDataTablePinnedStyles";
-import { useDataTableRowGrouping } from "./useDataTableRowGrouping";
 
 const TableFrame = styled.div<{
   $responsive: boolean;
