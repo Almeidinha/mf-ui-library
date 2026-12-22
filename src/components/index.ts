@@ -53,6 +53,7 @@ export * from "./popover";
 export * from "./kbd";
 export * from "./command-palette";
 export * from "./combobox";
+export * from "./context-menu";
 export * from "./copy-button";
 export * from "./form-field";
 export * from "./file-upload";

@@ -72,6 +72,11 @@
       "import": "./dist/command-palette.mjs",
       "require": "./dist/command-palette.js"
     },
+    "./context-menu": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/context-menu.mjs",
+      "require": "./dist/context-menu.js"
+    },
     "./copy-button": {
       "types": "./dist/index.d.ts",
       "import": "./dist/copy-button.mjs",
