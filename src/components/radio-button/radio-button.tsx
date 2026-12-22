@@ -106,7 +106,7 @@ const Label = styled.label<{ $disabled: boolean }>`
 `;
 
 const LabelText = styled.span`
-  margin-left: ${Margin.xs};
+  margin-inline-start: ${Margin.xs};
 `;
 
 export type RadioButtonProps = Omit<

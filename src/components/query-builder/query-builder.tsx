@@ -98,7 +98,7 @@ const GroupPanel = styled.div<{ $depth: number }>`
   ${({ $depth }) =>
     $depth > 0
       ? css`
-          margin-left: ${Padding.m};
+          margin-inline-start: ${Padding.m};
         `
       : ""}
 `;
@@ -134,7 +134,7 @@ const ChildrenList = styled.div`
 const ConjunctionChip = styled.span`
   ${TypographyStyles.Caption};
   align-self: flex-start;
-  margin-left: ${Padding.xs};
+  margin-inline-start: ${Padding.xs};
   padding: 0 ${Padding.xxs};
   border-radius: ${Radii.sm};
   background: ${Surface.Neutral.Muted};

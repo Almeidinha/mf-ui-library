@@ -87,12 +87,12 @@ export const HTMLInput = styled.input.withConfig({
 `;
 
 const PrefixFrame = styled(Label)`
-  margin-right: ${Margin.xs};
+  margin-inline-end: ${Margin.xs};
   align-self: center;
 `;
 
 const SuffixFrame = styled(Label)`
-  margin-left: ${Margin.xs};
+  margin-inline-start: ${Margin.xs};
   align-self: center;
 `;
 
@@ -145,14 +145,14 @@ const InputFrame = styled.label.withConfig({
 `;
 
 const ControlsFrame = styled(Flex).attrs({ align: "center" })`
-  margin-left: ${Margin.s};
+  margin-inline-start: ${Margin.s};
 `;
 
 const InputLabel = styled(Label)<{ $labelPosition?: string }>`
   ${({ $labelPosition }) =>
     $labelPosition === labelPositionType.SIDE &&
     css`
-      margin-right: ${Padding.xs};
+      margin-inline-end: ${Padding.xs};
       flex: 0 0 auto;
     `}
 `;

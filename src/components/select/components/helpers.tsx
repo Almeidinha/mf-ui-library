@@ -14,7 +14,7 @@ export {
 export const EmptyOptionItem = styled(OptionItem)<{
   $menuPosition?: "top" | "bottom";
 }>`
-  padding-left: ${Padding.xs};
+  padding-inline-start: ${Padding.xs};
   border: 1px solid ${Borders.Default.Muted};
   background-color: ${Surface.Default.Default};
   position: absolute;

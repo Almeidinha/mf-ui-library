@@ -265,7 +265,7 @@ export const GroupToggleButton = styled.button`
   border: 0;
   background: transparent;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 `;
 
 export const ActionMenuRoot = styled.div`

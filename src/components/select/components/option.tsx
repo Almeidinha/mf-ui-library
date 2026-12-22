@@ -18,7 +18,7 @@ export type OptionComponentProps<T> = {
 };
 
 const ValueLabel = styled(Label)`
-  padding-left: ${Padding.xs};
+  padding-inline-start: ${Padding.xs};
 `;
 
 const OptionComponentImpl = <T,>({

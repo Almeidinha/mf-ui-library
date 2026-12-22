@@ -5,7 +5,7 @@ import {
   Title,
 } from "@storybook/addon-docs/blocks";
 import type { Preview } from "@storybook/react-vite";
-import { createElement, Fragment } from "react";
+import { createElement, Fragment, ReactNode, useEffect } from "react";
 import { createGlobalStyle } from "styled-components";
 
 import { resolveTheme, ThemeProvider } from "../src/theme/theme";
@@ -22,9 +22,46 @@ const DocsStoryBlockStyles = createGlobalStyle<{
   }
 `;
 
+function DirectionDecorator({
+  direction,
+  children,
+}: {
+  direction: "ltr" | "rtl";
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.getAttribute("dir");
+
+    root.setAttribute("dir", direction);
+
+    return () => {
+      if (previous) {
+        root.setAttribute("dir", previous);
+      } else {
+        root.removeAttribute("dir");
+      }
+    };
+  }, [direction]);
+
+  return createElement(Fragment, null, children);
+}
+
 const preview: Preview = {
   tags: ["autodocs"],
   globalTypes: {
+    direction: {
+      name: "Direction",
+      description: "Writing direction",
+      defaultValue: "ltr",
+      toolbar: {
+        icon: "mirror",
+        items: [
+          { value: "ltr", title: "LTR" },
+          { value: "rtl", title: "RTL" },
+        ],
+      },
+    },
     themeMode: {
       name: "Theme",
       description: "Global theme mode",
@@ -45,6 +82,14 @@ const preview: Preview = {
         ThemeProvider,
         { theme: resolveTheme(themeMode) },
         createElement(DocsStoryBlockStyles, { $themeMode: themeMode }),
+        createElement(Story),
+      );
+    },
+    (Story, context) => {
+      const direction = context.globals.direction === "rtl" ? "rtl" : "ltr";
+      return createElement(
+        DirectionDecorator,
+        { direction },
         createElement(Story),
       );
     },

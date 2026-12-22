@@ -561,14 +561,14 @@ describe("DataTable cell spans", () => {
     const revenueStyles = getComputedStyle(revenueCell as HTMLTableCellElement);
     const noteStyles = getComputedStyle(noteCell as HTMLTableCellElement);
 
-    expect(revenueStyles.borderRightWidth).toBe("1px");
-    expect(revenueStyles.borderRightStyle).toBe("solid");
-    expect(revenueStyles.borderRightColor).toBe(Borders.Default.Muted);
+    expect(revenueStyles.borderInlineEndWidth).toBe("1px");
+    expect(revenueStyles.borderInlineEndStyle).toBe("solid");
+    expect(revenueStyles.borderInlineEndColor).toBe(Borders.Default.Muted);
     expect(revenueStyles.borderBottomWidth).toBe("1px");
     expect(revenueStyles.borderBottomStyle).toBe("solid");
     expect(revenueStyles.borderBottomColor).toBe(Borders.Default.Muted);
 
-    expect(noteStyles.borderRightStyle).toBe("none");
+    expect(noteStyles.borderInlineEndStyle).toBe("none");
     expect(noteStyles.borderBottomWidth).toBe("1px");
     expect(noteStyles.borderBottomStyle).toBe("solid");
     expect(noteStyles.borderBottomColor).toBe(Borders.Default.Muted);

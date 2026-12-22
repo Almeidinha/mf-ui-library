@@ -107,7 +107,7 @@ const drawerBaseStyles = css<{ $width: string }>`
   display: flex;
   flex-direction: column;
   border: none;
-  border-left: 1px solid ${Borders.Default.Default};
+  border-inline-start: 1px solid ${Borders.Default.Default};
   width: ${({ $width }) => $width};
 `;
 
@@ -142,8 +142,8 @@ const InlineDrawer = styled.aside<{
   height: stretch;
   width: ${({ $width }) => $width};
   max-width: min(100%, ${({ $width }) => $width});
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
   overflow: hidden;
   z-index: 10;
   transform: translateY(0);

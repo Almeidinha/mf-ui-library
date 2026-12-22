@@ -61,7 +61,7 @@ const AlertFooter = styled.footer`
 `;
 
 const Content = styled(Body)`
-  padding-left: ${Padding.xs};
+  padding-inline-start: ${Padding.xs};
   flex: 1;
   overflow: auto;
 `;
@@ -69,7 +69,7 @@ const Content = styled(Body)`
 const CloseButton = styled.button`
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   border-radius: ${Radii.xs};
   background: none;
   border: none;

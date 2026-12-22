@@ -32,7 +32,7 @@ const ItemWrapper = styled(Flex)<{
 }>`
   align-items: center;
   padding: ${Padding.xxs};
-  padding-left: ${({ $level }) => 24 * ($level - 1)}px;
+  padding-inline-start: ${({ $level }) => 24 * ($level - 1)}px;
   border-radius: ${Radii.sm};
   background: ${({ $focused }) =>
     $focused ? Surface.Selected.Default : "transparent"};
@@ -57,7 +57,7 @@ const ItemWrapper = styled(Flex)<{
 const ItemMain = styled.div`
   display: flex;
   align-items: center;
-  padding-left: ${Padding.xxs};
+  padding-inline-start: ${Padding.xxs};
   gap: 8px;
   flex: 1;
   min-width: 0;
@@ -96,7 +96,7 @@ const CollapseButton = styled(Button)`
 
 const HelpfulMessage = styled(Label)<{ $level: number }>`
   display: block;
-  margin-left: ${({ $level }) => $level * 24}px;
+  margin-inline-start: ${({ $level }) => $level * 24}px;
   user-select: none;
 `;
 

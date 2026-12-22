@@ -99,7 +99,7 @@ const ValueWrapper = styled(Flex)<{
   $iconPosition?: string;
 }>`
   width: 100%;
-  padding-right: ${Padding.xs};
+  padding-inline-end: ${Padding.xs};
   display: ${({ $label, $labelPosition }) =>
     isDefined($label) &&
     !isEmpty($label) &&
@@ -112,7 +112,7 @@ const ValueWrapper = styled(Flex)<{
 `;
 
 const ValueLabel = styled(Label)<{ $labelPosition: string | undefined }>`
-  padding-left: ${Padding.s};
+  padding-inline-start: ${Padding.s};
   margin-bottom: ${({ $labelPosition }) =>
     $labelPosition === labelPositionType.TOP ? Margin.xxs : Margin.none};
   display: flex;
@@ -128,7 +128,7 @@ const ValueLabel = styled(Label)<{ $labelPosition: string | undefined }>`
 `;
 
 const ValueLeft = styled(Flex)<{ $multi?: boolean; $hasValue?: boolean }>`
-  padding-left: ${Padding.s};
+  padding-inline-start: ${Padding.s};
   width: 100%;
   flex-wrap: ${({ $multi, $hasValue }) =>
     is($multi) && is($hasValue) ? "wrap" : "nowrap"};
@@ -141,11 +141,11 @@ const ValueLeft = styled(Flex)<{ $multi?: boolean; $hasValue?: boolean }>`
 `;
 
 const ValueRight = styled(Flex)<{ $iconPosition?: "left" | "right" }>`
-  padding-right: ${({ $iconPosition }) =>
+  padding-inline-end: ${({ $iconPosition }) =>
     is($iconPosition !== iconPositionType.LEFT)
       ? `${Padding.xs}`
       : `${Padding.none}`};
-  padding-left: ${({ $iconPosition }) =>
+  padding-inline-start: ${({ $iconPosition }) =>
     is($iconPosition === iconPositionType.LEFT)
       ? `${Padding.xs}`
       : `${Padding.none}`};
@@ -164,7 +164,7 @@ const ClearButton = styled(Button).attrs<{ plain?: boolean; subtle?: boolean }>(
   },
 )`
   padding: ${Padding.none};
-  margin-right: ${Margin.none};
+  margin-inline-end: ${Margin.none};
   gap: 0;
   &:focus {
     outline: none;
@@ -190,11 +190,11 @@ const ErrorMessage = styled.div<{ $visible?: boolean }>`
 
 const SearchSpan = styled.span<{ $canSearch: boolean }>`
   min-width: 1px;
-  margin-left: -1px;
+  margin-inline-start: -1px;
   user-select: text;
   opacity: ${({ $canSearch }) => (is($canSearch) ? 1 : 0)};
   position: ${({ $canSearch }) => (is($canSearch) ? "relative" : "absolute")};
-  left: ${({ $canSearch }) => (is($canSearch) ? "1px" : "0")};
+  inset-inline-start: ${({ $canSearch }) => (is($canSearch) ? "1px" : "0")};
   outline: none;
   font-family: Inter;
   font-weight: 400;

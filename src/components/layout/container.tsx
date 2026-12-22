@@ -58,19 +58,19 @@ const ContainerRoot = styled(SystemRoot).withConfig({
 }>`
   width: 100%;
   box-sizing: border-box;
-  margin-left: auto;
-  margin-right: auto;
+  margin-inline-start: auto;
+  margin-inline-end: auto;
 
   ${({ $disableGutters }) =>
     $disableGutters
-      ? "padding-left: 0; padding-right: 0;"
+      ? "padding-inline-start: 0; padding-inline-end: 0;"
       : `
-          padding-left: 16px;
-          padding-right: 16px;
+          padding-inline-start: 16px;
+          padding-inline-end: 16px;
 
           ${breakpoints.up("sm")} {
-            padding-left: 24px;
-            padding-right: 24px;
+            padding-inline-start: 24px;
+            padding-inline-end: 24px;
           }
         `}
 

@@ -11,7 +11,7 @@ import { styled } from "styled-components";
 
 const HelpMessage = styled(Label)`
   margin-top: ${Margin.xxs};
-  margin-left: ${Margin.xl};
+  margin-inline-start: ${Margin.xl};
   user-select: none;
 `;
 

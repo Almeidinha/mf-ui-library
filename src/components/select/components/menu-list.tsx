@@ -58,7 +58,7 @@ const MenuRow = styled(Flex).attrs({ justify: "space-between" })<{
   $active?: boolean;
 }>`
   border: none;
-  text-align: left;
+  text-align: start;
   padding: ${Padding.s};
   margin: ${Margin.none} ${Margin.xxs};
   background-color: ${({ $active }) =>
@@ -67,7 +67,7 @@ const MenuRow = styled(Flex).attrs({ justify: "space-between" })<{
 
   i:first-child {
     align-self: start;
-    margin-right: ${Margin.s};
+    margin-inline-end: ${Margin.s};
   }
   i:last-child {
     align-self: center;
@@ -104,7 +104,7 @@ const TitleRow = styled(Heading4)`
   border-bottom: 1px solid ${Borders.Default.Muted};
   display: flex;
   align-items: center;
-  padding-left: ${Padding.s};
+  padding-inline-start: ${Padding.s};
 `;
 
 type RowProps<T> = Omit<MenuComponentProps<T>, "onSelect" | "open"> & {

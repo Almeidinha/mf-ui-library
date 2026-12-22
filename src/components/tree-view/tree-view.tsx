@@ -37,7 +37,7 @@ const RootTree = styled.ol`
   flex-direction: column;
   gap: 8px;
   margin: ${Margin.none};
-  padding-left: ${Padding.none};
+  padding-inline-start: ${Padding.none};
   list-style: none;
 `;
 

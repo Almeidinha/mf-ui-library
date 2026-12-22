@@ -60,8 +60,7 @@ const MobileRoot = styled(Flex)<{
       : $position === "fixed"
         ? css`
             position: fixed;
-            left: 0;
-            right: 0;
+            inset-inline: 0;
             bottom: 0;
             z-index: 1000;
           `

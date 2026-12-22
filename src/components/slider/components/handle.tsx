@@ -14,7 +14,7 @@ type GetHandleProps = (id: string) => HTMLAttributes<HTMLDivElement>;
 
 const HandleContainer = styled.div<{ $left: number; $thumbHeight: number }>`
   background-color: ${Actions.Primary.Default};
-  margin-left: ${({ $thumbHeight }) => `${$thumbHeight / -2}px`};
+  margin-inline-start: ${({ $thumbHeight }) => `${$thumbHeight / -2}px`};
   margin-top: ${({ $thumbHeight }) => `${($thumbHeight - 4) / -2}px`};
   width: ${({ $thumbHeight }) => $thumbHeight}px;
   height: ${({ $thumbHeight }) => $thumbHeight}px;

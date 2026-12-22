@@ -48,7 +48,7 @@ const Root = styled.div`
 const Panel = styled.div`
   position: absolute;
   top: calc(100% + 4px);
-  right: 0;
+  inset-inline-end: 0;
   width: min(560px, calc(100vw - 32px));
   border: 1px solid ${Borders.Default.Default};
   border-radius: ${Radii.lg};

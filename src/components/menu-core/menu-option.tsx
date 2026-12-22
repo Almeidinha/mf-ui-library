@@ -11,12 +11,12 @@ import { getOptionState } from "./option-state";
 import { MenuLabelComponent, MenuOptionData } from "./types";
 
 const ValueLabel = styled(Label)`
-  padding-left: ${Padding.xs};
+  padding-inline-start: ${Padding.xs};
 `;
 
 const ParentLabel = styled.div`
   ${TypographyStyles.Label};
-  text-align: left;
+  text-align: start;
   width: 100%;
   font-weight: 700;
 `;

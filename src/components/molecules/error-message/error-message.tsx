@@ -12,7 +12,7 @@ const ErrorMessageWrapper = styled(Flex)`
     fill: ${Icons.Critical};
   }
   div {
-    margin-left: ${Margin.xs};
+    margin-inline-start: ${Margin.xs};
     color: ${TextColors.Critical};
   }
 `;

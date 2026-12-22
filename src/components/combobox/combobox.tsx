@@ -84,7 +84,7 @@ const MenuPanel = styled.div<{ $inline: boolean; $maxHeight: number }>`
       ? `
         position: absolute;
         top: calc(100% + 4px);
-        left: 0;
+        inset-inline-start: 0;
         width: 100%;
       `
       : `

@@ -180,7 +180,7 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
             type="option"
             active={isActive}
             {...currentOption}
-            style={{ paddingLeft: 8 }}
+            style={{ paddingInlineStart: 8 }}
           >
             <Flex>
               {currentOption.icon}

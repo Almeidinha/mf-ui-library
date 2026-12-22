@@ -140,13 +140,13 @@ const ItemRoot = styled.div<{ $hasDivider: boolean }>`
   }
 
   &:has([data-slot="accordion-header"]:focus-visible):first-child {
-    border-top-right-radius: 6px;
-    border-top-left-radius: 6px;
+    border-start-end-radius: 6px;
+    border-start-start-radius: 6px;
   }
 
   &:has([data-slot="accordion-header"]:focus-visible):last-child {
-    border-bottom-right-radius: 6px;
-    border-bottom-left-radius: 6px;
+    border-end-end-radius: 6px;
+    border-end-start-radius: 6px;
   }
 `;
 
@@ -165,7 +165,7 @@ const HeaderButton = styled.button.attrs<{
   border: 0;
   background: transparent;
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
 
   ${({ $iconPosition }) =>

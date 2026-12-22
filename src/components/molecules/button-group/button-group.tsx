@@ -42,7 +42,7 @@ const GroupItem = styled.div<{
     $orientation === "horizontal"
       ? css`
           &:not(:first-child) {
-            margin-left: ${$outlined ? "0" : "-1px"};
+            margin-inline-start: ${$outlined ? "0" : "-1px"};
           }
         `
       : css`
@@ -94,8 +94,8 @@ const GroupItem = styled.div<{
     $orientation === "horizontal"
       ? css`
           &:first-child > * {
-            border-top-right-radius: 0;
-            border-bottom-right-radius: 0;
+            border-start-end-radius: 0;
+            border-end-end-radius: 0;
           }
 
           &:not(:first-child):not(:last-child) > * {
@@ -103,8 +103,8 @@ const GroupItem = styled.div<{
           }
 
           &:last-child > * {
-            border-top-left-radius: 0;
-            border-bottom-left-radius: 0;
+            border-start-start-radius: 0;
+            border-end-start-radius: 0;
           }
 
           &:only-child > * {
@@ -113,8 +113,8 @@ const GroupItem = styled.div<{
         `
       : css`
           &:first-child > * {
-            border-bottom-left-radius: 0;
-            border-bottom-right-radius: 0;
+            border-end-start-radius: 0;
+            border-end-end-radius: 0;
           }
 
           &:not(:first-child):not(:last-child) > * {
@@ -122,8 +122,8 @@ const GroupItem = styled.div<{
           }
 
           &:last-child > * {
-            border-top-left-radius: 0;
-            border-top-right-radius: 0;
+            border-start-start-radius: 0;
+            border-start-end-radius: 0;
           }
 
           &:only-child > * {

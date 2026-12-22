@@ -22,10 +22,10 @@ describe("Layout primitives", () => {
     render(<Container disableGutters>Container content</Container>);
 
     expect(screen.getByText("Container content")).toHaveStyle({
-      paddingLeft: "0px",
-      paddingRight: "0px",
-      marginLeft: "auto",
-      marginRight: "auto",
+      paddingInlineStart: "0px",
+      paddingInlineEnd: "0px",
+      marginInlineStart: "auto",
+      marginInlineEnd: "auto",
       width: "100%",
     });
   });

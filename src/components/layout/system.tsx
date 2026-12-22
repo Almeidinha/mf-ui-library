@@ -241,13 +241,13 @@ function getPropertyAliases(property: string) {
     case "mt":
       return ["margin-top"];
     case "mr":
-      return ["margin-right"];
+      return ["margin-inline-end"];
     case "mb":
       return ["margin-bottom"];
     case "ml":
-      return ["margin-left"];
+      return ["margin-inline-start"];
     case "mx":
-      return ["margin-left", "margin-right"];
+      return ["margin-inline-start", "margin-inline-end"];
     case "my":
       return ["margin-top", "margin-bottom"];
     case "p":
@@ -255,13 +255,13 @@ function getPropertyAliases(property: string) {
     case "pt":
       return ["padding-top"];
     case "pr":
-      return ["padding-right"];
+      return ["padding-inline-end"];
     case "pb":
       return ["padding-bottom"];
     case "pl":
-      return ["padding-left"];
+      return ["padding-inline-start"];
     case "px":
-      return ["padding-left", "padding-right"];
+      return ["padding-inline-start", "padding-inline-end"];
     case "py":
       return ["padding-top", "padding-bottom"];
     default:

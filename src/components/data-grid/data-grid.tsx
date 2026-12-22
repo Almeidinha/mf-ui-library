@@ -485,7 +485,7 @@ export function DataGrid<T extends Record<string, unknown>>(
           tabIndex={cellSelection ? -1 : undefined}
           aria-label={getDefaultGroupLabel(entry.value)}
           onClick={() => toggleGroup(entry.key)}
-          style={{ paddingLeft: entry.depth * 16 }}
+          style={{ paddingInlineStart: entry.depth * 16 }}
         >
           <TransformIconWrapper
             $rotate={!entry.collapsed}

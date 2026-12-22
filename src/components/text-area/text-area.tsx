@@ -60,7 +60,7 @@ const LabelFrame = styled(Label).attrs({ as: "label" })`
   ${TypographyStyles.Label};
   position: absolute;
   top: ${Padding.s};
-  left: ${Padding.m};
+  inset-inline-start: ${Padding.m};
   line-height: 16px;
   pointer-events: none;
 `;

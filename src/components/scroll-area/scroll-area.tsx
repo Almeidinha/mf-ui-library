@@ -95,7 +95,7 @@ const Viewport = styled.div<{
     !$overlayScrollbar &&
     $hasVerticalScrollbar &&
     css`
-      padding-right: ${$scrollbarSize + 8}px;
+      padding-inline-end: ${$scrollbarSize + 8}px;
     `}
 
   ${({ $overlayScrollbar, $hasHorizontalScrollbar, $scrollbarSize }) =>

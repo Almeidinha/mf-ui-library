@@ -147,15 +147,15 @@ export const Table = styled.table<{
     if ($cellBorders === "all") {
       return css`
         thead th:not(:last-child) {
-          border-right-width: 1px;
-          border-right-style: solid;
-          border-right-color: ${Borders.Default.Muted};
+          border-inline-end-width: 1px;
+          border-inline-end-style: solid;
+          border-inline-end-color: ${Borders.Default.Muted};
         }
 
         tbody td {
-          border-right-width: 1px;
-          border-right-style: solid;
-          border-right-color: ${Borders.Default.Muted};
+          border-inline-end-width: 1px;
+          border-inline-end-style: solid;
+          border-inline-end-color: ${Borders.Default.Muted};
           border-bottom-width: 1px;
           border-bottom-style: solid;
           border-bottom-color: ${Borders.Default.Muted};
@@ -164,9 +164,9 @@ export const Table = styled.table<{
 
         tbody td:last-child,
         tbody td[style*="position: sticky"][style*="right: 0px"] {
-          border-right-width: 0;
-          border-right-style: none;
-          border-right-color: transparent;
+          border-inline-end-width: 0;
+          border-inline-end-style: none;
+          border-inline-end-color: transparent;
         }
 
         tbody tr:last-child td {
@@ -223,7 +223,7 @@ export const TableHeaderFrame = styled.th.attrs({ scope: "col" })<{
   $bordered?: boolean;
   $dividerRight?: boolean;
 }>`
-  text-align: left;
+  text-align: start;
   padding: var(--data-table-cell-padding, ${Padding.m});
   position: relative;
   border-top: ${({ $bordered = true }) =>
@@ -304,7 +304,7 @@ const Menu = styled(SimpleMenu)`
   width: max-content;
   position: absolute;
   top: calc(100% + 4px);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 31;
 `;
 

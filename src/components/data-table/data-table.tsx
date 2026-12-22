@@ -114,7 +114,7 @@ const GroupToggleButton = styled.button`
   border: 0;
   background: transparent;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 `;
 
 type DataTableCssVariables = React.CSSProperties & {
@@ -482,7 +482,7 @@ export function DataTable<T extends Record<string, unknown>>(
           type="button"
           aria-label={getDefaultGroupLabel(entry.value)}
           onClick={() => toggleGroup(entry.key)}
-          style={{ paddingLeft: entry.depth * 16 }}
+          style={{ paddingInlineStart: entry.depth * 16 }}
         >
           {entry.collapsed ? (
             <IconMinor.ChevronRightSolid />

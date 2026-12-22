@@ -7,7 +7,7 @@ import React from "react";
 import { styled } from "styled-components";
 
 const Text = styled(Label)`
-  margin-left: ${Margin.xs};
+  margin-inline-start: ${Margin.xs};
   user-select: none;
   flex: 1;
 `;

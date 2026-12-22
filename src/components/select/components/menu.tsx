@@ -31,7 +31,7 @@ import { MenuRow, MenuRowWithMultiLevels } from "./menu-row";
 const MenuPanel = styled.div`
   position: absolute;
   width: 100%;
-  left: 0;
+  inset-inline-start: 0;
 `;
 
 const MENU_BOTTOM_SPACER = 4;

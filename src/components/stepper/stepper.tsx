@@ -178,7 +178,7 @@ const AlternativeIconWrap = styled(Flex)`
 const VerticalVisual = styled(Flex)`
   align-items: center;
   flex-shrink: 0;
-  margin-right: 12px;
+  margin-inline-end: 12px;
 `;
 
 const IconCircle = styled.div<{
@@ -263,7 +263,7 @@ const LabelBlock = styled(Flex)<{
         `
       : css`
           align-items: flex-start;
-          text-align: left;
+          text-align: start;
           padding-bottom: 16px;
         `}
 `;
@@ -290,7 +290,7 @@ const Description = styled.span`
 `;
 
 const VerticalContent = styled.div`
-  margin-left: 44px;
+  margin-inline-start: 44px;
   margin-top: -4px;
   padding: 0 0 20px 0;
 `;

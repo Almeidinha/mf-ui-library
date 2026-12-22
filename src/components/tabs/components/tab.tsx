@@ -44,8 +44,8 @@ const TabFrame = styled.div<{
 
         ${!$secondary &&
         css`
-          border-top-left-radius: 6px;
-          border-top-right-radius: 6px;
+          border-start-start-radius: 6px;
+          border-start-end-radius: 6px;
         `}
       }
     `}
@@ -114,7 +114,7 @@ export const Tab = forwardRef<HTMLDivElement, TabProps>((props, ref) => {
       $disabled={disabled}
     >
       {isDefined(Prefix) ? (
-        <Prefix style={{ marginRight: Margin.xs }} />
+        <Prefix style={{ marginInlineEnd: Margin.xs }} />
       ) : (
         <Nothing />
       )}

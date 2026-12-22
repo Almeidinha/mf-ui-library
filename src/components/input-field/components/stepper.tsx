@@ -29,16 +29,16 @@ const ButtonBox = styled(Flex).attrs({
 const TriangleUp = styled.div`
   width: 0px;
   height: 0px;
-  border-left: 3.5px solid transparent;
-  border-right: 3.5px solid transparent;
+  border-inline-start: 3.5px solid transparent;
+  border-inline-end: 3.5px solid transparent;
   border-bottom: 3.5px solid ${Icons.Default};
 `;
 
 const TriangleDown = styled.div`
   width: 0px;
   height: 0px;
-  border-left: 3.5px solid transparent;
-  border-right: 3.5px solid transparent;
+  border-inline-start: 3.5px solid transparent;
+  border-inline-end: 3.5px solid transparent;
   border-top: 3.5px solid ${Icons.Default};
 `;
 

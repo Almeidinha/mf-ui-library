@@ -42,11 +42,17 @@ export function computeAnchoredPosition(args: {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
 
+  const isRtl =
+    typeof window !== "undefined" &&
+    window.getComputedStyle(anchorEl).direction === "rtl";
+
   let left = 0;
   let top = 0;
 
-  const startLeft = a.left;
-  const endLeft = a.right - panelWidth;
+  // "start"/"end" placements follow the writing direction; left/right stay
+  // physical because their names are physical.
+  const startLeft = isRtl ? a.right - panelWidth : a.left;
+  const endLeft = isRtl ? a.left : a.right - panelWidth;
 
   const belowTop = a.bottom + offset;
   const aboveTop = a.top - offset - (panelHeight ?? 0);

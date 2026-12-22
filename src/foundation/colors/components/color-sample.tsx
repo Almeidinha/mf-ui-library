@@ -34,7 +34,7 @@ const RectangularColorSample = styled(ColorSample)`
 const SquareColorSample = styled(ColorSample)`
   width: 40px;
   flex-shrink: 0;
-  margin-right: ${Margin.s};
+  margin-inline-end: ${Margin.s};
   border-radius: ${Radii.md};
 
   ${({ border, color }) =>
@@ -71,7 +71,7 @@ export const ColorRectangle: FC<IColorRectangleProps> = ({
 
 const ColorFrame = styled(Flex)`
   margin-bottom: ${Margin.l};
-  margin-right: ${Margin.xxl};
+  margin-inline-end: ${Margin.xxl};
 `;
 
 const Details = styled(Flex)`

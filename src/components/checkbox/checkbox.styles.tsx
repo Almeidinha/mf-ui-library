@@ -52,7 +52,7 @@ export const StyledCheckbox = styled.input.withConfig({
     background-repeat: no-repeat;
     width: 16px;
     height: 16px;
-    left: 3px;
+    inset-inline-start: 3px;
     top: 4px;
   }
 
@@ -63,7 +63,7 @@ export const StyledCheckbox = styled.input.withConfig({
     background-repeat: no-repeat;
     width: 14px;
     height: 16px;
-    left: 4px;
+    inset-inline-start: 4px;
     top: 8px;
   }
 

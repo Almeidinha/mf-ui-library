@@ -30,7 +30,7 @@ const TabList = styled(Flex)`
 
 const TabListSecondary = styled(TabList)`
   ${Tab} {
-    margin-right: ${Margin.xs};
+    margin-inline-end: ${Margin.xs};
   }
 `;
 

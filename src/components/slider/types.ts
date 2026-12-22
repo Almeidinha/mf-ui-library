@@ -16,9 +16,9 @@ export const FieldContainer = styled.div<{ $align: FieldAlign }>`
   ${({ $align }) =>
     $align === "right"
       ? css`
-          margin-right: auto;
+          margin-inline-end: auto;
         `
       : css`
-          margin-left: auto;
+          margin-inline-start: auto;
         `}
 `;

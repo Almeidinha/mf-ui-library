@@ -20,7 +20,7 @@ type OptionMultiLevelComponentProps<T> = {
 };
 
 const ValueLabel = styled(Label)`
-  padding-left: ${Padding.xs};
+  padding-inline-start: ${Padding.xs};
 `;
 
 const OptionMultiLevelComponentImp = <T,>({

@@ -36,7 +36,7 @@ const Image = styled.img`
 `;
 
 const FullName = styled(Label)`
-  margin-left: ${Margin.xs};
+  margin-inline-start: ${Margin.xs};
 `;
 interface IAvatarProps {
   name: string;

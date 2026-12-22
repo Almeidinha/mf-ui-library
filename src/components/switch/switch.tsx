@@ -71,7 +71,7 @@ const Slider = styled.span`
   &::before {
     content: "";
     position: absolute;
-    left: ${Margin.xxxs};
+    inset-inline-start: ${Margin.xxxs};
     bottom: ${Margin.xxxs};
     width: 16px;
     height: 16px;

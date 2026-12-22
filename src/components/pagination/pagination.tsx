@@ -35,8 +35,8 @@ export interface IPaginationProps {
 const PaginationInput = styled(InputNumber)`
   width: 60px;
   border-radius: ${Radii.none};
-  border-left: 0;
-  border-right: 0;
+  border-inline-start: 0;
+  border-inline-end: 0;
 `;
 
 const StaticBox = styled(Flex)`
@@ -50,18 +50,18 @@ const StaticBox = styled(Flex)`
 `;
 
 const LeftInputText = styled(StaticBox)`
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 `;
 
 const RightInputText = styled(StaticBox)`
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 `;
 
 const LeftArrowButton = styled(Button)`
   border-radius: 6px 0px 0px 6px;
-  border-right: 0;
+  border-inline-end: 0;
 `;
 
 const RightArrowButton = styled(Button).attrs({
@@ -79,7 +79,7 @@ const PageSelectorContainer = styled(Select)`
   width: 70px;
   & .select-value {
     border-radius: 6px 0px 0px 6px;
-    border-right: 0;
+    border-inline-end: 0;
   }
 `;
 

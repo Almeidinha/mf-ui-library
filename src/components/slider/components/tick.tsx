@@ -28,7 +28,7 @@ const TickContainer = styled.div<{ $count: number; $percent: number }>`
   position: absolute;
   margin-top: ${Margin.l};
   text-align: center;
-  margin-left: ${({ $count }) => `${-(100 / $count) / 2}%`};
+  margin-inline-start: ${({ $count }) => `${-(100 / $count) / 2}%`};
   width: ${({ $count }) => `${100 / $count}%`};
   left: ${({ $percent }) => `${$percent}%`};
 `;
