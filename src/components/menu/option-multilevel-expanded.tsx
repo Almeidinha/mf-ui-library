@@ -1,11 +1,10 @@
-import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
+import { MenuOption } from "components/menu-core/menu-option";
 import { Slide } from "components/transitions";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { Padding } from "foundation/spacing";
 import { ZIndex } from "foundation/z-index";
-import { If } from "helpers/nothing";
 import { clamp } from "helpers/numbers";
 import { isNilOrEmpty, safeArray } from "helpers/safe-navigation";
 import { useRepositionOnScroll } from "hooks";
@@ -21,9 +20,7 @@ import React, {
 import { createPortal } from "react-dom";
 import { styled } from "styled-components";
 
-import { OptionItem } from "../select/components/helpers";
 import { IOption, SelectLabelComponent } from "../select/types";
-import { getOptionState } from "../select/utils";
 import { ROW_HEIGHT } from "./helper";
 
 type OptionMultiLevelExpandedProps<T> = {
@@ -135,14 +132,6 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
 
   const hasChildren = !isNilOrEmpty(option?.options);
 
-  const onClick = useCallback(() => {
-    if (hasChildren) {
-      onExpand?.(option);
-    } else {
-      onSelect(option.value, option);
-    }
-  }, [hasChildren, option, onExpand, onSelect]);
-
   const updatePosition = useCallback(() => {
     const anchorEl = anchorRef.current;
     if (!anchorEl) {
@@ -177,30 +166,32 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
 
   return (
     <>
-      <OptionItem
-        ref={anchorRef}
-        data-role="option"
-        align="center"
-        $state={getOptionState(active, selected)}
+      <MenuOption
+        rowRef={anchorRef}
+        option={option}
+        active={active}
+        selected={selected}
         height={height}
-        onClick={onClick}
-      >
-        <CustomLabel
-          type="option"
-          active={active}
-          {...option}
-          style={{ paddingLeft: 8 }}
-        >
-          <Flex>
-            {option.icon}
-            {option.label}
-          </Flex>
-        </CustomLabel>
-
-        <If is={hasChildren}>
-          <IconMinor.ChevronRightSolid />
-        </If>
-      </OptionItem>
+        role="menuitem"
+        tabIndex={-1}
+        withExpandIcon
+        renderContent={(currentOption, isActive) => (
+          <CustomLabel
+            type="option"
+            active={isActive}
+            {...currentOption}
+            style={{ paddingLeft: 8 }}
+          >
+            <Flex>
+              {currentOption.icon}
+              {currentOption.label}
+            </Flex>
+          </CustomLabel>
+        )}
+        onSelect={onSelect}
+        onExpand={onExpand}
+        onReturn={onReturn}
+      />
 
       {createPortal(
         <Slide
@@ -210,6 +201,7 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
           unmountOnExit
         >
           <PortalMenuFrame
+            role="menu"
             $top={pos.top}
             $left={pos.left}
             $width={width}

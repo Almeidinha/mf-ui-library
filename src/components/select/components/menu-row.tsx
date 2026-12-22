@@ -50,7 +50,6 @@ const MenuRowWithMultiLevelsInner = <T,>({
     labelComponent,
     selectedIndex,
     rowHeight,
-    search,
     onSelect,
     onExpand,
     onReturn,
@@ -67,7 +66,6 @@ const MenuRowWithMultiLevelsInner = <T,>({
         height={rowHeight}
         active={activeKeys.has(data.getOptionKey(option.value))}
         selected={selectedIndex === index}
-        search={search}
         onSelect={onSelect}
         onExpand={onExpand}
         onReturn={onReturn}

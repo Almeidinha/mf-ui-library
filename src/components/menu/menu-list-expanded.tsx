@@ -1,3 +1,4 @@
+import { useMenuFocus } from "components/menu-core/use-menu-focus";
 import { Borders, Surface } from "foundation/colors";
 import { shadowMd } from "foundation/shadows";
 import { Padding } from "foundation/spacing";
@@ -68,11 +69,18 @@ export const MenuListExpanded = <T,>({
   width,
   menuHeight,
   selectedIndex,
+  open,
+  anchorRef,
+  onClose,
   onExpand,
   onSelect,
   onReturn,
   getOptionKey,
-}: MenuComponentProps<T> & { width?: number }) => {
+}: MenuComponentProps<T> & {
+  width?: number;
+  anchorRef?: React.RefObject<HTMLElement | null>;
+  onClose?: () => void;
+}) => {
   const baseOptions = useMemo(() => safeArray(options), [options]);
 
   const height = useMemo(() => {
@@ -81,6 +89,13 @@ export const MenuListExpanded = <T,>({
   }, [menuHeight, baseOptions.length]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const { handleKeyDown } = useMenuFocus({
+    containerRef,
+    anchorRef,
+    onClose,
+    enabled: open,
+  });
 
   const [expandedKeys, setExpandedKeys] = useState<Set<string>>(
     () => new Set(),
@@ -131,7 +146,12 @@ export const MenuListExpanded = <T,>({
   }, [onReturn]);
 
   return (
-    <MenuListFrame ref={containerRef} height={height}>
+    <MenuListFrame
+      ref={containerRef}
+      height={height}
+      role="menu"
+      onKeyDownCapture={handleKeyDown}
+    >
       {baseOptions.map((opt, index) => (
         <OptionMultiLevelExpandedComponent
           key={getOptionKey(opt.value)}

@@ -17,6 +17,7 @@ export interface IMenuPros {
   placement?: Placement;
   getOptionKey?: (value: unknown) => string;
   anchorRef?: React.RefObject<HTMLElement | null>;
+  onClose?: () => void;
   onSelect?: (item: MenuItem) => void;
   width?: number;
 }
@@ -33,6 +34,7 @@ export const Menu = ({
   items,
   open,
   placement,
+  onClose,
   onSelect,
   width,
 }: IMenuPros) => {
@@ -56,6 +58,7 @@ export const Menu = ({
         getOptionKey={getOptionKey}
         anchorRef={resolvedAnchorRef}
         placement={placement}
+        onClose={onClose}
         onSelect={onSelect}
       />
     </>

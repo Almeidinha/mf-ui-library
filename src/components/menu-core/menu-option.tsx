@@ -1,0 +1,145 @@
+import { IconMinor } from "components/icon";
+import { Label } from "components/typography";
+import { Padding } from "foundation/spacing";
+import { TypographyStyles } from "foundation/typography";
+import { is, isNilOrEmpty } from "helpers/safe-navigation";
+import { CSSProperties, ReactNode, Ref, useCallback } from "react";
+import { styled } from "styled-components";
+
+import { CheckIcon, OptionItem } from "./option-primitives";
+import { getOptionState } from "./option-state";
+import { MenuLabelComponent, MenuOptionData } from "./types";
+
+const ValueLabel = styled(Label)`
+  padding-left: ${Padding.xs};
+`;
+
+const ParentLabel = styled.div`
+  ${TypographyStyles.Label};
+  text-align: left;
+  width: 100%;
+  font-weight: 700;
+`;
+
+export type MenuOptionProps<T, O extends MenuOptionData<T>> = {
+  option: O;
+  active?: boolean;
+  selected?: boolean;
+  height?: number;
+  id?: string;
+  className?: string;
+  /** Ref to the rendered row, e.g. to anchor a submenu. */
+  rowRef?: Ref<HTMLDivElement>;
+  labelComponent?: MenuLabelComponent<T>;
+  labelStyle?: CSSProperties;
+  /** Shows a check mark on the active option. */
+  withCheck?: boolean;
+  /** Shows a chevron on options that have children. */
+  withExpandIcon?: boolean;
+  /** Extra content rendered after the label. */
+  trailing?: ReactNode;
+  /** Replaces the default label rendering. */
+  renderContent?: (option: O, active: boolean) => ReactNode;
+  /** ARIA role of the row. Defaults to `option`. */
+  role?: "option" | "menuitem";
+  tabIndex?: number;
+  onSelect: (value: T, option: O) => void;
+  onExpand?: (option: O) => void;
+  onReturn?: () => void;
+};
+
+/**
+ * One menu/listbox row: state, ARIA, click behavior and the shared label.
+ * Select, Menu and SimpleMenu compose this instead of re-implementing it.
+ */
+export function MenuOption<T, O extends MenuOptionData<T>>({
+  option,
+  active,
+  selected,
+  height,
+  id,
+  className,
+  rowRef,
+  labelComponent,
+  labelStyle,
+  withCheck = false,
+  withExpandIcon = false,
+  trailing,
+  renderContent,
+  role = "option",
+  tabIndex,
+  onSelect,
+  onExpand,
+  onReturn,
+}: MenuOptionProps<T, O>) {
+  const hasChildren = !isNilOrEmpty(option.options as unknown[] | undefined);
+  const isParent = is(option.isParent);
+  const LabelComponent = labelComponent ?? ValueLabel;
+
+  const onClick = useCallback(() => {
+    if (isParent) {
+      onReturn?.();
+      return;
+    }
+
+    if (hasChildren) {
+      onExpand?.(option);
+      return;
+    }
+
+    onSelect(option.value, option);
+  }, [hasChildren, isParent, onExpand, onReturn, onSelect, option]);
+
+  const composedClassName = [
+    "option",
+    className,
+    is(selected) ? "selected" : "",
+    is(active) ? "active" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <OptionItem
+      ref={rowRef}
+      className={composedClassName}
+      data-role="option"
+      id={id}
+      role={role}
+      tabIndex={tabIndex}
+      aria-selected={role === "option" ? is(active) : undefined}
+      aria-disabled={option.disabled || undefined}
+      align="center"
+      $state={getOptionState(active, selected)}
+      height={height}
+      onClick={onClick}
+    >
+      {isParent ? (
+        <>
+          <IconMinor.ChevronLeftSolid />
+          <ParentLabel>{option.label}</ParentLabel>
+        </>
+      ) : (
+        <>
+          {renderContent ? (
+            renderContent(option, is(active))
+          ) : (
+            <LabelComponent
+              type="option"
+              active={is(active)}
+              style={labelStyle}
+              {...option}
+            >
+              {option.label}
+            </LabelComponent>
+          )}
+          {withCheck && is(active) ? <CheckIcon /> : null}
+          {withExpandIcon && hasChildren ? (
+            <IconMinor.ChevronRightSolid />
+          ) : null}
+          {trailing}
+        </>
+      )}
+    </OptionItem>
+  );
+}

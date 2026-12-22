@@ -1,20 +1,18 @@
+import { useMenuFocus } from "components/menu-core/use-menu-focus";
 import { Button } from "components/molecules/button";
+import { AnchoredLayer } from "components/overlay/anchored-layer";
 import { CardFrame } from "components/shared-styled-components";
 import { Radii } from "foundation/radii";
 import { Gap, Margin, Padding } from "foundation/spacing";
-import { useOnClickOutside, useRepositionOnScroll } from "hooks";
+import { useOnClickOutside } from "hooks";
 import {
-  KeyboardEvent,
   ReactNode,
   RefObject,
   useCallback,
-  useEffect,
   useId,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
 import { css, keyframes, styled } from "styled-components";
 
 const grow = keyframes`
@@ -78,8 +76,7 @@ const SimpleMenuFrame = styled(CardFrame)<{
           visibility: visible;
         `
       : css`
-          position: fixed;
-          visibility: hidden;
+          position: relative;
         `}
 
   z-index: ${({ $zIndex }) => $zIndex};
@@ -109,31 +106,6 @@ function toCssSize(value?: number | string, fallback = "240px") {
   return fallback;
 }
 
-function parseWidth(value?: number | string, fallback = 240) {
-  if (typeof value === "number") {
-    return value;
-  }
-
-  if (typeof value === "string") {
-    const parsed = Number.parseFloat(value);
-    return Number.isNaN(parsed) ? fallback : parsed;
-  }
-
-  return fallback;
-}
-
-function getMenuItems(container: HTMLElement | null) {
-  if (!container) {
-    return [];
-  }
-
-  return Array.from(
-    container.querySelectorAll<HTMLElement>(
-      '[role="menuitem"]:not([disabled]):not([aria-disabled="true"])',
-    ),
-  );
-}
-
 export function SimpleMenu({
   children,
   className,
@@ -150,142 +122,12 @@ export function SimpleMenu({
   const menuId = useId();
 
   const resolvedWidth = toCssSize(width);
-  const numericWidth = useMemo(() => parseWidth(width), [width]);
-
-  const updatePosition = useCallback(() => {
-    if (
-      !usePortal ||
-      !open ||
-      !anchorRef?.current ||
-      !frameRef.current ||
-      typeof window === "undefined"
-    ) {
-      return;
-    }
-
-    const frame = frameRef.current;
-    const anchor = anchorRef.current;
-    const rect = anchor.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    const actualWidth = frame.offsetWidth || numericWidth;
-    const estimatedHeight = frame.offsetHeight || 200;
-    const gap = 8;
-
-    const preferBottom = position.startsWith("bottom");
-    const preferEnd = position.endsWith("end");
-
-    const hasRoomBelow =
-      rect.bottom + offset + estimatedHeight <= viewportHeight - gap;
-    const hasRoomAbove = rect.top - offset - estimatedHeight >= gap;
-
-    const verticalPosition = preferBottom
-      ? hasRoomBelow || !hasRoomAbove
-        ? "bottom"
-        : "top"
-      : hasRoomAbove || !hasRoomBelow
-        ? "top"
-        : "bottom";
-
-    let left = preferEnd ? rect.right - actualWidth : rect.left;
-
-    if (left + actualWidth > viewportWidth - gap) {
-      left = viewportWidth - gap - actualWidth;
-    }
-
-    if (left < gap) {
-      left = gap;
-    }
-
-    const top =
-      verticalPosition === "bottom"
-        ? rect.bottom + offset
-        : rect.top - offset - estimatedHeight;
-
-    frame.style.left = `${left}px`;
-    frame.style.top = `${Math.max(gap, top)}px`;
-    frame.style.visibility = "visible";
-  }, [usePortal, open, anchorRef, position, numericWidth, offset]);
-
-  useEffect(() => {
-    if (!usePortal || !open) {
-      return;
-    }
-
-    const raf = requestAnimationFrame(() => {
-      updatePosition();
-
-      const items = getMenuItems(frameRef.current);
-      items[0]?.focus();
-    });
-
-    return () => cancelAnimationFrame(raf);
-  }, [usePortal, open, updatePosition]);
-
-  useRepositionOnScroll({
+  const { handleKeyDown } = useMenuFocus({
+    containerRef: frameRef,
+    anchorRef,
+    onClose,
     enabled: usePortal && open,
-    onReposition: updatePosition,
   });
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const items = getMenuItems(frameRef.current);
-
-    if (items.length === 0) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose?.();
-        anchorRef?.current?.focus?.();
-      }
-      return;
-    }
-
-    const activeIndex = items.findIndex(
-      (item) => item === document.activeElement,
-    );
-
-    switch (event.key) {
-      case "Escape":
-        event.preventDefault();
-        onClose?.();
-        anchorRef?.current?.focus?.();
-        break;
-
-      case "ArrowDown": {
-        event.preventDefault();
-        const nextIndex =
-          activeIndex === -1 ? 0 : (activeIndex + 1) % items.length;
-        items[nextIndex]?.focus();
-        break;
-      }
-
-      case "ArrowUp": {
-        event.preventDefault();
-        const nextIndex =
-          activeIndex === -1
-            ? items.length - 1
-            : (activeIndex - 1 + items.length) % items.length;
-        items[nextIndex]?.focus();
-        break;
-      }
-
-      case "Home":
-        event.preventDefault();
-        items[0]?.focus();
-        break;
-
-      case "End":
-        event.preventDefault();
-        items[items.length - 1]?.focus();
-        break;
-
-      case "Tab":
-        onClose?.();
-        break;
-
-      default:
-        break;
-    }
-  };
 
   const content = (
     <SimpleMenuFrame
@@ -309,11 +151,23 @@ export function SimpleMenu({
     return content;
   }
 
-  if (typeof document === "undefined" || !open) {
+  if (!open) {
     return null;
   }
 
-  return createPortal(content, document.body);
+  return (
+    <AnchoredLayer
+      open={open}
+      disablePortal={false}
+      anchorRef={anchorRef}
+      placement={position}
+      offset={offset}
+      matchAnchorWidth={false}
+      zIndex={zIndex}
+    >
+      {content}
+    </AnchoredLayer>
+  );
 }
 
 export const SimpleMenuItem = styled(Button).attrs({
