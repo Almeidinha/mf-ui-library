@@ -291,6 +291,30 @@ pnpm lint:format   # write
 pnpm format:check  # verify (used in CI)
 ```
 
+## Theming
+
+Wrap the app in `ThemeProvider` to get light/dark tokens as CSS variables. It
+follows the OS setting by default; pass `mode="light" | "dark"` to force one, or
+`mode="system"` explicitly.
+
+Use `createMfUITheme` to override individual tokens without replacing the whole
+theme:
+
+```tsx
+import { ThemeProvider, createMfUITheme } from "@almeidinha/mf-ui/theme";
+
+const brandTheme = createMfUITheme({
+  colors: { primary: "#7c3aed" },
+  semanticColors: { Actions: { Primary: { Default: "#7c3aed" } } },
+});
+
+export const App = () => (
+  <ThemeProvider theme={brandTheme}>
+    <YourApp />
+  </ThemeProvider>
+);
+```
+
 ## Example (using foundation tokens)
 
 ```tsx
