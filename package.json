@@ -187,6 +187,11 @@
       "import": "./dist/molecules.mjs",
       "require": "./dist/molecules.js"
     },
+    "./notification-center": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/notification-center.mjs",
+      "require": "./dist/notification-center.js"
+    },
     "./organisms": {
       "types": "./dist/index.d.ts",
       "import": "./dist/organisms.mjs",

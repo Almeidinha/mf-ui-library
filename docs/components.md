@@ -68,6 +68,7 @@ keep bundles small. Live examples and controls are in
 | `Tabs`, `Accordion` | `tabs`, `accordion` |
 | `Breadcrumbs` | `breadcrumbs` |
 | `Toast` + `useToast` | `toast` |
+| `NotificationCenter` | `notification-center` |
 | `SavedViewsMenu`, `useSavedViews` | `saved-views` |
 | `ScrollArea` | `scroll-area` |
 | `Transition`, `Fade`, `Slide`, `Grow`, `Zoom`, `Collapse` | `transitions` |

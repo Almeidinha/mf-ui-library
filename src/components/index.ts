@@ -11,6 +11,7 @@ export * from "./tag";
 export * from "./timeline";
 export * from "./sparkline";
 export * from "./molecules";
+export * from "./notification-center";
 export * from "./organisms";
 export * from "./card";
 export * from "./alert-banner";
