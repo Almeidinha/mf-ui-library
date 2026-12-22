@@ -55,7 +55,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   render: (args) => (
-    <div style={{ width: 480 }}>
+    <div style={{ width: "100%", maxWidth: 480 }}>
       <FileUpload {...args} />
     </div>
   ),
@@ -68,7 +68,7 @@ export const Multiple: Story = {
     helpText: "Up to 3 files, 1 MB each",
   },
   render: (args) => (
-    <div style={{ width: 480 }}>
+    <div style={{ width: "100%", maxWidth: 480 }}>
       <FileUpload {...args} />
     </div>
   ),
@@ -80,7 +80,7 @@ export const WithErrors: Story = {
     errors: [{ message: "Please upload a CSV file" }],
   },
   render: (args) => (
-    <div style={{ width: 480 }}>
+    <div style={{ width: "100%", maxWidth: 480 }}>
       <FileUpload {...args} />
     </div>
   ),
@@ -91,7 +91,7 @@ export const Disabled: Story = {
     disabled: true,
   },
   render: (args) => (
-    <div style={{ width: 480 }}>
+    <div style={{ width: "100%", maxWidth: 480 }}>
       <FileUpload {...args} />
     </div>
   ),

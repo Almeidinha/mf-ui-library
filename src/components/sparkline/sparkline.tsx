@@ -6,6 +6,8 @@ export type SparklineProps = {
   data: number[];
   width?: number;
   height?: number;
+  /** Stretches the SVG to the container width (the viewBox keeps the shape). */
+  responsive?: boolean;
   color?: string;
   strokeWidth?: number;
   /** Fills the area under the line with a soft gradient. */
@@ -64,6 +66,7 @@ export const Sparkline: FC<SparklineProps> = ({
   data,
   width = 120,
   height = 32,
+  responsive = false,
   color = Actions.Primary.Default,
   strokeWidth = 1.5,
   showArea = false,
@@ -78,9 +81,10 @@ export const Sparkline: FC<SparklineProps> = ({
   return (
     <svg
       className={className}
-      width={width}
+      width={responsive ? "100%" : width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio={responsive ? "none" : undefined}
       role={ariaLabel ? "img" : undefined}
       aria-label={ariaLabel}
       aria-hidden={ariaLabel ? undefined : true}

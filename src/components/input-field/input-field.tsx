@@ -66,6 +66,8 @@ export const HTMLInput = styled.input.withConfig({
   cursor: auto;
   padding: ${Padding.xxs} ${Padding.none};
   width: 100%;
+  /* Native inputs have an intrinsic min width; allow them to shrink. */
+  min-width: 0;
 
   /* Chrome, Safari, Edge, Opera */
   &[type="number"]::-webkit-inner-spin-button,

@@ -51,7 +51,7 @@ type Story = StoryObj<typeof meta>;
 
 export const ButtonsOnly: Story = {
   render: (args) => (
-    <ButtonGroup {...args}>
+    <ButtonGroup {...args} fullWidth>
       <Button>Back</Button>
       <Button primary>Save</Button>
       <Button outline>Preview</Button>
@@ -61,8 +61,8 @@ export const ButtonsOnly: Story = {
 
 export const InputAndButton: Story = {
   render: (args) => (
-    <div style={{ width: 420 }}>
-      <ButtonGroup {...args}>
+    <div style={{ width: "100%", maxWidth: 420 }}>
+      <ButtonGroup {...args} fullWidth>
         <InputField aria-label="Search" placeholder="Search by country" />
         <Button
           primary

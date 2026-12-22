@@ -165,6 +165,7 @@ export const ToastViewport = styled.div.attrs({ role: "region" })<{
   --viewport-padding: ${Padding.l};
 
   position: fixed;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: ${Gap.l};

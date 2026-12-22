@@ -55,6 +55,7 @@ const ChartFrame = styled.div<{ $height: number }>`
   width: 100%;
   height: ${({ $height }) => `${$height}px`};
   min-width: 0;
+  box-sizing: border-box;
   border: 1px solid ${Borders.Default.Default};
   border-radius: ${Radii.xxl};
   background: ${Surface.Default.Default};

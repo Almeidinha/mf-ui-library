@@ -20,6 +20,11 @@ const GroupRoot = styled.div<{
   flex-direction: ${({ $orientation }) =>
     $orientation === "vertical" ? "column" : "row"};
 
+  /* Let inputs and buttons shrink instead of forcing the group wider. */
+  > * {
+    min-width: 0;
+  }
+
   ${({ $fullWidth }) =>
     $fullWidth &&
     css`

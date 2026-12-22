@@ -408,7 +408,8 @@
     "visual:update": "node scripts/visual-tests.mjs --update",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:preview": "vitepress preview docs",
+    "responsive:audit": "node scripts/responsive-audit.mjs"
   },
   "publishConfig": {
     "access": "public"

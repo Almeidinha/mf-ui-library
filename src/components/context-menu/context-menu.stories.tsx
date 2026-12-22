@@ -12,7 +12,9 @@ const TriggerArea = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 320px;
+  width: 100%;
+  max-width: 320px;
+  min-width: 0;
   min-height: 140px;
   padding: ${Padding.l};
   border: 1px dashed ${Borders.Default.Default};

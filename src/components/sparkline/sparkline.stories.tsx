@@ -33,6 +33,7 @@ decorative (\`aria-hidden\`), which is the right default next to a visible value
     height: 32,
     strokeWidth: 1.5,
     showArea: false,
+    responsive: false,
     ariaLabel: "Revenue trend",
   },
   argTypes: {
@@ -64,6 +65,7 @@ export const InsideStatCard: Story = {
           showArea
           width={220}
           height={40}
+          responsive
         />
       }
     />

@@ -110,6 +110,7 @@ export const Primary: Story = {
             width={640}
             height={120}
             showArea
+            responsive
           />
         </Panel>
       </DashboardGrid.Item>
