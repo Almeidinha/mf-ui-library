@@ -6,6 +6,9 @@ export {
 } from "components/table-core/dataTableDataSource";
 export {
   type DataTableAction,
+  type DataTableAdvancedFilter,
+  type DataTableAdvancedFilterConnector,
+  type DataTableAdvancedFilterOperator,
   type DataTableColumn,
   type DataTableColumnVisibility,
   type DataTableDataSource,
