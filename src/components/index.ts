@@ -16,6 +16,8 @@ export * from "./organisms";
 export * from "./card";
 export * from "./alert-banner";
 export * from "./checkbox";
+export * from "./code-block";
+export * from "./list";
 export * from "./color-picker";
 export * from "./radio-button";
 export * from "./resizable-panes";

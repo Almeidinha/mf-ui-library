@@ -23,6 +23,8 @@ keep bundles small. Live examples and controls are in
 | `DashboardGrid` | `dashboard-grid` |
 | `Kbd` | `kbd` |
 | `CopyButton` | `copy-button` |
+| `CodeBlock` | `code-block` |
+| `List` | `list` |
 | `InlineEdit` | `inline-edit` |
 
 ## Forms

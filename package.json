@@ -57,6 +57,11 @@
       "import": "./dist/checkbox.mjs",
       "require": "./dist/checkbox.js"
     },
+    "./code-block": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/code-block.mjs",
+      "require": "./dist/code-block.js"
+    },
     "./color-picker": {
       "types": "./dist/index.d.ts",
       "import": "./dist/color-picker.mjs",
@@ -171,6 +176,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/layout.mjs",
       "require": "./dist/layout.js"
+    },
+    "./list": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/list.mjs",
+      "require": "./dist/list.js"
     },
     "./menu": {
       "types": "./dist/index.d.ts",
