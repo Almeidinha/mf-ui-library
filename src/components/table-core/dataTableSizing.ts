@@ -1,4 +1,5 @@
 import { Padding } from "foundation/spacing";
+import { withDensity } from "helpers/css-helpers";
 
 import type { DataTableSize } from "./types";
 
@@ -25,17 +26,17 @@ const DATA_TABLE_HEADER_DIVIDER_INSET: Record<DataTableSize, string> = {
 export function getDataTableCellPadding(
   size: DataTableSize = DEFAULT_DATA_TABLE_SIZE,
 ) {
-  return DATA_TABLE_CELL_PADDING[size];
+  return withDensity(DATA_TABLE_CELL_PADDING[size]);
 }
 
 export function getDataTableHeaderDividerInset(
   size: DataTableSize = DEFAULT_DATA_TABLE_SIZE,
 ) {
-  return DATA_TABLE_HEADER_DIVIDER_INSET[size];
+  return withDensity(DATA_TABLE_HEADER_DIVIDER_INSET[size]);
 }
 
 export function getDataTableShellPadding(
   size: DataTableSize = DEFAULT_DATA_TABLE_SIZE,
 ) {
-  return DATA_TABLE_SHELL_PADDING[size];
+  return withDensity(DATA_TABLE_SHELL_PADDING[size]);
 }

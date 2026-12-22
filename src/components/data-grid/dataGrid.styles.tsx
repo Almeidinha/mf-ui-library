@@ -84,7 +84,7 @@ export const GridHeader = styled.div<{
   grid-template-columns: ${({ $templateColumns }) => $templateColumns};
   grid-template-rows: repeat(
     ${({ $rowCount }) => $rowCount},
-    minmax(48px, auto)
+    minmax(calc(48px * var(--mfui-density-scale, 1)), auto)
   );
   z-index: 4;
   background: ${Surface.Default.Muted};
@@ -98,7 +98,7 @@ export const GridBody = styled.div<{
   grid-template-columns: ${({ $templateColumns }) => $templateColumns};
   grid-template-rows: repeat(
     ${({ $rowCount }) => $rowCount},
-    minmax(48px, auto)
+    minmax(calc(48px * var(--mfui-density-scale, 1)), auto)
   );
   align-items: stretch;
 `;

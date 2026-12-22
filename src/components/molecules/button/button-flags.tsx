@@ -6,6 +6,7 @@ import {
   TextColors,
 } from "foundation/colors";
 import { Padding } from "foundation/spacing";
+import { withDensity } from "helpers/css-helpers";
 import { PropsWithChildren, RequireOnlyOne } from "helpers/generic-types";
 
 export const ButtonType = {
@@ -388,11 +389,11 @@ export function getBorderDisabledByType(type: ButtonType): string {
 }
 
 export function getPaddingBySize(props: ButtonSizeProps): string {
-  return ButtonSizeValues[getSizeFromProps(props)];
+  return withDensity(ButtonSizeValues[getSizeFromProps(props)]);
 }
 
 export function getPaddingByType(type: ButtonType): string {
-  return ButtonSizeValuesByType[type];
+  return withDensity(ButtonSizeValuesByType[type]);
 }
 
 export function getTextColorIfDisabled(props: ButtonDisabledTypeProps): string {

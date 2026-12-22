@@ -21,6 +21,8 @@ import {
   ThemeProvider as StyledThemeProvider,
 } from "styled-components";
 
+import { Density, DensityProvider } from "./density";
+
 type ThemeMode = "light" | "dark";
 
 interface NestedTokens {
@@ -200,23 +202,30 @@ type MfUIThemeProviderProps = PropsWithChildren<{
   theme?: MfUITheme;
   /** Force a mode, or follow the OS setting with "system". */
   mode?: MfUIThemeMode | "system";
+  /** Scales spacing tokens for the subtree. */
+  density?: Density;
 }>;
 
 export function ThemeProvider({
   children,
   theme: activeTheme,
   mode,
+  density,
 }: MfUIThemeProviderProps): ReactElement {
   const systemMode = usePrefersColorScheme();
   const resolvedTheme = mode
     ? resolveTheme(mode === "system" ? systemMode : mode)
     : (activeTheme ?? lightTheme);
 
+  const content = density
+    ? createElement(DensityProvider, { density }, children)
+    : children;
+
   return createElement(
     StyledThemeProvider,
     { theme: resolvedTheme },
     createElement(ThemeVariables),
-    children,
+    content,
   );
 }
 
@@ -230,3 +239,5 @@ export function withThemeProvider(
 ): ReactElement {
   return createElement(ThemeProvider, { theme: activeTheme }, children);
 }
+
+export * from "./density";

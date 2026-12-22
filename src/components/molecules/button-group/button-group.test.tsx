@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { Interactive } from "foundation/colors";
 import { Padding } from "foundation/spacing/spacing-guidelines";
+import { withDensity } from "helpers/css-helpers";
 
 import { InputField } from "../../input-field";
 import { Button } from "../button";
@@ -68,10 +69,10 @@ describe("ButtonGroup", () => {
     );
 
     expect(screen.getByRole("button", { name: "Back" })).toHaveStyle(
-      `padding: ${Padding.s} ${Padding.l}`,
+      `padding: ${withDensity(`${Padding.s} ${Padding.l}`)}`,
     );
     expect(screen.getByRole("button", { name: "Save" })).toHaveStyle(
-      `padding: ${Padding.s} ${Padding.l}`,
+      `padding: ${withDensity(`${Padding.s} ${Padding.l}`)}`,
     );
   });
 
@@ -84,10 +85,10 @@ describe("ButtonGroup", () => {
     );
 
     expect(screen.getByRole("button", { name: "Back" })).toHaveStyle(
-      `padding: ${Padding.xxs} ${Padding.s}`,
+      `padding: ${withDensity(`${Padding.xxs} ${Padding.s}`)}`,
     );
     expect(screen.getByRole("button", { name: "Save" })).toHaveStyle(
-      `padding: ${Padding.s} ${Padding.l}`,
+      `padding: ${withDensity(`${Padding.s} ${Padding.l}`)}`,
     );
   });
 });

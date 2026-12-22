@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { Actions } from "foundation/colors";
 import { Padding } from "foundation/spacing";
+import { withDensity } from "helpers/css-helpers";
 
 import { Button } from "./index";
 
@@ -109,7 +110,7 @@ describe("Button Tests", () => {
       );
 
       expect(screen.getByRole("button")).toHaveStyle(
-        `padding: ${Padding.s} ${Padding.l}`,
+        `padding: ${withDensity(`${Padding.s} ${Padding.l}`)}`,
       );
     });
 

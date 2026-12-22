@@ -19,7 +19,10 @@ export const OptionItem = styled(Flex).attrs({
   justify: "space-between",
   className: "option-item",
 })<OptionItemProps>`
-  height: ${({ height = DEFAULT_ROW_HEIGHT }) => height}px;
+  height: calc(
+    ${({ height = DEFAULT_ROW_HEIGHT }) => height}px *
+      var(--mfui-density-scale, 1)
+  );
   min-width: 0;
   cursor: pointer;
   box-sizing: border-box;
