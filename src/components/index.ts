@@ -1,6 +1,7 @@
 /* eslint-disable simple-import-sort/exports */
 export * from "./typography";
 export * from "./layout";
+export * from "./breadcrumbs";
 export * from "./icon";
 export * from "./spinner";
 export * from "./flag";
@@ -11,6 +12,7 @@ export * from "./card";
 export * from "./alert-banner";
 export * from "./checkbox";
 export * from "./radio-button";
+export * from "./segmented-control";
 export * from "./select";
 export * from "./badge";
 export * from "./input-field";

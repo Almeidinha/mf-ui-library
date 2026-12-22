@@ -32,6 +32,7 @@ keep bundles small. Live examples and controls are in
 | `Checkbox`, `CheckboxV2` | `checkbox` |
 | `RadioButton`, `ChoiceList`, `MultiChoiceList` | `radio-button`, `organisms` |
 | `Switch` | `switch` |
+| `SegmentedControl` | `segmented-control` |
 | `FormField` | `form-field` |
 | `QueryBuilder` | `query-builder` |
 
@@ -54,7 +55,8 @@ keep bundles small. Live examples and controls are in
 | --- | --- |
 | `Modal`, `Drawer`, `Popover`, `Tooltip`, `Overlay` | `modal`, `drawer`, `popover`, `tooltip`, `overlay` |
 | `Menu`, `SimpleMenu`, `CommandPalette` | `menu`, `molecules`, `command-palette` |
-| `Tabs`, `Accordion`, `Breadcrumbs` (soon) | `tabs`, `accordion` |
+| `Tabs`, `Accordion` | `tabs`, `accordion` |
+| `Breadcrumbs` | `breadcrumbs` |
 | `Toast` + `useToast` | `toast` |
 | `SavedViewsMenu`, `useSavedViews` | `saved-views` |
 | `ScrollArea` | `scroll-area` |

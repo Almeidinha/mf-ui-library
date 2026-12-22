@@ -32,6 +32,11 @@
       "import": "./dist/badge.mjs",
       "require": "./dist/badge.js"
     },
+    "./breadcrumbs": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/breadcrumbs.mjs",
+      "require": "./dist/breadcrumbs.js"
+    },
     "./button": {
       "types": "./dist/index.d.ts",
       "import": "./dist/button.mjs",
@@ -191,6 +196,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/scroll-area.mjs",
       "require": "./dist/scroll-area.js"
+    },
+    "./segmented-control": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/segmented-control.mjs",
+      "require": "./dist/segmented-control.js"
     },
     "./select": {
       "types": "./dist/index.d.ts",
