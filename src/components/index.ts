@@ -27,6 +27,7 @@ export * from "./menu";
 export * from "./pagination";
 export * from "./table";
 export * from "./data-table";
+export * from "./dashboard-grid";
 export * from "./data-grid";
 export * from "./date-picker";
 export * from "./divider";

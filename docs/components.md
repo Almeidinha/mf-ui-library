@@ -20,6 +20,7 @@ keep bundles small. Live examples and controls are in
 | `Typography`, `Body`, `BodyLarge`, `Label`, `Caption`, headings | `typography` |
 | `Divider` | `divider` |
 | `ResizablePanes` | `resizable-panes` |
+| `DashboardGrid` | `dashboard-grid` |
 | `Kbd` | `kbd` |
 | `CopyButton` | `copy-button` |
 | `InlineEdit` | `inline-edit` |

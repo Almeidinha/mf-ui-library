@@ -77,6 +77,11 @@
       "import": "./dist/copy-button.mjs",
       "require": "./dist/copy-button.js"
     },
+    "./dashboard-grid": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/dashboard-grid.mjs",
+      "require": "./dist/dashboard-grid.js"
+    },
     "./data-grid": {
       "types": "./dist/index.d.ts",
       "import": "./dist/data-grid.mjs",
