@@ -20,12 +20,12 @@ export const ButtonType = {
 } as const;
 export type ButtonType = (typeof ButtonType)[keyof typeof ButtonType];
 
-const ButtonSize = {
+const ButtonSizeKind = {
   Default: 1,
   Small: 2,
   Large: 4,
 } as const;
-type ButtonSize = (typeof ButtonSize)[keyof typeof ButtonSize];
+type ButtonSizeKind = (typeof ButtonSizeKind)[keyof typeof ButtonSizeKind];
 
 const ButtonDisabledType = {
   Enabled: 1,
@@ -34,20 +34,45 @@ const ButtonDisabledType = {
 type ButtonDisabledType =
   (typeof ButtonDisabledType)[keyof typeof ButtonDisabledType];
 
+/** Visual treatment of a Button. */
+export type ButtonVariant =
+  | "basic"
+  | "primary"
+  | "destructive"
+  | "destructive-primary"
+  | "outline"
+  | "plain"
+  | "subtle"
+  | "plain-subtle";
+
+/** Padding scale of a Button. */
+export type ButtonSize = "small" | "medium" | "large";
+
 type ButtonTypeFlags<T> = {
+  /** @deprecated Use `variant="basic"` instead. */
   basic?: T;
+  /** @deprecated Use `variant="primary"` instead. */
   primary?: T;
+  /** @deprecated Use `variant="destructive"` instead. */
   destructive?: T;
+  /** @deprecated Use `variant="destructive-primary"` instead. */
   destructivePrimary?: T;
+  /** @deprecated Use `variant="outline"` instead. */
   outline?: T;
+  /** @deprecated Use `variant="plain"` instead. */
   plain?: T;
+  /** @deprecated Use `variant="subtle"` instead. */
   subtle?: T;
+  /** @deprecated Use `variant="plain-subtle"` instead. */
   plainSubtle?: T;
 };
 
 type ButtonSizeFlags<T> = {
+  /** @deprecated Use `size="medium"` instead. */
   default?: T;
+  /** @deprecated Use `size="small"` instead. */
   small?: T;
+  /** @deprecated Use `size="large"` instead. */
   large?: T;
 };
 
@@ -57,19 +82,46 @@ type ButtonDisabledTypeFlags<T> = {
 };
 
 export type ButtonTypeProps = Partial<ButtonTypeFlags<boolean>> &
-  PropsWithChildren;
+  PropsWithChildren & {
+    /** Visual treatment. Takes precedence over the deprecated flags. */
+    variant?: ButtonVariant;
+  };
 
 export type ButtonSizeProps = Partial<
   RequireOnlyOne<ButtonSizeFlags<boolean>>
 > &
-  PropsWithChildren;
+  PropsWithChildren & {
+    /** Padding scale. Takes precedence over the deprecated flags. */
+    size?: ButtonSize;
+  };
 
 export type ButtonDisabledTypeProps = Partial<
   RequireOnlyOne<ButtonDisabledTypeFlags<boolean>>
 > &
   PropsWithChildren;
 
+const VARIANT_TO_TYPE: Record<ButtonVariant, ButtonType> = {
+  basic: ButtonType.Basic,
+  primary: ButtonType.Primary,
+  destructive: ButtonType.Destructive,
+  "destructive-primary": ButtonType.DestructivePrimary,
+  outline: ButtonType.Outline,
+  plain: ButtonType.Plain,
+  subtle: ButtonType.Subtle,
+  "plain-subtle": ButtonType.PlainSubtle,
+};
+
+const SIZE_TO_KIND: Record<ButtonSize, ButtonSizeKind> = {
+  small: ButtonSizeKind.Small,
+  medium: ButtonSizeKind.Default,
+  large: ButtonSizeKind.Large,
+};
+
 function getTypeFromProps(props: ButtonTypeProps): ButtonType {
+  if (props.variant) {
+    return VARIANT_TO_TYPE[props.variant];
+  }
+
   if ((props.primary && props.destructive) || props.destructivePrimary) {
     return ButtonType.DestructivePrimary;
   }
@@ -94,14 +146,17 @@ function getTypeFromProps(props: ButtonTypeProps): ButtonType {
   return ButtonType.Basic;
 }
 
-function getSizeFromProps(props: ButtonSizeProps): ButtonSize {
+function getSizeFromProps(props: ButtonSizeProps): ButtonSizeKind {
+  if (props.size) {
+    return SIZE_TO_KIND[props.size];
+  }
   if (props.small) {
-    return ButtonSize.Small;
+    return ButtonSizeKind.Small;
   }
   if (props.large) {
-    return ButtonSize.Large;
+    return ButtonSizeKind.Large;
   }
-  return ButtonSize.Default;
+  return ButtonSizeKind.Default;
 }
 
 function getDisabledFromProps(
@@ -248,9 +303,9 @@ const ButtonCursor = {
 };
 
 const ButtonSizeValues = {
-  [ButtonSize.Small]: `${Padding.xxs} ${Padding.s}`,
-  [ButtonSize.Default]: `${Padding.xs} ${Padding.m}`,
-  [ButtonSize.Large]: `${Padding.s} ${Padding.l}`,
+  [ButtonSizeKind.Small]: `${Padding.xxs} ${Padding.s}`,
+  [ButtonSizeKind.Default]: `${Padding.xs} ${Padding.m}`,
+  [ButtonSizeKind.Large]: `${Padding.s} ${Padding.l}`,
 };
 
 const ButtonSizeValuesByType = {
@@ -284,6 +339,8 @@ export const BUTTON_FRAME_BLOCKED_PROPS = new Set([
   "plain",
   "small",
   "large",
+  "variant",
+  "size",
 ]);
 
 export function getBackgroundColorByType(type: ButtonType): string {

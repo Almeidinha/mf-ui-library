@@ -141,23 +141,17 @@ export interface ButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 function hasExplicitSize(props: ButtonProps) {
-  return props.small || props.default || props.large;
+  return (
+    props.size !== undefined || props.small || props.default || props.large
+  );
 }
 
 function getSizeProps(size?: ButtonGroupSize): Partial<ButtonProps> {
-  if (size === "small") {
-    return { default: undefined, large: undefined, small: true };
+  if (!size) {
+    return {};
   }
 
-  if (size === "large") {
-    return { default: undefined, large: true, small: undefined };
-  }
-
-  if (size === "default") {
-    return { default: true, large: undefined, small: undefined };
-  }
-
-  return {};
+  return { size: size === "default" ? "medium" : size };
 }
 
 function renderGroupChild(
@@ -182,13 +176,7 @@ function renderGroupChild(
   }
 
   return React.cloneElement(child, {
-    basic: undefined,
-    destructive: undefined,
-    destructivePrimary: undefined,
-    outline: undefined,
-    plain: true,
-    primary: undefined,
-    subtle: true,
+    variant: "plain-subtle",
     ...(hasExplicitSize(child.props) ? {} : getSizeProps(size)),
   });
 }

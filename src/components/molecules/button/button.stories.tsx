@@ -7,25 +7,6 @@ import { useState } from "react";
 
 import { Button, ButtonProps } from "./button";
 
-type ButtonType =
-  | "basic"
-  | "primary"
-  | "destructive"
-  | "primary destructive"
-  | "outline"
-  | "plain"
-  | "plain subtle";
-
-type ButtonTypeToken =
-  | "basic"
-  | "primary"
-  | "destructive"
-  | "outline"
-  | "plain"
-  | "subtle";
-
-type Size = "small" | "default" | "large";
-
 type ButtonStoryArgs = Omit<
   ButtonProps,
   | "type"
@@ -40,49 +21,11 @@ type ButtonStoryArgs = Omit<
   | "small"
   | "default"
   | "large"
-> & {
-  buttonType?: ButtonType;
-  size?: Size;
-};
-
-const BUTTON_TYPE_TOKENS: ReadonlySet<ButtonTypeToken> = new Set([
-  "basic",
-  "primary",
-  "destructive",
-  "outline",
-  "plain",
-  "subtle",
-]);
-
-function isButtonTypeToken(token: string): token is ButtonTypeToken {
-  return BUTTON_TYPE_TOKENS.has(token as ButtonTypeToken);
-}
-
-function StoryButton({ buttonType, size, ...buttonArgs }: ButtonStoryArgs) {
-  const typeProp: Partial<Record<ButtonTypeToken, true>> = buttonType
-    ? buttonType
-        .split(" ")
-        .reduce<Partial<Record<ButtonTypeToken, true>>>((acc, token) => {
-          if (isButtonTypeToken(token)) {
-            acc[token] = true;
-          }
-          return acc;
-        }, {})
-    : {};
-
-  const sizeProp =
-    size === "small"
-      ? { small: true }
-      : size === "large"
-        ? { large: true }
-        : {};
-
-  return <Button {...buttonArgs} {...typeProp} {...sizeProp} />;
-}
+>;
 
 const meta: Meta<ButtonStoryArgs> = {
   title: "Components/Button",
-  component: StoryButton,
+  component: Button,
   parameters: {
     layout: "centered",
     docs: {
@@ -92,27 +35,28 @@ const meta: Meta<ButtonStoryArgs> = {
 ## How to use
 
 \`\`\`javascript
-import { Button } from './index'
+import { Button } from '@almeidinha/mf-ui/button'
 
-<Button primary label="SOME-label-HERE" />
+<Button variant="primary">Save</Button>
 \`\`\`
 
 ## Properties
 
-The Buttons accepts the same properties as a normal button and has some additional ones.
+The Button accepts the same properties as a normal button and has some additional ones.
 
-The available optional properties are as follows, try them out in the editable code sample below!
+| Prop          | Type                          | Description                                                         |
+| ----------    | ---------                     | ------------------------------------------------------------------- |
+|  variant?     |  see below                    | Visual treatment. Defaults to \`basic\`                                  |
+|  size?        |  small / medium / large       | Padding scale. Defaults to \`medium\`                                    |
+|  IconPrefix?  |  Icon                         | It will add the given Icon before the text                           |
+|  IconSuffix?  |  Icon                         | It will add the given Icon after the text                            |
+|  loading?     |  boolean                      | Replaces the text with a loading icon                                |
+|  type ?       |  string                       | Changes the type of the button. Leave it empty for the default type |
 
-| Prop          | Type           | Description                                                          |
-| ----------    | ---------      | -------------------------------------------------------------------- |
-|  IconPrefix?  |  Icon          | It will add the given Icon before the text                           |
-|  IconSuffix?  |  Icon          | It will add the given Icon after the text                            |
-|  loading?     |  boolean       | Replaces the text for a loading icon                                 |
-|  size ?       |  small / large | Changes the size of the button. Leave it empty for the default size  |
-|  type ?       |  string        | Changes the type of the button. Leave it empty for the default type  |
+The available variants are: \`basic\`, \`primary\`, \`destructive\`,
+\`destructive-primary\`, \`outline\`, \`plain\`, \`subtle\` and \`plain-subtle\`.
 
-The available types are: \`basic\`, \`primary\`, \`destructive\`, \`outline\`, \`plain\`.
-Types primary and destructive can also be combined by passing \`primary destructive\` as the type.
+The legacy boolean flags (\`primary\`, \`small\`, ...) still work but are deprecated.
 
         `,
       },
@@ -120,8 +64,8 @@ Types primary and destructive can also be combined by passing \`primary destruct
   },
   tags: ["autodocs"],
   args: {
-    buttonType: undefined,
-    size: "default",
+    variant: "basic",
+    size: "medium",
     children: "Button",
     loading: false,
     disabled: false,
@@ -129,17 +73,18 @@ Types primary and destructive can also be combined by passing \`primary destruct
     IconSuffix: undefined,
   },
   argTypes: {
-    buttonType: {
+    variant: {
       description: "Selects the button visual treatment.",
       control: { type: "select" },
       options: [
         "basic",
         "primary",
         "destructive",
-        "primary destructive",
+        "destructive-primary",
         "outline",
         "plain",
-        "plain subtle",
+        "subtle",
+        "plain-subtle",
       ],
       table: {
         defaultValue: { summary: "basic" },
@@ -148,9 +93,9 @@ Types primary and destructive can also be combined by passing \`primary destruct
     size: {
       description: "Adjusts the button size.",
       control: { type: "radio" },
-      options: ["small", "default", "large"],
+      options: ["small", "medium", "large"],
       table: {
-        defaultValue: { summary: "default" },
+        defaultValue: { summary: "medium" },
       },
     },
     IconPrefix: {
@@ -196,7 +141,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Docs: Story = {
-  render: (args) => <StoryButton {...args} />,
+  render: (args) => <Button {...args} />,
 };
 
 export const DisabledLoadingExample: Story = {
@@ -230,7 +175,12 @@ export const DisabledLoadingExample: Story = {
               required
             />
           </InputText.Label>
-          <Button primary type="submit" disabled={disabled} loading={loading}>
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={disabled}
+            loading={loading}
+          >
             Send
           </Button>
         </Flex>

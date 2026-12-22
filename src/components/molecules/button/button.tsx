@@ -135,7 +135,8 @@ export type ButtonProps = IButtonProps & ButtonTypeProps & ButtonSizeProps;
 function makeButtonConfig(props: ButtonProps) {
   const buttonType = getButtonType(props);
   const isDisabled = getIsDisabled(props);
-  const hasExplicitSize = props.small || props.default || props.large;
+  const hasExplicitSize =
+    isDefined(props.size) || props.small || props.default || props.large;
   const backgroundColor = isDisabled
     ? getBackgroundColorDisabledByType(buttonType)
     : getBackgroundColorByType(buttonType);

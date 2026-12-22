@@ -13,32 +13,36 @@ forwards its ref, and accepts every standard button attribute.
 import { Button } from "@almeidinha/mf-ui";
 // or: import { Button } from "@almeidinha/mf-ui/button";
 
-<Button primary onClick={save}>
+<Button variant="primary" onClick={save}>
   Save
 </Button>;
 ```
 
 ## Variants
 
-Pass exactly one type flag: `basic` (default), `primary`, `destructive`,
-`destructivePrimary`, `outline`, `plain`, `subtle` or `plainSubtle`.
+Use `variant`: `basic` (default), `primary`, `destructive`,
+`destructive-primary`, `outline`, `plain`, `subtle` or `plain-subtle`.
+
+The legacy boolean flags (`primary`, `destructivePrimary`, `plainSubtle`, ...)
+still work but are deprecated.
 
 ## Sizes
 
-`small`, `default` or `large` - one at most. Without a size flag the button
-uses the padding that matches its type.
+Use `size`: `small`, `medium` (default) or `large`. Without a size the button
+uses the padding that matches its variant. The legacy `small`/`default`/`large`
+flags still work but are deprecated.
 
 ## Common props
 
 - `loading` - shows a spinner and hides the label while keeping the button's size
 - `IconPrefix` / `IconSuffix` - icon components rendered before/after the label
 - `disabled` - native disabled behavior, with matching visual states
-- `subtle` - a lighter treatment on top of the current variant
 
 ## Guidelines
 
-- Use `primary` for the single main action in a view, `outline` or `subtle` for
-  secondary actions, and `destructive` only for irreversible operations.
+- Use `variant="primary"` for the single main action in a view, `outline` or
+  `subtle` for secondary actions, and `destructive` only for irreversible
+  operations.
 - Always provide a label or an accessible name; icon-only buttons need
   `aria-label`.
 - Prefer the `loading` prop over swapping the button for a spinner - it keeps
