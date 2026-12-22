@@ -60,6 +60,8 @@ const SlideWrapper = styled(Flex).attrs({
 
 const ChartContainer = styled.div<{ $height: number }>`
   height: ${({ $height }) => $height}px;
+  /* Keeps the graph aligned with the LTR numeric slider scale. */
+  direction: ltr;
 `;
 
 const clamp = (value: number, min: number, max: number): number => {

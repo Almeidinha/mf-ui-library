@@ -26,6 +26,10 @@ const sliderStyle: CSSProperties = {
   position: "relative",
   width: "100%",
   top: "-1px",
+  // Numeric scales keep a left-to-right value mapping even in RTL layouts:
+  // react-compound-slider's pointer math is physical, so mirroring only the
+  // visuals would invert dragging. Labels and inputs around it stay RTL.
+  direction: "ltr",
 };
 
 const trackHeight = 4;
