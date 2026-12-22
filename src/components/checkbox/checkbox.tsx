@@ -88,6 +88,9 @@ const CheckboxImpl = (
   );
 };
 
+/**
+ * @deprecated Use `CheckboxV2` instead. See MIGRATION.md for the differences.
+ */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   CheckboxImpl,
 );

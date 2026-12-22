@@ -26,6 +26,9 @@ type SubComponents = {
   AlertBanner: typeof CardAlertBannerSlot;
 };
 
+/**
+ * @deprecated Use `CardV2` instead. See MIGRATION.md for the differences.
+ */
 export const Card: FC<ICardProps, SubComponents> = ({
   children,
   heading,
