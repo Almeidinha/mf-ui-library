@@ -31,6 +31,8 @@ export default defineConfig([
     ignores: [
       "**/node_modules/**",
       "dist/**",
+      "docs/.vitepress/dist/**",
+      "docs/.vitepress/cache/**",
       "storybook-static/**",
       "coverage/**",
       ".pnpm-store/**",

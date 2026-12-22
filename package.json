@@ -305,7 +305,10 @@
     "version-packages": "changeset version",
     "changeset:status": "changeset status --since=origin/main",
     "visual:test": "node scripts/visual-tests.mjs",
-    "visual:update": "node scripts/visual-tests.mjs --update"
+    "visual:update": "node scripts/visual-tests.mjs --update",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "publishConfig": {
     "access": "public"
@@ -409,6 +412,7 @@
     "typescript-eslint": "^8.56.1",
     "uuid": "^13.0.0",
     "vite-tsconfig-paths": "^6.1.1",
+    "vitepress": "^1.6.4",
     "vitest": "^4.0.18"
   },
   "repository": {

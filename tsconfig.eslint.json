@@ -10,6 +10,8 @@
     "*.cts",
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
+    "docs/.vitepress/**/*.ts",
+    "docs/.vitepress/**/*.mts",
     "scripts"
   ],
   "exclude": [

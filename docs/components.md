@@ -1,0 +1,61 @@
+# Components
+
+Every component is also its own entry point - use the subpath in the table to
+keep bundles small. Live examples and controls are in
+[Storybook](https://almeidinha.github.io/mf-ui-library/).
+
+## Foundation
+
+| Export | Entry |
+| --- | --- |
+| Colors, spacing, typography, shadows, radii, motion, breakpoints, z-index | `foundation` |
+| `ThemeProvider`, `createMfUITheme`, `DensityProvider`, `useDensity` | `theme` |
+| Hooks (`useToggle`, `useMediaQuery`, `useDebounce`, …) | `hooks` |
+
+## Layout & typography
+
+| Component | Entry |
+| --- | --- |
+| `Box`, `Flex`, `Stack`, `Grid`, `Paper`, `Container`, `LeftRightLayout` | `layout` |
+| `Typography`, `Body`, `BodyLarge`, `Label`, `Caption`, headings | `typography` |
+| `Divider` | `divider` |
+| `Kbd` | `kbd` |
+
+## Forms
+
+| Component | Entry |
+| --- | --- |
+| `InputField`, `InputText`, `InputNumber` | `input-field` |
+| `TextArea` | `text-area` |
+| `Select` | `select` |
+| `Combobox` | `combobox` |
+| `Checkbox`, `CheckboxV2` | `checkbox` |
+| `RadioButton`, `ChoiceList`, `MultiChoiceList` | `radio-button`, `organisms` |
+| `Switch` | `switch` |
+| `FormField` | `form-field` |
+| `QueryBuilder` | `query-builder` |
+
+## Data display
+
+| Component | Entry |
+| --- | --- |
+| `DataTable` | `data-table` |
+| `DataGrid` | `data-grid` |
+| `Table` | `table` |
+| `Chart` | `chart` |
+| `Pagination` | `pagination` |
+| `Badge`, `Tag`, `Flag`, `Avatar`, `Thumbnail` | `badge`, `tag`, `flag`, `molecules`, `thumbnail` |
+| `TreeView` | `tree-view` |
+| `ProgressBar`, `Spinner`, `Skeleton` | `progress-bar`, `spinner`, `skeleton` |
+
+## Overlays & navigation
+
+| Component | Entry |
+| --- | --- |
+| `Modal`, `Drawer`, `Popover`, `Tooltip`, `Overlay` | `modal`, `drawer`, `popover`, `tooltip`, `overlay` |
+| `Menu`, `SimpleMenu`, `CommandPalette` | `menu`, `molecules`, `command-palette` |
+| `Tabs`, `Accordion`, `Breadcrumbs` (soon) | `tabs`, `accordion` |
+| `Toast` + `useToast` | `toast` |
+| `SavedViewsMenu`, `useSavedViews` | `saved-views` |
+| `ScrollArea` | `scroll-area` |
+| `Transition`, `Fade`, `Slide`, `Grow`, `Zoom`, `Collapse` | `transitions` |

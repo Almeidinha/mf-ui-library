@@ -27,6 +27,8 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build-storybook
+      - run: pnpm docs:build
+      - run: cp -R docs/.vitepress/dist storybook-static/docs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
