@@ -4,6 +4,8 @@ export * from "./layout";
 export * from "./breadcrumbs";
 export * from "./icon";
 export * from "./spinner";
+export * from "./stat-card";
+export * from "./hover-card";
 export * from "./flag";
 export * from "./tag";
 export * from "./molecules";

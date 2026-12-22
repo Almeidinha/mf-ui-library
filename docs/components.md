@@ -46,6 +46,7 @@ keep bundles small. Live examples and controls are in
 | `Chart` | `chart` |
 | `Pagination` | `pagination` |
 | `Badge`, `Tag`, `Flag`, `Avatar`, `Thumbnail` | `badge`, `tag`, `flag`, `molecules`, `thumbnail` |
+| `StatCard` | `stat-card` |
 | `TreeView` | `tree-view` |
 | `ProgressBar`, `Spinner`, `Skeleton` | `progress-bar`, `spinner`, `skeleton` |
 
@@ -53,7 +54,7 @@ keep bundles small. Live examples and controls are in
 
 | Component | Entry |
 | --- | --- |
-| `Modal`, `Drawer`, `Popover`, `Tooltip`, `Overlay` | `modal`, `drawer`, `popover`, `tooltip`, `overlay` |
+| `Modal`, `Drawer`, `Popover`, `Tooltip`, `HoverCard`, `Overlay` | `modal`, `drawer`, `popover`, `tooltip`, `hover-card`, `overlay` |
 | `Menu`, `SimpleMenu`, `CommandPalette` | `menu`, `molecules`, `command-palette` |
 | `Tabs`, `Accordion` | `tabs`, `accordion` |
 | `Breadcrumbs` | `breadcrumbs` |
