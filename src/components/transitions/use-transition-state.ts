@@ -119,6 +119,10 @@ export function useTransitionState(
 
     if (inProp) {
       clearExitScheduled();
+      // The element may be re-entering after a previous exit; keep it
+      // mounted so a later close can animate out.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHasExited(false);
 
       if (!enter) {
         clearEnterScheduled();

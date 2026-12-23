@@ -17,7 +17,6 @@ export type BreadcrumbItem = {
 export type BreadcrumbsProps = {
   items: BreadcrumbItem[];
   separator?: ReactNode;
-  /** Collapses the middle items when there are more than this many. */
   maxItems?: number;
   className?: string;
   "aria-label"?: string;

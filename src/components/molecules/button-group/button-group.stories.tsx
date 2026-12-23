@@ -25,7 +25,7 @@ The size prop applies a shared button size so you do not need to repeat small or
     fullWidth: false,
     outlined: false,
     orientation: "horizontal",
-    size: undefined,
+    size: "default",
   },
   argTypes: {
     fullWidth: {
@@ -40,36 +40,34 @@ The size prop applies a shared button size so you do not need to repeat small or
     },
     size: {
       control: { type: "radio" },
-      options: [undefined, "small", "default", "large"],
+      options: ["small", "default", "large"],
     },
+  },
+  render: function Render(args) {
+    return (
+      <ButtonGroup {...args} fullWidth>
+        <Button>Back</Button>
+        <Button variant="primary">Save</Button>
+        <Button variant="outline">Preview</Button>
+      </ButtonGroup>
+    );
   },
 } satisfies Meta<typeof ButtonGroup>;
 
 export default meta;
-
 type Story = StoryObj<typeof meta>;
 
-export const ButtonsOnly: Story = {
-  render: (args) => (
-    <ButtonGroup {...args} fullWidth>
-      <Button>Back</Button>
-      <Button primary>Save</Button>
-      <Button outline>Preview</Button>
-    </ButtonGroup>
-  ),
-};
+export const Default = {} satisfies Story;
 
 export const InputAndButton: Story = {
   render: (args) => (
-    <div style={{ width: "100%", maxWidth: 420 }}>
-      <ButtonGroup {...args} fullWidth>
-        <InputField aria-label="Search" placeholder="Search by country" />
-        <Button
-          primary
-          IconPrefix={IconMinor.Whatsapp}
-          aria-label="Share on WhatsApp"
-        />
-      </ButtonGroup>
-    </div>
+    <ButtonGroup {...args} fullWidth>
+      <InputField aria-label="Search" placeholder="Search by country" />
+      <Button
+        variant="primary"
+        IconPrefix={IconMinor.Whatsapp}
+        aria-label="Share on WhatsApp"
+      />
+    </ButtonGroup>
   ),
 };

@@ -1,5 +1,7 @@
 import { Surface } from "foundation/colors";
-import { PropsWithChildren } from "helpers/generic-types";
+import { PropsWithChildren, RequireOnlyOne } from "helpers/generic-types";
+
+export type { RequireOnlyOne } from "helpers/generic-types";
 
 const enum BadgeType {
   Neutral = 1,
@@ -19,15 +21,6 @@ type BadgeTypeFlags<T> = {
 
 export type BadgeTypeProps = Partial<RequireOnlyOne<BadgeTypeFlags<boolean>>> &
   PropsWithChildren;
-
-export type RequireOnlyOne<T, Keys extends keyof T = keyof T> = Pick<
-  T,
-  Exclude<keyof T, Keys>
-> &
-  {
-    [K in Keys]-?: Required<Pick<T, K>> &
-      Partial<Record<Exclude<Keys, K>, undefined>>;
-  }[Keys];
 
 export type MappedEnum<E, T> = {
   [key in keyof E]: T;

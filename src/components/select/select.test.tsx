@@ -96,7 +96,7 @@ describe("Select Tests", () => {
     expect(combobox).toHaveAttribute("aria-activedescendant", firstOption.id);
   });
 
-  it("Should Set a value on change", () => {
+  it("Should Set a value on change", async () => {
     const handleChange = vi.fn();
     const handleClose = vi.fn();
 
@@ -135,7 +135,9 @@ describe("Select Tests", () => {
       "aria-expanded",
       "false",
     );
-    expect(document.querySelector(".select-menu")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.querySelector(".select-menu")).not.toBeInTheDocument();
+    });
 
     expect(handleChange).toHaveBeenCalledWith("MX", {
       label: "Mexico",

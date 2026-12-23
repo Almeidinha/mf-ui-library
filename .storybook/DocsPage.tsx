@@ -79,9 +79,8 @@ export function CustomDocsPage({
           ))}
         </p>
       ) : null}
-
-      <Primary />
       <Description />
+      <Primary />
       <Controls />
     </div>
   );

@@ -17,8 +17,11 @@ export type AccordionContextValue = {
   size: AccordionSize;
   variant: AccordionVariant;
   unmountOnExit: boolean;
+  hasDividers: boolean;
   transitionProps?: Omit<SlideProps, "children" | "in">;
-  isItemExpanded: (value: AccordionValue) => boolean;
+  /** Subscribe to one item's expanded state (per-item re-renders). */
+  subscribeToValue: (value: AccordionValue, listener: () => void) => () => void;
+  getValueSnapshot: (value: AccordionValue) => boolean;
   isItemDisabled: (value: AccordionValue, itemDisabled?: boolean) => boolean;
   toggleItem: (value: AccordionValue, itemDisabled?: boolean) => void;
   registerHeader: (

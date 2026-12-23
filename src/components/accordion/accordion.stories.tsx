@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CardFrame } from "components/shared-styled-components";
 import { Caption } from "components/typography";
-import { useArgs } from "storybook/internal/preview-api";
 
 import {
   Accordion,
@@ -12,9 +10,7 @@ import {
 } from ".";
 
 type AccordionStoryArgs = {
-  type?: "single" | "multiple";
-  value?: string | string[];
-  defaultValue?: string | string[];
+  type: "single" | "multiple";
   collapsible?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
@@ -23,189 +19,12 @@ type AccordionStoryArgs = {
   variant?: "outlined" | "filled" | "ghost";
   size?: "sm" | "md" | "lg";
   hasDividers?: boolean;
+  /** Storybook-only: disables the last item. Not an Accordion prop. */
+  lastItemDisabled?: boolean;
 };
 
-type StoryAccordionProps = AccordionStoryArgs & {
-  onValueChange?:
-    | ((value: string | undefined) => void)
-    | ((value: string[]) => void);
-};
-
-const meta = {
-  title: "Components/Accordion",
-  component: StoryAccordion,
-  decorators: [
-    (Story) => (
-      <CardFrame
-        column
-        style={{
-          padding: 24,
-          boxSizing: "border-box",
-          width: 680,
-          maxWidth: "min(680px, calc(100vw - 32px))",
-        }}
-      >
-        <Story />
-      </CardFrame>
-    ),
-  ],
-  parameters: {
-    layout: "centered",
-  },
-  args: {
-    type: "single",
-    collapsible: true,
-    disabled: false,
-    readOnly: false,
-    unmountOnExit: false,
-    iconPosition: "end",
-    variant: "outlined",
-    size: "md",
-    hasDividers: true,
-  },
-  argTypes: {
-    type: {
-      description: "Selects single-open or multi-open accordion behavior.",
-      control: { type: "radio" },
-      options: ["single", "multiple"],
-      table: {
-        category: "Behavior",
-        defaultValue: {
-          summary: "single",
-        },
-      },
-    },
-    value: {
-      control: false,
-      description:
-        "Controlled expanded value. Use a string in single mode or an array in multiple mode.",
-      table: {
-        category: "Controlled state",
-        disable: true,
-      },
-    },
-    defaultValue: {
-      control: false,
-      description:
-        "Initial expanded value for uncontrolled usage. Use a string in single mode or an array in multiple mode.",
-      table: {
-        category: "Uncontrolled state",
-        disable: true,
-      },
-    },
-    collapsible: {
-      description:
-        "Allows closing the currently open item in single mode. Not used in multiple mode.",
-      table: {
-        category: "Single mode only",
-        defaultValue: {
-          summary: "true",
-        },
-      },
-    },
-    disabled: {
-      description: "Disables all accordion items and prevents interaction.",
-      table: {
-        category: "State",
-        defaultValue: {
-          summary: "false",
-        },
-      },
-    },
-    readOnly: {
-      description:
-        "Keeps the accordion focusable but prevents expanding or collapsing items.",
-      table: {
-        category: "State",
-        defaultValue: {
-          summary: "false",
-        },
-      },
-    },
-    unmountOnExit: {
-      description:
-        "Unmounts panel content after it finishes collapsing instead of keeping it hidden in the DOM.",
-      table: {
-        category: "Behavior",
-        defaultValue: {
-          summary: "false",
-        },
-      },
-    },
-    iconPosition: {
-      description: "Places the expand icon before or after the header content.",
-      control: { type: "radio" },
-      options: ["start", "end"],
-      table: {
-        category: "Appearance",
-        defaultValue: {
-          summary: "end",
-        },
-      },
-    },
-    variant: {
-      description: "Selects the container treatment for the accordion surface.",
-      control: { type: "radio" },
-      options: ["outlined", "filled", "ghost"],
-      table: {
-        category: "Appearance",
-        defaultValue: {
-          summary: "outlined",
-        },
-      },
-    },
-    size: {
-      description:
-        "Adjusts header spacing, panel spacing, and typography scale.",
-      control: { type: "radio" },
-      options: ["sm", "md", "lg"],
-      table: {
-        category: "Appearance",
-        defaultValue: {
-          summary: "md",
-        },
-      },
-    },
-    hasDividers: {
-      description: "Adds separators between accordion items.",
-      table: {
-        category: "Appearance",
-        defaultValue: {
-          summary: "true",
-        },
-      },
-    },
-  },
-} satisfies Meta<AccordionStoryArgs>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-function StoryAccordion({
-  type = "single",
-  value,
-  defaultValue,
-  collapsible,
-  disabled,
-  readOnly,
-  unmountOnExit,
-  iconPosition,
-  variant,
-  size,
-  hasDividers,
-  onValueChange,
-}: StoryAccordionProps) {
-  const sharedProps = {
-    disabled,
-    readOnly,
-    unmountOnExit,
-    iconPosition,
-    variant,
-    size,
-    hasDividers,
-  };
-
-  const content = (
+function renderAccordionItems(lastItemDisabled: boolean) {
+  return (
     <>
       <AccordionItem value="overview">
         <AccordionHeader
@@ -236,7 +55,7 @@ function StoryAccordion({
         </AccordionPanel>
       </AccordionItem>
 
-      <AccordionItem value="support" disabled>
+      <AccordionItem value="support" disabled={lastItemDisabled}>
         <AccordionHeader subtitle="Disabled item example">
           Support plan
         </AccordionHeader>
@@ -247,68 +66,160 @@ function StoryAccordion({
       </AccordionItem>
     </>
   );
+}
+
+/**
+ * The Accordion props are a single/multiple union, so the demo branches
+ * instead of spreading a computed `type` through the union.
+ */
+function AccordionDemo({
+  type = "single",
+  collapsible = true,
+  lastItemDisabled = true,
+  ...args
+}: AccordionStoryArgs) {
+  const items = renderAccordionItems(lastItemDisabled);
 
   if (type === "multiple") {
     return (
       <Accordion
-        {...sharedProps}
         type="multiple"
-        value={Array.isArray(value) ? value : undefined}
-        defaultValue={Array.isArray(defaultValue) ? defaultValue : []}
-        onValueChange={
-          typeof onValueChange === "function"
-            ? (nextValue) =>
-                (onValueChange as (value: string[]) => void)(nextValue)
-            : undefined
-        }
+        disabled={args.disabled}
+        readOnly={args.readOnly}
+        unmountOnExit={args.unmountOnExit}
+        iconPosition={args.iconPosition}
+        variant={args.variant}
+        size={args.size}
+        hasDividers={args.hasDividers}
       >
-        {content}
+        {items}
       </Accordion>
     );
   }
 
   return (
     <Accordion
-      {...sharedProps}
       type="single"
-      value={typeof value === "string" ? value : undefined}
-      defaultValue={typeof defaultValue === "string" ? defaultValue : undefined}
       collapsible={collapsible}
-      onValueChange={
-        typeof onValueChange === "function"
-          ? (nextValue) =>
-              (onValueChange as (value: string | undefined) => void)(nextValue)
-          : undefined
-      }
+      disabled={args.disabled}
+      readOnly={args.readOnly}
+      unmountOnExit={args.unmountOnExit}
+      iconPosition={args.iconPosition}
+      variant={args.variant}
+      size={args.size}
+      hasDividers={args.hasDividers}
     >
-      {content}
+      {items}
     </Accordion>
   );
 }
 
-export const Playground: Story = {
-  args: {},
-  render: function Render(args) {
-    return <StoryAccordion {...args} />;
+const meta = {
+  title: "Components/Accordion",
+  component: AccordionDemo,
+  parameters: {
+    layout: "padded",
   },
-};
-
-export const ControlledSingle: Story = {
   args: {
-    value: "overview",
+    type: "single",
+    collapsible: true,
+    disabled: false,
+    readOnly: false,
+    unmountOnExit: false,
+    iconPosition: "end",
+    variant: "outlined",
+    size: "md",
+    hasDividers: true,
+    lastItemDisabled: true,
   },
-  render: function Render(args) {
-    const [{ value }, updateArgs] = useArgs<AccordionStoryArgs>();
+  argTypes: {
+    type: {
+      description: "Selects single-open or multi-open accordion behavior.",
+      control: { type: "radio" },
+      options: ["single", "multiple"],
+      table: {
+        category: "Behavior",
+        defaultValue: { summary: "single" },
+      },
+    },
+    collapsible: {
+      description:
+        "Allows closing the currently open item in single mode. Not used in multiple mode.",
+      table: {
+        category: "Single mode only",
+        defaultValue: { summary: "true" },
+      },
+    },
+    disabled: {
+      description: "Disables all accordion items and prevents interaction.",
+      table: {
+        category: "State",
+        defaultValue: { summary: "false" },
+      },
+    },
+    readOnly: {
+      description:
+        "Keeps the accordion focusable but prevents expanding or collapsing items.",
+      table: {
+        category: "State",
+        defaultValue: { summary: "false" },
+      },
+    },
+    unmountOnExit: {
+      description:
+        "Unmounts panel content after it finishes collapsing instead of keeping it hidden in the DOM.",
+      table: {
+        category: "Behavior",
+        defaultValue: { summary: "false" },
+      },
+    },
+    iconPosition: {
+      description: "Places the expand icon before or after the header content.",
+      control: { type: "radio" },
+      options: ["start", "end"],
+      table: {
+        category: "Appearance",
+        defaultValue: { summary: "end" },
+      },
+    },
+    variant: {
+      description: "Selects the container treatment for the accordion surface.",
+      control: { type: "radio" },
+      options: ["outlined", "filled", "ghost"],
+      table: {
+        category: "Appearance",
+        defaultValue: { summary: "outlined" },
+      },
+    },
+    size: {
+      description:
+        "Adjusts header spacing, panel spacing, and typography scale.",
+      control: { type: "radio" },
+      options: ["sm", "md", "lg"],
+      table: {
+        category: "Appearance",
+        defaultValue: { summary: "md" },
+      },
+    },
+    hasDividers: {
+      description: "Adds separators between accordion items.",
+      table: {
+        category: "Appearance",
+        defaultValue: { summary: "true" },
+      },
+    },
+    lastItemDisabled: {
+      description:
+        "Disables the last item. Storybook-only prop for testing; it is not an Accordion prop.",
+      table: {
+        category: "Controls only",
+        defaultValue: { summary: "true" },
+      },
+    },
+  },
+} satisfies Meta<AccordionStoryArgs>;
 
-    return (
-      <StoryAccordion
-        {...args}
-        value={value}
-        type="single"
-        onValueChange={(nextValue: string | undefined) =>
-          updateArgs({ value: nextValue })
-        }
-      />
-    );
-  },
-};
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};

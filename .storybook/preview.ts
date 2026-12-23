@@ -32,7 +32,7 @@ const DocsStoryBlockStyles = createGlobalStyle<{
   $themeMode: "light" | "dark";
 }>`
   .docs-story, .sb-show-main {
-    min-height: 100vh;
+    min-height: 0;
     padding: 16px;
     box-sizing: border-box;
 

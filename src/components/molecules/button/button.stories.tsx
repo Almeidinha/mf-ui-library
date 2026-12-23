@@ -1,9 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Icon } from "components/icon";
-import { InputField, InputText } from "components/input-field";
 import { Flex } from "components/layout";
-import { Gap } from "foundation/spacing";
-import { useState } from "react";
 
 import { Button, ButtonProps } from "./button";
 
@@ -32,11 +29,6 @@ const meta: Meta<ButtonStoryArgs> = {
       description: {
         component: `
 The primary action control.
-
-\`\`\`tsx
-<Button variant="primary" onClick={save}>Save</Button>
-\`\`\`
-
 Use \`variant\` for the visual treatment and \`size\` for the padding scale. The
 legacy boolean flags still work but are deprecated.
         `,
@@ -116,59 +108,16 @@ legacy boolean flags still work but are deprecated.
       },
     },
   },
+  render: function Render(args) {
+    return (
+      <Flex className="bodyDiv" style={{ padding: 16 }}>
+        <Button {...args} />
+      </Flex>
+    );
+  },
 } satisfies Meta<ButtonStoryArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
-  render: (args) => <Button {...args} />,
-};
-
-export const DisabledLoadingExample: Story = {
-  render: function Render() {
-    const [invalid, setInvalid] = useState(false);
-    const [disabled, setDisabled] = useState(true);
-    const [loading, setLoading] = useState(false);
-    return (
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setLoading(true);
-          setTimeout(() => setLoading(false), 2000);
-        }}
-      >
-        <Flex column gap={Gap.xs}>
-          <InputText.Label label="Country Code" htmlFor="country_code">
-            <InputField
-              type="text"
-              placeholder="Enter a country code..."
-              id="country_code"
-              name="country_code"
-              pattern="[A-Za-z]{3}"
-              onInvalid={() => setInvalid(true)}
-              invalid={invalid}
-              onChange={() => {
-                setInvalid(false);
-                setDisabled(false);
-              }}
-              title="Three letter country code"
-              required
-            />
-          </InputText.Label>
-          <Button
-            variant="primary"
-            type="submit"
-            disabled={disabled}
-            loading={loading}
-          >
-            Send
-          </Button>
-        </Flex>
-      </form>
-    );
-  },
-  parameters: {
-    docs: { disable: true },
-  },
-};
+export const Default = {} satisfies Story;

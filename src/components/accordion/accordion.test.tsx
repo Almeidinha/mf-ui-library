@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -220,5 +220,85 @@ describe("Accordion", () => {
 
     await user.click(overviewHeader);
     expect(screen.getByText("Overview content")).toBeInTheDocument();
+  });
+});
+
+describe("Accordion dividers, unmounting and re-renders", () => {
+  it("applies hasDividers through fragments", () => {
+    const getSecondItem = (container: HTMLElement) =>
+      container.querySelectorAll('[data-slot="accordion-item"]')[1];
+
+    const { container, rerender } = render(
+      <Accordion type="single" hasDividers>
+        {accordionItems}
+      </Accordion>,
+    );
+
+    expect(getSecondItem(container)).toHaveAttribute("data-divider");
+
+    rerender(
+      <Accordion type="single" hasDividers={false}>
+        {accordionItems}
+      </Accordion>,
+    );
+
+    expect(getSecondItem(container)).not.toHaveAttribute("data-divider");
+  });
+
+  it("keeps the panel mounted during the exit animation when unmountOnExit", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Accordion type="single" unmountOnExit>
+        <AccordionItem value="a">
+          <AccordionHeader>Header A</AccordionHeader>
+          <AccordionPanel>Panel A</AccordionPanel>
+        </AccordionItem>
+      </Accordion>,
+    );
+
+    const header = screen.getByRole("button", { name: /Header A/ });
+
+    await user.click(header);
+    expect(screen.getByText("Panel A")).toBeInTheDocument();
+
+    await user.click(header);
+    // Still mounted while the exit transition runs.
+    expect(screen.getByText("Panel A")).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.queryByText("Panel A")).not.toBeInTheDocument();
+    });
+  });
+
+  it("does not re-render unaffected items when toggling another item", async () => {
+    const user = userEvent.setup();
+    const actionRenderSpy = vi.fn();
+
+    function CountingAction() {
+      actionRenderSpy();
+      return <span>action</span>;
+    }
+
+    render(
+      <Accordion type="multiple">
+        <AccordionItem value="a">
+          <AccordionHeader>Header A</AccordionHeader>
+          <AccordionPanel>Panel A</AccordionPanel>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionHeader actions={<CountingAction />}>
+            Header B
+          </AccordionHeader>
+          <AccordionPanel>Panel B</AccordionPanel>
+        </AccordionItem>
+      </Accordion>,
+    );
+
+    const renders = actionRenderSpy.mock.calls.length;
+
+    await user.click(screen.getByRole("button", { name: /Header A/ }));
+
+    expect(actionRenderSpy).toHaveBeenCalledTimes(renders);
   });
 });

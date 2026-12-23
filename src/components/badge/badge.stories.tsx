@@ -23,7 +23,7 @@ A small status or count label. Pick a tone with the type flags (\`info\`,
       },
     },
   },
-  args: { children: "Badge", variant: "neutral" },
+  args: { children: "Badge", variant: "neutral", shape: "pill" },
   argTypes: {
     children: {
       description: "Text content rendered inside the badge.",
@@ -32,6 +32,15 @@ A small status or count label. Pick a tone with the type flags (\`info\`,
         defaultValue: {
           summary: "Badge",
         },
+      },
+    },
+    shape: {
+      description: "Pill for labels, square for counts and single characters.",
+      control: { type: "inline-radio" },
+      options: ["pill", "square"],
+      table: {
+        category: "Appearance",
+        defaultValue: { summary: "pill" },
       },
     },
     variant: {
@@ -46,18 +55,36 @@ A small status or count label. Pick a tone with the type flags (\`info\`,
       },
     },
   },
+  render: function Render(args) {
+    return (
+      <Badge {...args} {...{ [args.variant]: true }}>
+        {args.children}
+      </Badge>
+    );
+  },
 } satisfies Meta<BadgeStoryArgs>;
 
 export default meta;
-type Story = StoryObj<BadgeStoryArgs>;
+type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
-  parameters: {
-    previewTabs: { canvas: { hidden: true } },
-  },
-  render: ({ ...args }) => (
-    <Badge {...args} {...{ [args.variant]: true }}>
-      {args.children}
-    </Badge>
+export const Default = {} satisfies Story;
+
+export const Shapes: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+      <Badge neutral>Label</Badge>
+      <Badge neutral shape="square">
+        3
+      </Badge>
+      <Badge info shape="square">
+        12
+      </Badge>
+      <Badge success shape="square">
+        99+
+      </Badge>
+      <Badge critical shape="square" aria-label="2 errors">
+        2
+      </Badge>
+    </div>
   ),
 };

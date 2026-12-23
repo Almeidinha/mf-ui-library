@@ -83,16 +83,12 @@ direction. Use \`index\`/\`onIndexChange\` for a controlled carousel or
     index: { control: "number" },
     onIndexChange: { control: false },
   },
+  render: function Render(args) {
+    return <Carousel {...args} />;
+  },
 } satisfies Meta<CarouselProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {};
-
-export const WithoutControls: Story = {
-  args: {
-    showArrows: false,
-    showIndicators: false,
-  },
-};

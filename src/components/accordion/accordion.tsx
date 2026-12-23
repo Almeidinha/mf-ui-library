@@ -6,7 +6,7 @@ import { Borders, Focus, Surface } from "foundation/colors";
 import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { useControllableState } from "hooks/useControllableState";
-import React, {
+import {
   ButtonHTMLAttributes,
   createContext,
   forwardRef,
@@ -14,9 +14,11 @@ import React, {
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useId,
   useMemo,
   useRef,
+  useSyncExternalStore,
 } from "react";
 import { css, RuleSet, styled } from "styled-components";
 
@@ -35,12 +37,6 @@ const AccordionContext = createContext<AccordionContextValue | null>(null);
 const AccordionItemContext = createContext<AccordionItemContextValue | null>(
   null,
 );
-
-function isAccordionItemElement(
-  child: ReactNode,
-): child is React.ReactElement<AccordionItemProps, typeof AccordionItem> {
-  return React.isValidElement(child) && child.type === AccordionItem;
-}
 
 function useAccordionContext() {
   const context = useContext(AccordionContext);
@@ -126,13 +122,15 @@ const Root = styled.div.withConfig({
 `;
 
 const ItemRoot = styled.div<{ $hasDivider: boolean }>`
-  ${({ $hasDivider }) =>
-    $hasDivider &&
-    css`
-      & + & {
-        border-top: 1px solid ${Borders.Default.Default};
-      }
-    `}
+  --accordion-divider-width: ${({ $hasDivider }) =>
+    $hasDivider ? "1px" : "0"};
+  --accordion-divider-color: ${({ $hasDivider }) =>
+    $hasDivider ? Borders.Default.Default : "transparent"};
+
+  & + & {
+    border-top: var(--accordion-divider-width) solid
+      var(--accordion-divider-color);
+  }
 
   &:has([data-slot="accordion-header"]:focus-visible) {
     z-index: 1;
@@ -292,17 +290,6 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
 
     const orderRef = useRef(0);
 
-    const isItemExpanded = useCallback(
-      (itemValue: AccordionValue) => {
-        if (type === "multiple") {
-          return multipleValue.includes(itemValue);
-        }
-
-        return singleValue === itemValue;
-      },
-      [multipleValue, singleValue, type],
-    );
-
     const isItemDisabled = useCallback(
       (_: AccordionValue, itemDisabled?: boolean) => {
         return Boolean(disabled || itemDisabled);
@@ -310,27 +297,71 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
       [disabled],
     );
 
+    // Latest values for stable callbacks and per-item subscriptions.
+    const valuesRef = useRef({ type, singleValue, multipleValue });
+    // Latest-value ref: read only by stable store callbacks, which run after
+    // this render assigns it.
+    // eslint-disable-next-line react-hooks/refs
+    valuesRef.current = { type, singleValue, multipleValue };
+
+    const listenersRef = useRef(new Map<AccordionValue, Set<() => void>>());
+
+    const getValueSnapshot = useCallback((itemValue: AccordionValue) => {
+      const current = valuesRef.current;
+
+      return current.type === "multiple"
+        ? current.multipleValue.includes(itemValue)
+        : current.singleValue === itemValue;
+    }, []);
+
+    const subscribeToValue = useCallback(
+      (itemValue: AccordionValue, listener: () => void) => {
+        const listeners = listenersRef.current;
+        const group = listeners.get(itemValue) ?? new Set<() => void>();
+
+        group.add(listener);
+        listeners.set(itemValue, group);
+
+        return () => {
+          group.delete(listener);
+
+          if (group.size === 0) {
+            listeners.delete(itemValue);
+          }
+        };
+      },
+      [],
+    );
+
+    useEffect(() => {
+      listenersRef.current.forEach((group) => {
+        group.forEach((listener) => listener());
+      });
+    }, [multipleValue, singleValue]);
+
     const toggleItem = useCallback(
       (itemValue: AccordionValue, itemDisabled?: boolean) => {
         if (disabled || readOnly || itemDisabled) {
           return;
         }
 
-        if (type === "multiple") {
-          const isOpen = multipleValue.includes(itemValue);
+        const current = valuesRef.current;
+
+        if (current.type === "multiple") {
+          const isOpen = current.multipleValue.includes(itemValue);
 
           setMultipleValue(
             isOpen
-              ? multipleValue.filter(
+              ? current.multipleValue.filter(
                   (currentValue) => currentValue !== itemValue,
                 )
-              : [...multipleValue, itemValue],
+              : [...current.multipleValue, itemValue],
           );
 
           return;
         }
 
-        const isOpen = singleValue === itemValue;
+        const isOpen = current.singleValue === itemValue;
 
         if (isOpen) {
           if (!collapsible) {
@@ -343,16 +374,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
 
         setSingleValue(itemValue);
       },
-      [
-        collapsible,
-        disabled,
-        multipleValue,
-        readOnly,
-        setMultipleValue,
-        setSingleValue,
-        singleValue,
-        type,
-      ],
+      [collapsible, disabled, readOnly, setMultipleValue, setSingleValue],
     );
 
     const registerHeader = useCallback(
@@ -431,8 +453,10 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         size,
         variant,
         unmountOnExit,
+        hasDividers,
         transitionProps,
-        isItemExpanded,
+        subscribeToValue,
+        getValueSnapshot,
         isItemDisabled,
         toggleItem,
         registerHeader,
@@ -448,8 +472,10 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         size,
         variant,
         unmountOnExit,
+        hasDividers,
         transitionProps,
-        isItemExpanded,
+        subscribeToValue,
+        getValueSnapshot,
         isItemDisabled,
         toggleItem,
         registerHeader,
@@ -466,15 +492,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
           data-slot="accordion"
           {...rest}
         >
-          {React.Children.map(children, (child) => {
-            if (!isAccordionItemElement(child)) {
-              return child;
-            }
-
-            return React.cloneElement(child, {
-              hasDividers,
-            });
-          })}
+          {children}
         </Root>
       </AccordionContext.Provider>
     );
@@ -490,21 +508,41 @@ export type AccordionItemProps = HTMLAttributes<HTMLDivElement> & {
 
 export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
   function AccordionItem(props, ref) {
+    const { value, disabled = false, children, hasDividers, ...rest } = props;
+
     const {
-      value,
-      disabled = false,
-      children,
-      hasDividers = true,
-      ...rest
-    } = props;
+      rootId,
+      hasDividers: accordionHasDividers,
+      getValueSnapshot,
+      subscribeToValue,
+    } = useAccordionContext();
 
-    const { rootId, isItemExpanded } = useAccordionContext();
+    // Each item subscribes to its own expanded state, so toggling one item
+    // doesn't re-render every item in the accordion.
+    const subscribe = useCallback(
+      (listener: () => void): (() => void) => subscribeToValue(value, listener),
+      [subscribeToValue, value],
+    );
+    const getSnapshot = useCallback(
+      (): boolean => getValueSnapshot(value),
+      [getValueSnapshot, value],
+    );
+    const expanded = useSyncExternalStore<boolean>(
+      subscribe,
+      getSnapshot,
+      () => false,
+    );
 
-    const expanded = isItemExpanded(value);
     const internalId = useId();
-    const baseId = `${rootId}-${value}-${internalId}`
-      .replace(/\s+/g, "-")
-      .replace(/[^a-zA-Z0-9-_:.]/g, "");
+    const baseId = useMemo(
+      () =>
+        `${rootId}-${value}-${internalId}`
+          .replace(/\s+/g, "-")
+          .replace(/[^a-zA-Z0-9-_:.]/g, ""),
+      [internalId, rootId, value],
+    );
+
+    const resolvedHasDividers: boolean = hasDividers ?? accordionHasDividers;
 
     const itemContextValue = useMemo<AccordionItemContextValue>(
       () => ({
@@ -521,8 +559,9 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
       <AccordionItemContext.Provider value={itemContextValue}>
         <ItemRoot
           ref={ref}
-          $hasDivider={hasDividers}
+          $hasDivider={resolvedHasDividers}
           data-slot="accordion-item"
+          data-divider={resolvedHasDividers ? "" : undefined}
           data-expanded={expanded ? "" : undefined}
           {...rest}
         >

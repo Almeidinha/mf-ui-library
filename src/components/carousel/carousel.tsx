@@ -36,8 +36,6 @@ const Root = styled.section`
   width: 100%;
   min-width: 0;
   position: relative;
-  /* The slides must never inflate the carousel's own width. */
-  contain: inline-size;
 `;
 
 const Viewport = styled.div`

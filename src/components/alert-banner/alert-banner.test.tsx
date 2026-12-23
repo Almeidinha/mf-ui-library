@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -84,5 +84,26 @@ describe("Alert banner tests", () => {
     expect(primaryButton).toBeInTheDocument();
     await user.click(primaryButton);
     expect(handleSecondaryButtonClick).toHaveBeenCalled();
+  });
+
+  it("does not render when closed", () => {
+    render(<AlertBanner open={false}>Alert Banner</AlertBanner>);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("animates out before unmounting", async () => {
+    const { rerender } = render(<AlertBanner open>Alert Banner</AlertBanner>);
+
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+
+    rerender(<AlertBanner open={false}>Alert Banner</AlertBanner>);
+
+    // Still mounted while the exit transition runs (ari-hidden by then).
+    expect(screen.getByText("Alert Banner")).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.queryByText("Alert Banner")).not.toBeInTheDocument();
+    });
   });
 });

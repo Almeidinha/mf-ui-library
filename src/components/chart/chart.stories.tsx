@@ -34,6 +34,9 @@ const meta = {
     showTooltip: true,
     xAxisLabel: "Month",
     yAxisLabel: "Revenue",
+    emptyState: "No data available",
+    empty: false,
+    loading: false,
     series: [
       { key: "revenue", label: "Revenue", color: "#2563EB" },
       {
@@ -76,6 +79,7 @@ const meta = {
     showTooltip: { table: { category: "Behavior" } },
     loading: { table: { category: "State" } },
     empty: { table: { category: "State" } },
+    emptyState: { table: { category: "State" } },
     xAxisLabel: { table: { category: "Labels" } },
     yAxisLabel: { table: { category: "Labels" } },
     ariaLabel: { table: { category: "Accessibility" } },
@@ -84,18 +88,13 @@ const meta = {
     formatYAxis: { table: { disable: true } },
     formatTooltipValue: { table: { disable: true } },
     formatTooltipLabel: { table: { disable: true } },
-    emptyState: { table: { disable: true } },
+  },
+  render: function Render(args) {
+    return <Chart {...args} />;
   },
 } satisfies Meta<typeof Chart>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {};
-
-export const Empty: Story = {
-  args: {
-    data: [],
-    empty: true,
-  },
-};
+export const Default = {} satisfies Story;

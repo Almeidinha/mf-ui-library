@@ -44,14 +44,15 @@ Slots (\`Section\`, \`Controls\`, \`HeadingAction\`, \`AlertBanner\`) render in 
       table: { category: "Content" },
     },
   },
+  render: function Render(args) {
+    return <Card {...args} />;
+  },
 } satisfies Meta<typeof Card>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: (args) => <Card {...args} />,
-};
+export const Default = {} satisfies Story;
 
 export const Slots: Story = {
   render: () => (

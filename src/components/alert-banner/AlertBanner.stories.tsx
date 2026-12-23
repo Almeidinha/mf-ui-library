@@ -1,12 +1,10 @@
 import "components/molecules";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Body, Heading3 } from "components/typography";
-import { Margin } from "foundation/spacing";
+import { Box } from "components/layout";
 import { safeCallback } from "helpers/safe-navigation";
 import React from "react";
 import { useArgs } from "storybook/internal/preview-api";
-import styled from "styled-components";
 
 import { AlertBanner } from "./alert-banner";
 
@@ -16,10 +14,6 @@ type AlertBannerStoryArgs = React.ComponentProps<typeof AlertBanner> & {
   variant?: Variant;
 };
 
-const AlertBannerHeading = styled(Heading3)`
-  margin-bottom: ${Margin.xs};
-`;
-
 const meta: Meta<AlertBannerStoryArgs> = {
   title: "Components/AlertBanner",
   component: AlertBanner,
@@ -28,14 +22,6 @@ const meta: Meta<AlertBannerStoryArgs> = {
       description: {
         component: `
 Alert banners communicate important changes or persistent conditions.
-
-\`\`\`tsx
-import { AlertBanner } from "@almeidinha/mf-ui";
-
-<AlertBanner info dismissible onClose={handleClose}>
-  Your report will refresh in 5 minutes.
-</AlertBanner>
-\`\`\`
 
 Use \`info\`, \`success\`, \`warning\` or \`critical\` for the tone, and
 \`primaryButtonLabel\`/\`secondaryButtonLabel\` with their handlers for actions.
@@ -50,6 +36,7 @@ Every prop is available in the controls below.
     dismissible: false,
     primaryButtonLabel: "",
     secondaryButtonLabel: "",
+    children: "Lorem ipsum dolor sit amet.",
     onPrimaryAction: () => alert("Primary action clicked"),
     onSecondaryAction: () => alert("Secondary action clicked"),
     onClose: () => alert("Alert closed"),
@@ -115,82 +102,37 @@ Every prop is available in the controls below.
     },
     children: {
       description: "Banner body content rendered inside the alert.",
-      control: false,
+      control: "text",
       table: {
-        defaultValue: { summary: "undefined" },
+        defaultValue: { summary: "" },
       },
     },
   },
-} satisfies Meta<AlertBannerStoryArgs>;
-
-export default meta;
-
-type Story = StoryObj<AlertBannerStoryArgs>;
-
-export const Docs: Story = {
-  parameters: {
-    previewTabs: { canvas: { hidden: true } },
-  },
-  render: function Render(args: AlertBannerStoryArgs) {
+  render: function Render(args) {
     const [{ open, onClose, variant }, updateArgs] =
       useArgs<AlertBannerStoryArgs>();
 
     const variantProp = variant ? { [variant]: true } : {};
-
     return (
-      <AlertBanner
-        {...args}
-        {...variantProp}
-        open={open}
-        onClose={() => {
-          updateArgs({ open: false });
-          safeCallback(onClose);
-        }}
-      >
-        Lorem ipsum dolor sit amet.
-      </AlertBanner>
+      <Box style={{ width: "100%", minHeight: "120px" }}>
+        <AlertBanner
+          {...args}
+          {...variantProp}
+          open={open}
+          onClose={() => {
+            updateArgs({ open: false });
+            safeCallback(onClose);
+          }}
+        >
+          {args.children ||
+            "Lorem ipsum dolor sit amet, consectetur adipiscing elit."}
+        </AlertBanner>
+      </Box>
     );
   },
-};
+} satisfies Meta<AlertBannerStoryArgs>;
 
-export const WithActions: Story = {
-  render: function Render() {
-    const [
-      { open, dismissible, variant, primaryButtonLabel, secondaryButtonLabel },
-      updateArgs,
-    ] = useArgs<AlertBannerStoryArgs>();
-    return (
-      <AlertBanner
-        {...(variant ? { [variant]: true } : {})}
-        open={open}
-        dismissible={dismissible}
-        primaryButtonLabel={primaryButtonLabel}
-        secondaryButtonLabel={secondaryButtonLabel}
-        onClose={() => updateArgs({ open: false })}
-        onPrimaryAction={() => alert("Nice choice")}
-        onSecondaryAction={() => alert("Wrong choice")}
-      >
-        <AlertBannerHeading>Success</AlertBannerHeading>
-        <Body>
-          Bacon ipsum dolor amet tongue turducken frankfurter biltong meatloaf
-          andouille bresaola jowl. Ham pastrami tongue capicola kielbasa
-          prosciutto short ribs flank beef. Pastrami shank venison tri-tip,
-          bresaola landjaeger chicken capicola swine kielbasa.
-        </Body>
-      </AlertBanner>
-    );
-  },
-  args: {
-    variant: "success",
-    primaryButtonLabel: "Take the blue pill",
-    secondaryButtonLabel: "Take the red pill",
-  },
-  argTypes: {
-    onPrimaryAction: { control: false, table: { disable: true } },
-    onSecondaryAction: { control: false, table: { disable: true } },
-    onClose: { control: false, table: { disable: true } },
-  },
-  parameters: {
-    docs: { disable: true },
-  },
-};
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;

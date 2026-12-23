@@ -163,8 +163,9 @@ async function chooseSelectOption(
 
   await user.click(trigger);
 
+  // Wait for any previously opened menu to finish its exit animation.
   await waitFor(() => {
-    expect(document.querySelector(".select-menu")).not.toBeNull();
+    expect(document.querySelectorAll(".select-menu")).toHaveLength(1);
   });
 
   const menu = document.querySelector(".select-menu") as HTMLElement;

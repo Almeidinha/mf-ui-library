@@ -65,13 +65,12 @@ const meta = {
       },
     },
   },
+  render: function Render(args) {
+    return <ActionLink {...args} />;
+  },
 } satisfies Meta<typeof ActionLink>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
-  render: function Render(args) {
-    return <ActionLink {...args} />;
-  },
-};
+export const Default = {} satisfies Story;
