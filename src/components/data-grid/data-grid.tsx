@@ -40,12 +40,16 @@ import {
   isActionsColumn,
 } from "../table-core/dataTable.shared";
 import { DataTableAdvancedFilters } from "../table-core/DataTableAdvancedFilters";
+import { DataTableColumnFilter as ColumnFilterControl } from "../table-core/DataTableColumnFilter";
+import { upsertColumnFilter } from "../table-core/dataTableColumnFilters.shared";
 import { DataTableColumnManager } from "../table-core/DataTableColumnManager";
 import {
   getDataTableCellPadding,
   getDataTableHeaderDividerInset,
   getDataTableShellPadding,
 } from "../table-core/dataTableSizing";
+import { isRegularColumn } from "../table-core/dataTableState.shared";
+import type { DataTableColumn } from "../table-core/types";
 import { useDataTable } from "../table-core/useDataTable";
 import {
   type ResolvedBodyCell,
@@ -178,6 +182,8 @@ export function DataGrid<T extends Record<string, unknown>>(
     resetPinnedColumns,
     getRowKey,
     getColumnRawValue,
+    columnFilters,
+    setColumnFilters,
   } = useDataTable(props);
 
   const totalColumnCount = visibleColumns.length + (checkboxSelection ? 1 : 0);
@@ -545,6 +551,31 @@ export function DataGrid<T extends Record<string, unknown>>(
       () => [] as ReactNode[],
     );
 
+    const renderColumnFilter = (column: DataTableColumn<T>, field: string) => {
+      if (!isRegularColumn(column) || !column.filterable) {
+        return null;
+      }
+
+      return (
+        <ColumnFilterControl
+          field={field}
+          label={
+            typeof column.headerName === "string" ? column.headerName : field
+          }
+          operators={column.filterOperators}
+          filter={columnFilters.find((filter) => filter.field === field)}
+          onChange={(filter) =>
+            setColumnFilters(upsertColumnFilter(columnFilters, filter))
+          }
+          onClear={() =>
+            setColumnFilters(
+              columnFilters.filter((filter) => filter.field !== field),
+            )
+          }
+        />
+      );
+    };
+
     const pushHeaderCell = (rowIndex: number, node: ReactNode) => {
       rows[rowIndex]?.push(node);
     };
@@ -625,37 +656,40 @@ export function DataGrid<T extends Record<string, unknown>>(
                 : undefined
             }
           >
-            {sortable ? (
-              <HeaderSortButton>
-                <HeaderSortContent $textAlign={textAlign}>
-                  <CellContent $textAlign={textAlign}>
-                    {typeof column.headerName === "string" ? (
-                      <Label strong muted>
-                        {column.headerName}
-                      </Label>
+            <Flex align="center" gap={Gap.xxxs} style={{ minWidth: 0 }}>
+              {sortable ? (
+                <HeaderSortButton>
+                  <HeaderSortContent $textAlign={textAlign}>
+                    <CellContent $textAlign={textAlign}>
+                      {typeof column.headerName === "string" ? (
+                        <Label strong muted>
+                          {column.headerName}
+                        </Label>
+                      ) : (
+                        (column.headerName ?? "")
+                      )}
+                    </CellContent>
+                    {renderHeaderSortIcon(currentSort ?? "NONE")}
+                  </HeaderSortContent>
+                </HeaderSortButton>
+              ) : typeof column.headerName === "string" ? (
+                <CellContent $textAlign={textAlign}>
+                  <Label strong muted>
+                    {column.headerName}
+                  </Label>
+                </CellContent>
+              ) : (
+                <CellContent $textAlign={textAlign}>
+                  {column.headerName ??
+                    (isActionsColumn(column) ? (
+                      <VisuallyHidden>Actions</VisuallyHidden>
                     ) : (
-                      (column.headerName ?? "")
-                    )}
-                  </CellContent>
-                  {renderHeaderSortIcon(currentSort ?? "NONE")}
-                </HeaderSortContent>
-              </HeaderSortButton>
-            ) : typeof column.headerName === "string" ? (
-              <CellContent $textAlign={textAlign}>
-                <Label strong muted>
-                  {column.headerName}
-                </Label>
-              </CellContent>
-            ) : (
-              <CellContent $textAlign={textAlign}>
-                {column.headerName ??
-                  (isActionsColumn(column) ? (
-                    <VisuallyHidden>Actions</VisuallyHidden>
-                  ) : (
-                    ""
-                  ))}
-              </CellContent>
-            )}
+                      ""
+                    ))}
+                </CellContent>
+              )}
+              {renderColumnFilter(column, field)}
+            </Flex>
             {resizableColumns ? (
               <ColumnResizeHandle
                 role="separator"
@@ -858,6 +892,8 @@ export function DataGrid<T extends Record<string, unknown>>(
     startResize,
     getResizeStartWidth,
     resetColumnWidth,
+    columnFilters,
+    setColumnFilters,
   ]);
 
   const bodyRows = useMemo(() => {

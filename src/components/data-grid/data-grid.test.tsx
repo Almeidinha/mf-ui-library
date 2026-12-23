@@ -935,3 +935,45 @@ describe("DataGrid resize and export", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("DataGrid column filters", () => {
+  const filterColumns: DataGridColumn<TestRow>[] = [
+    { field: "name", headerName: "Name", filterable: true },
+    { field: "country", headerName: "Country" },
+  ];
+
+  it("filters and clears rows from a column header", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DataGrid
+        rows={rows}
+        columns={filterColumns}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+      />,
+    );
+
+    expect(screen.getByText("Bruno")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Filter Name" }));
+    await user.type(
+      await screen.findByRole("textbox", { name: "Filter value for Name" }),
+      "ali",
+    );
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Bruno")).not.toBeInTheDocument();
+    });
+    expect(screen.getByText("Alice")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Filter Name" }));
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Bruno")).toBeInTheDocument();
+    });
+  });
+});
