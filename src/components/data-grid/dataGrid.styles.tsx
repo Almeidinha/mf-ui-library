@@ -54,6 +54,29 @@ export const GridBodyScroll = styled.div`
   overflow: auto;
 `;
 
+export const GridFooterScroll = styled.div`
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  contain: inline-size;
+`;
+
+export const GridFooter = styled.div<{ $templateColumns: string }>`
+  display: grid;
+  grid-template-columns: ${({ $templateColumns }) => $templateColumns};
+  background: ${Surface.Default.Muted};
+  border-top: 1px solid ${Borders.Default.Default};
+`;
+
+export const GridFooterCell = styled.div`
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--data-table-cell-padding, 16px);
+  font-variant-numeric: tabular-nums;
+`;
+
 export const GridContainer = styled(Flex)`
   position: relative;
   flex-direction: column;

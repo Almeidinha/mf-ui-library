@@ -977,3 +977,31 @@ describe("DataGrid column filters", () => {
     });
   });
 });
+
+describe("DataGrid aggregates", () => {
+  it("renders footer aggregates over the filtered rows", () => {
+    const aggregateColumns: DataGridColumn<TestRow>[] = [
+      { field: "name", headerName: "Name" },
+      { field: "id", headerName: "ID", aggregate: "sum" },
+      { field: "city", headerName: "City", aggregate: "count" },
+    ];
+
+    const { container } = render(
+      <DataGrid
+        rows={rows}
+        columns={aggregateColumns}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+      />,
+    );
+
+    const footer = container.querySelector(
+      '[data-slot="data-grid-footer"]',
+    ) as HTMLElement;
+
+    expect(footer).toBeInTheDocument();
+    expect(within(footer).getByText("6")).toBeInTheDocument();
+    expect(within(footer).getByText("3")).toBeInTheDocument();
+  });
+});

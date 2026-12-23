@@ -40,6 +40,7 @@ import {
   isActionsColumn,
 } from "../table-core/dataTable.shared";
 import { DataTableAdvancedFilters } from "../table-core/DataTableAdvancedFilters";
+import { getAggregateValue } from "../table-core/dataTableAggregation.shared";
 import { DataTableColumnFilter as ColumnFilterControl } from "../table-core/DataTableColumnFilter";
 import { upsertColumnFilter } from "../table-core/dataTableColumnFilters.shared";
 import { DataTableColumnManager } from "../table-core/DataTableColumnManager";
@@ -73,6 +74,9 @@ import {
   GridBody,
   GridBodyScroll,
   GridContainer,
+  GridFooter,
+  GridFooterCell,
+  GridFooterScroll,
   GridFrame,
   GridHeader,
   GridHeaderScroll,
@@ -131,6 +135,7 @@ export function DataGrid<T extends Record<string, unknown>>(
   const tableAreaRef = useRef<HTMLDivElement | null>(null);
   const headerScrollRef = useRef<HTMLDivElement | null>(null);
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
+  const footerScrollRef = useRef<HTMLDivElement | null>(null);
   const virtuosoRef = useRef<VirtuosoHandle | null>(null);
   const isResponsive = layoutMode === "responsive";
   const gridCssVariables: DataGridCssVariables = useMemo(
@@ -184,6 +189,7 @@ export function DataGrid<T extends Record<string, unknown>>(
     getColumnRawValue,
     columnFilters,
     setColumnFilters,
+    filteredRows,
   } = useDataTable(props);
 
   const totalColumnCount = visibleColumns.length + (checkboxSelection ? 1 : 0);
@@ -310,6 +316,50 @@ export function DataGrid<T extends Record<string, unknown>>(
       resizedColumnWidths,
     ],
   );
+
+  const showFooter = visibleColumns.some(
+    (column) => isRegularColumn(column) && column.aggregate !== undefined,
+  );
+
+  const footerCells = useMemo(() => {
+    if (!showFooter) {
+      return null;
+    }
+
+    return (
+      <>
+        {checkboxSelection ? (
+          <GridFooterCell
+            key="footer-checkbox"
+            style={{ gridColumn: toGridSpan(1) }}
+            aria-hidden="true"
+          />
+        ) : null}
+        {visibleColumns.map((column, index) => {
+          const aggregate = isRegularColumn(column)
+            ? getAggregateValue(column, filteredRows)
+            : null;
+
+          return (
+            <GridFooterCell
+              key={getColumnId(column)}
+              role="gridcell"
+              style={{
+                gridColumn: toGridSpan(index + 1 + (checkboxSelection ? 1 : 0)),
+                textAlign: getTextAlign(column.align),
+              }}
+            >
+              {aggregate === null || aggregate === undefined ? null : (
+                <Label strong muted>
+                  {aggregate}
+                </Label>
+              )}
+            </GridFooterCell>
+          );
+        })}
+      </>
+    );
+  }, [checkboxSelection, filteredRows, showFooter, visibleColumns]);
 
   const gridWidth = isResponsive
     ? "100%"
@@ -1100,18 +1150,30 @@ export function DataGrid<T extends Record<string, unknown>>(
     renderVirtualizedBodyItem,
   ]);
 
-  const syncScrollLeft = useCallback((source: "header" | "body") => {
+  const syncScrollLeft = useCallback((source: "header" | "body" | "footer") => {
     const sourceElement =
-      source === "header" ? headerScrollRef.current : bodyScrollRef.current;
-    const targetElement =
-      source === "header" ? bodyScrollRef.current : headerScrollRef.current;
+      source === "header"
+        ? headerScrollRef.current
+        : source === "footer"
+          ? footerScrollRef.current
+          : bodyScrollRef.current;
 
-    if (!sourceElement || !targetElement) {
+    if (!sourceElement) {
       return;
     }
 
-    if (targetElement.scrollLeft !== sourceElement.scrollLeft) {
-      targetElement.scrollLeft = sourceElement.scrollLeft;
+    for (const target of [
+      headerScrollRef.current,
+      bodyScrollRef.current,
+      footerScrollRef.current,
+    ]) {
+      if (
+        target &&
+        target !== sourceElement &&
+        target.scrollLeft !== sourceElement.scrollLeft
+      ) {
+        target.scrollLeft = sourceElement.scrollLeft;
+      }
     }
   }, []);
 
@@ -1349,6 +1411,27 @@ export function DataGrid<T extends Record<string, unknown>>(
             )}
           </GridSurface>
         </GridBodyScroll>
+
+        {showFooter ? (
+          <GridFooterScroll
+            ref={footerScrollRef}
+            onScroll={() => syncScrollLeft("footer")}
+          >
+            <GridSurface
+              $width={gridWidth}
+              $minWidth={gridMinWidth}
+              style={gridCssVariables}
+            >
+              <GridFooter
+                $templateColumns={gridTemplateColumns}
+                role="rowgroup"
+                data-slot="data-grid-footer"
+              >
+                {footerCells}
+              </GridFooter>
+            </GridSurface>
+          </GridFooterScroll>
+        ) : null}
       </GridFrame>
 
       <If is={paginated}>
