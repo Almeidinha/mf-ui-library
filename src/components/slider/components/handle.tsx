@@ -13,22 +13,35 @@ type SliderItem = {
 type GetHandleProps = (id: string) => HTMLAttributes<HTMLDivElement>;
 
 const HandleContainer = styled.div<{ $left: number; $thumbHeight: number }>`
-  background-color: ${Actions.Primary.Default};
-  margin-inline-start: ${({ $thumbHeight }) => `${$thumbHeight / -2}px`};
-  margin-top: ${({ $thumbHeight }) => `${($thumbHeight - 4) / -2}px`};
-  width: ${({ $thumbHeight }) => $thumbHeight}px;
-  height: ${({ $thumbHeight }) => $thumbHeight}px;
+  width: 32px;
+  height: 32px;
+  margin-inline-start: -16px;
+  margin-top: ${({ $thumbHeight }) =>
+    `${($thumbHeight - 4) / -2 - (32 - $thumbHeight) / 2}px`};
   border: 0;
-  border-radius: ${Radii.circle};
   white-space: nowrap;
   position: absolute;
   z-index: 2;
   cursor: pointer;
   left: ${({ $left }) => `${$left}%`};
+  background: transparent;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: ${({ $thumbHeight }) => $thumbHeight}px;
+    height: ${({ $thumbHeight }) => $thumbHeight}px;
+    border-radius: ${Radii.circle};
+    background-color: ${Actions.Primary.Default};
+  }
 
   &:focus-visible {
     outline: 2px solid ${Actions.Primary.Default};
     outline-offset: 2px;
+    border-radius: ${Radii.circle};
   }
 `;
 

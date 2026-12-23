@@ -1,12 +1,15 @@
 import { defineConfig } from "vitepress";
 
+// Deployed under the Storybook GitHub Pages site at /docs.
+const base = "/mf-ui-library/docs/";
+
 export default defineConfig({
   title: "MF UI",
   description: "React design system for data-heavy BI interfaces",
-  // Deployed under the Storybook GitHub Pages site at /docs.
-  base: "/mf-ui-library/docs/",
+  base,
   appearance: true,
   head: [
+    ["link", { rel: "icon", href: `${base}mf-ui-favicon.svg` }],
     ["link", { rel: "preconnect", href: "https://fonts.googleapis.com" }],
     [
       "link",

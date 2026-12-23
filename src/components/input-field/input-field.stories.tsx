@@ -241,6 +241,7 @@ export const SlotsExample: Story = {
             <Flex justify="space-between" style={{ width: Padding.xll }}>
               <button
                 type="button"
+                style={{ minHeight: 32 }}
                 onClick={() => setLikes(likes + 1)}
                 aria-label="Like"
               >
@@ -249,6 +250,7 @@ export const SlotsExample: Story = {
               <div>/</div>
               <button
                 type="button"
+                style={{ minHeight: 32 }}
                 onClick={() => setLikes(Math.max(likes - 1, 0))}
                 aria-label="Dislike"
               >

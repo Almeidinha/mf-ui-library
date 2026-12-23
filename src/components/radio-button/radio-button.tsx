@@ -11,26 +11,34 @@ import { styled } from "styled-components";
 const Radio = styled.input`
   -webkit-appearance: none;
   appearance: none;
-
+  position: relative;
   margin: ${Margin.none};
-  width: 1.5em;
-  height: 1.5em;
-
-  border: 2px solid ${Borders.Default.Dark};
-  border-radius: ${Radii.circle};
-
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
   cursor: pointer;
   display: grid;
   place-items: center;
 
-  /* Avoid transition: all (can animate things you don't want, and is heavier) */
-  transition: ${transition(["border-color", "background-color", "box-shadow"], {
-    duration: Motion.duration.fast,
-  })};
+  /* 22px visual inside a 32px touch target */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    box-sizing: border-box;
+    border: 2px solid ${Borders.Default.Dark};
+    border-radius: ${Radii.circle};
+    transition: ${transition(
+      ["border-color", "background-color", "box-shadow"],
+      { duration: Motion.duration.fast },
+    )};
+  }
 
   /* Inner dot */
   &::after {
     content: "";
+    position: relative;
     display: block;
     width: 0.75em;
     height: 0.75em;
@@ -41,13 +49,11 @@ const Radio = styled.input`
     })};
   }
 
-  /* Hover (unchecked): subtle feedback, no dot fill */
-  &:hover {
+  &:hover::before {
     border-color: ${Focus.Default};
   }
 
-  /* Checked */
-  &:checked {
+  &:checked::before {
     border-color: ${Borders.Highlight.Default};
   }
 
@@ -55,30 +61,30 @@ const Radio = styled.input`
     background-color: ${Icons.Highlight};
   }
 
-  /* Hover (checked): keep dot, adjust border/backplate */
-  &:checked:hover {
+  &:checked:hover::before {
     background-color: ${Surface.Default.Default};
     border-color: ${Icons.Highlight};
   }
 
-  /* Focus ring: prefer focus-visible */
   &:focus {
     outline: none;
   }
 
   &:focus-visible {
     outline: 2px auto ${Focus.Default};
-    outline-offset: 4px;
+    outline-offset: 2px;
   }
 
-  /* Disabled */
   &:disabled {
     cursor: not-allowed;
+  }
+
+  &:disabled::before {
     border-color: ${Borders.Default.Default};
     background-color: ${Surface.Default.Default};
   }
 
-  &:disabled:hover {
+  &:disabled:hover::before {
     border-color: ${Borders.Default.Default};
   }
 
@@ -88,11 +94,6 @@ const Radio = styled.input`
 
   &:disabled:checked::after {
     background-color: ${Borders.Default.Default};
-  }
-
-  &:disabled:checked:hover {
-    background-color: ${Surface.Default.Default};
-    border-color: ${Borders.Default.Default};
   }
 `;
 

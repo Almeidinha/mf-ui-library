@@ -278,6 +278,8 @@ const ToastClose = styled(Button).attrs({
   plain: true,
 })`
   padding: ${Padding.none};
+  min-width: 32px;
+  min-height: 32px;
   &:focus {
     border: none;
     outline: none;

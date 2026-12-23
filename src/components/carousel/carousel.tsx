@@ -108,21 +108,34 @@ const Indicators = styled.div`
 `;
 
 const Dot = styled.button.attrs({ type: "button" })<{ $active: boolean }>`
-  width: 8px;
-  height: 8px;
+  position: relative;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: ${Radii.pill};
+  background: transparent;
   cursor: pointer;
-  background: ${({ $active }) =>
-    $active ? Actions.Primary.Default : Borders.Default.Default};
-  transition: ${transition("background-color", {
-    duration: Motion.duration.fast,
-  })};
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    transform: translate(-50%, -50%);
+    border-radius: ${Radii.pill};
+    background: ${({ $active }) =>
+      $active ? Actions.Primary.Default : Borders.Default.Default};
+    transition: ${transition("background-color", {
+      duration: Motion.duration.fast,
+    })};
+  }
 
   &:focus-visible {
     outline: 2px solid ${Focus.Default};
-    outline-offset: 2px;
+    outline-offset: -2px;
+    border-radius: ${Radii.pill};
   }
 `;
 

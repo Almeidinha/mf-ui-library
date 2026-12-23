@@ -1,3 +1,17 @@
+<p align="center">
+  <picture>
+    <source
+      media="(prefers-color-scheme: dark)"
+      srcset="https://raw.githubusercontent.com/Almeidinha/mf-ui-library/main/.storybook/assets/mf-ui-logo-dark.svg"
+    />
+    <img
+      src="https://raw.githubusercontent.com/Almeidinha/mf-ui-library/main/.storybook/assets/mf-ui-logo.svg"
+      alt="MF UI"
+      width="220"
+    />
+  </picture>
+</p>
+
 # mf-ui-library
 
 A small React design system / UI component library I use across BI projects.

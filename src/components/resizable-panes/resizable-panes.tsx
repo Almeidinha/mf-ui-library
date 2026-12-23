@@ -78,6 +78,18 @@ const Handle = styled.div<{
   width: ${({ $direction }) => ($direction === "horizontal" ? "8px" : "100%")};
   height: ${({ $direction }) => ($direction === "horizontal" ? "100%" : "8px")};
   opacity: ${({ $disabled }) => ($disabled ? 0.5 : 1)};
+  position: relative;
+
+  /* Larger touch target without widening the layout. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    ${({ $direction }) =>
+      $direction === "horizontal"
+        ? "inset-inline: -8px;"
+        : "inset-block: -8px;"}
+  }
 
   &:focus-visible {
     outline: 2px solid ${Focus.Default};

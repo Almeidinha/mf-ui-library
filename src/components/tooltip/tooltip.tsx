@@ -36,9 +36,16 @@ type Position =
 const GAP = 5;
 const ARROW_OFFSET = 12;
 
-export const TooltipWrapper = styled.span`
+export const TooltipWrapper = styled.span<{ $focusable?: boolean }>`
   position: relative;
   display: inline-flex;
+
+  ${({ $focusable }) =>
+    $focusable &&
+    css`
+      min-height: 32px;
+      align-items: center;
+    `}
 `;
 
 const fadeIn = keyframes`
@@ -295,6 +302,7 @@ export const Tooltip: FC<TooltipProps> = ({
   return (
     <TooltipWrapper
       ref={anchorRef}
+      $focusable={!hasElementTrigger}
       aria-describedby={!hasElementTrigger && isOpen ? id : undefined}
       tabIndex={hasElementTrigger ? undefined : 0}
       onMouseEnter={(event) => {

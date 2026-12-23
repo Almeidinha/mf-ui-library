@@ -62,6 +62,7 @@ export function GridActionsCell<T extends Record<string, unknown>>({
         type="button"
         tabIndex={buttonTabIndex}
         aria-label="Row actions"
+        style={{ minWidth: 32, minHeight: 32 }}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={toggle}

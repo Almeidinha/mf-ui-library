@@ -49,6 +49,9 @@ const ButtonFrame = styled.button.withConfig({
   iconColorHover: string;
 }>`
   padding: ${({ buttonSize }) => buttonSize};
+  min-width: 32px;
+  min-height: 32px;
+  box-sizing: border-box;
   border: ${({ buttonBorder }) => buttonBorder};
   border-radius: ${Radii.md};
   background: ${({ backgroundColor }) => backgroundColor};

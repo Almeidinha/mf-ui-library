@@ -59,6 +59,8 @@ const crumbStyles = `
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-height: 32px;
+  box-sizing: border-box;
   padding: 2px 4px;
   border: 0;
   border-radius: ${Radii.xs};
@@ -95,6 +97,8 @@ const Current = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-height: 32px;
+  box-sizing: border-box;
   padding: 2px 4px;
   color: ${TextColors.Default};
   font-weight: 600;

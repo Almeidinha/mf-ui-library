@@ -46,6 +46,8 @@ const StarButton = styled.button.attrs({ type: "button" })<{
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
   padding: 2px;
   border: 0;
   border-radius: ${Radii.xs};

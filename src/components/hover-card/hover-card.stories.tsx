@@ -66,7 +66,11 @@ export const Primary: Story = {};
 export const TextTrigger: Story = {
   args: {
     children: (
-      <a href="#marcos" onClick={(event) => event.preventDefault()}>
+      <a
+        href="#marcos"
+        style={{ display: "inline-flex", alignItems: "center", minHeight: 32 }}
+        onClick={(event) => event.preventDefault()}
+      >
         @marcos
       </a>
     ),

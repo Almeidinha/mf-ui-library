@@ -151,7 +151,7 @@ const measure = () =>
       ) {
         if (
           element.matches(
-            "button, a[href], input, select, textarea, [role='button'], [role='radio'], [role='checkbox'], [tabindex='0']",
+            "button, a[href], input, select, textarea, [role='button'], [role='radio'], [role='checkbox'], [tabindex='0']:not([role='separator'])",
           )
         ) {
           smallTargets.push({

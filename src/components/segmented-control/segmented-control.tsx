@@ -78,6 +78,8 @@ const Segment = styled.button<{
   gap: 6px;
   flex: ${({ $fullWidth }) => ($fullWidth ? "1 1 0" : "0 0 auto")};
   min-width: 0;
+  min-height: 32px;
+  box-sizing: border-box;
   cursor: pointer;
   ${TypographyStyles.Label};
   ${({ $size }) => SEGMENT_SIZE[$size]}

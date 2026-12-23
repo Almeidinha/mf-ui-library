@@ -66,6 +66,8 @@ export const HTMLInput = styled.input.withConfig({
   cursor: auto;
   padding: ${Padding.xxs} ${Padding.none};
   width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
   /* Native inputs have an intrinsic min width; allow them to shrink. */
   min-width: 0;
 
