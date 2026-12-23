@@ -17,6 +17,12 @@ export default defineConfig({
     ],
   ],
   themeConfig: {
+    // The logo already contains the wordmark.
+    siteTitle: false,
+    logo: {
+      light: "/mf-ui-logo.svg",
+      dark: "/mf-ui-logo-dark.svg",
+    },
     nav: [
       {
         text: "Storybook",

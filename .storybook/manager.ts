@@ -6,6 +6,7 @@ addons.setConfig({
   theme: create({
     base: "light",
     brandTitle: "MF UI",
+    brandImage: "assets/mf-ui-logo.svg",
     brandTarget: "_self",
   }),
   sidebar: {
