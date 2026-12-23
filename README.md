@@ -103,18 +103,19 @@ access to install dependencies and removes its temporary consumers afterward.
 
 ## Component compatibility and migration
 
-`Card` and `Checkbox` retain their existing exports and contracts. New code can
-use `CardV2` and `CheckboxV2`; there is no scheduled removal of the legacy names.
-Both versions now share their common presentation and behavior internally.
+The legacy `Card` and `Checkbox` implementations were removed in 4.0. The
+canonical names now export the v2 implementation, and the `CardV2`/`CheckboxV2`
+aliases still work, so 3.x code that already used them needs no import change.
 
-- `Card` omits loose children when sections exist. `CardV2` preserves loose
-  children alongside sections. Move loose content into explicit `Card.Section`
-  slots before migrating if the ordering matters. Switch all compound slots to
-  the corresponding V2 slots together; slot identities are version-specific.
-- `Checkbox` retains its legacy controlled behavior. `CheckboxV2` supports
-  `defaultChecked` for uncontrolled inputs. With `indeterminate`, the cycle is
-  `false → true → undefined → false`; an explicitly supplied `checked={undefined}`
-  represents a controlled mixed state. Pass `onChange` to update controlled values.
+- `Card` preserves loose children alongside sections (the v1 card dropped
+  them). Slot identities are v2: `Card.Section`, `Card.Controls`,
+  `Card.AlertBanner`, `Card.HeadingAction`.
+- `Checkbox` supports `defaultChecked` for uncontrolled inputs. With
+  `indeterminate`, the cycle is `false → true → undefined → false`; an
+  explicitly supplied `checked={undefined}` represents a controlled mixed
+  state. Pass `onChange` to update controlled values.
+
+See `MIGRATION.md` for the full upgrade notes.
 
 The default server-data cache keeps up to 100 query responses, evicts the least
 recently used entry, and prunes expired responses on reads and writes. Customize
@@ -201,7 +202,7 @@ with ESM, CommonJS, and TypeScript declarations.
    ```
 
    Pick the bump (`patch`, `minor`, `major`) and describe the change. `pnpm
-   changeset:status` shows what is pending against `main`.
+changeset:status` shows what is pending against `main`.
 
 2. On `main`, the [Release workflow](.github/workflows/release.yml) opens or
    updates a **Version Packages** pull request. Merging it bumps `package.json`

@@ -2,8 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { InputField } from "components/input-field";
 import { Button } from "components/molecules";
 
-import { Card } from "./card";
-import { LeftRightCard } from "./molecules";
+import { Card, LeftRightCard } from "./index";
 
 const meta = {
   title: "Components/Card",

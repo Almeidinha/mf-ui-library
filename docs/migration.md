@@ -1,19 +1,27 @@
 # Migration
 
-## Card v1 → CardV2
+## 3.x → 4.0: Card and Checkbox
 
-`Card` is deprecated in favor of `CardV2`.
+The legacy `Card` and `Checkbox` implementations were removed in 4.0.
 
-- `Card` drops loose children when sections exist; `CardV2` keeps them.
-- Slots are version-specific: switch `Card.Section`, `Card.Controls`,
-  `Card.HeadingAction` and `Card.AlertBanner` together.
+- `Card` and `CardV2` now export the same v2 card, including its slots.
+- `Checkbox` and `CheckboxV2` now export the same v2 checkbox.
 
-## Checkbox v1 → CheckboxV2
+The `*V2` aliases still work, so existing imports keep working but get the v2
+behavior.
 
-`Checkbox` is deprecated in favor of `CheckboxV2`.
+### Card
 
-- `CheckboxV2` adds `defaultChecked` for uncontrolled inputs.
-- With `indeterminate`, the v2 cycle is `false → true → undefined → false`.
+- Loose children are now kept alongside sections (v1 dropped them). Move them
+  into an explicit `Card.Section` if ordering matters.
+- `Card.Section`, `Card.Controls`, `Card.AlertBanner` and `Card.HeadingAction`
+  are the v2 slots.
+
+### Checkbox
+
+- `defaultChecked` is supported for uncontrolled inputs.
+- With `indeterminate`, the cycle is `false → true → undefined → false`.
+- `onChange` receives `boolean | undefined` (the mixed state).
 
 ## Codemod
 

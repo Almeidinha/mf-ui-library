@@ -7,7 +7,7 @@ import { Gap } from "foundation/spacing";
 import { If } from "helpers/nothing";
 import { useArgs } from "storybook/internal/preview-api";
 
-import { Checkbox, CheckboxProps } from "./checkbox";
+import { Checkbox, CheckboxProps } from "./index";
 
 const meta = {
   title: "Components/Checkbox",
@@ -23,7 +23,7 @@ A checkbox input with an optional error state.
 <Checkbox checked={accepted} onChange={setAccepted} />
 \`\`\`
 
-\`CheckboxV2\` adds \`defaultChecked\` and a three-state \`indeterminate\` cycle.
+\`Checkbox\` and \`CheckboxV2\` are the same component: it supports \`defaultChecked\` and a three-state \`indeterminate\` cycle.
         `,
       },
     },
@@ -97,8 +97,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Docs: Story = {
-  render: function Render(args: CheckboxProps) {
-    const [{ checked }, updateArgs] = useArgs<CheckboxProps>();
+  render: function Render(args: CheckboxProps<boolean>) {
+    const [{ checked }, updateArgs] = useArgs<CheckboxProps<boolean>>();
 
     const handleChange = (nextChecked: boolean | undefined) => {
       updateArgs({ checked: nextChecked });
@@ -122,7 +122,7 @@ export const Docs: Story = {
 
 export const IntegratedExample: Story = {
   render: function Render() {
-    const [{ checked, error }, updateArgs] = useArgs<CheckboxProps>();
+    const [{ checked, error }, updateArgs] = useArgs<CheckboxProps<boolean>>();
 
     return (
       <form

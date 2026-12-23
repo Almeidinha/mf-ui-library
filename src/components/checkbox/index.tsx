@@ -1,7 +1,2 @@
-export type {
-  CheckboxProps,
-  CheckboxPropsThreeState,
-  CheckboxPropsTwoState,
-} from "./checkbox";
-export * from "./checkbox";
+export * from "./checkboxv2";
 export { Checkbox as CheckboxV2 } from "./checkboxv2";

@@ -1,61 +1,57 @@
 # Migration guide
 
-## Card v1 → CardV2
+## 3.x → 4.0: Card and Checkbox
 
-`Card` is deprecated in favor of `CardV2`. Both are exported, but new code
-should use `CardV2`.
+The legacy `Card` and `Checkbox` implementations were removed in 4.0.
 
-- **Loose children:** `Card` drops loose children when sections are present.
-  `CardV2` keeps loose children alongside sections. Move loose content into an
-  explicit `CardV2.Section` if the ordering matters.
-- **Slots are version-specific:** switch every compound slot together
-  (`Card.Section` → `CardV2.Section`, `Card.Controls` → `CardV2.Controls`,
-  `Card.HeadingAction` → `CardV2.HeadingAction`,
-  `Card.AlertBanner` → `CardV2.AlertBanner`). Mixing v1 and v2 slots in one card
-  does not work.
+- `Card` and `CardV2` now export the same v2 card, including its
+  `Section`, `Controls`, `AlertBanner` and `HeadingAction` slots.
+- `Checkbox` and `CheckboxV2` now export the same v2 checkbox.
+
+The `*V2` aliases still work, so code that already used them needs no import
+change. Code that used the v1 names keeps the same imports but gets the v2
+behavior:
+
+### Card
+
+- **Loose children:** the v1 card dropped loose children when sections were
+  present. The v2 card keeps them. If the ordering matters, move loose content
+  into an explicit `Card.Section`.
+- **Slots:** `Card.Section`, `Card.Controls`, `Card.AlertBanner` and
+  `Card.HeadingAction` are the v2 slots. Mixing slots from different versions
+  in one card is not supported (and no longer possible).
 
 ```diff
--import { Card } from "@almeidinha/mf-ui";
-+import { CardV2 } from "@almeidinha/mf-ui";
-
 -<Card heading="Customer">
 -  <Card.Section heading="Details">…</Card.Section>
 -  <Card.Controls><Button>Save</Button></Card.Controls>
 -</Card>
-+<CardV2 heading="Customer">
-+  <CardV2.Section heading="Details">…</CardV2.Section>
-+  <CardV2.Controls><Button>Save</Button></CardV2.Controls>
-+</CardV2>
++<Card heading="Customer">
++  <Card.Section heading="Details">…</Card.Section>
++  <Card.Controls><Button>Save</Button></Card.Controls>
++</Card>
 ```
 
-## Checkbox v1 → CheckboxV2
+### Checkbox
 
-`Checkbox` is deprecated in favor of `CheckboxV2`.
-
-- `Checkbox` keeps its legacy controlled behavior. `CheckboxV2` also supports
-  `defaultChecked` for uncontrolled inputs.
-- With `indeterminate`, the v2 cycle is `false → true → undefined → false`. An
+- `defaultChecked` is supported for uncontrolled inputs.
+- With `indeterminate`, the cycle is `false → true → undefined → false`. An
   explicitly supplied `checked={undefined}` represents a controlled mixed
   state. Pass `onChange` to update controlled values.
+- `onChange` receives `boolean | undefined` (the mixed state) instead of only
+  `boolean`.
 
 ```diff
--import { Checkbox } from "@almeidinha/mf-ui";
-+import { CheckboxV2 } from "@almeidinha/mf-ui";
-
 -<Checkbox checked={checked} onChange={setChecked} />
-+<CheckboxV2 checked={checked} onChange={setChecked} />
++<Checkbox checked={checked} onChange={(next) => setChecked(next === true)} />
 ```
 
-## Codemod
+### Codemod
 
-`scripts/codemods/rename-v1-to-v2.mjs` renames the imports, JSX tags and slot
-member expressions for you. It is a starting point: review the diff, especially
-around slot ordering and controlled checkbox state.
+`scripts/codemods/rename-v1-to-v2.mjs` renames imports, JSX tags and slot
+members to the `*V2` aliases. It is optional in 4.0 (the canonical names point
+at v2 already) but harmless, and useful if you want to be explicit.
 
 ```bash
-# Preview the changes
-node scripts/codemods/rename-v1-to-v2.mjs src/**/*.tsx
-
-# Apply them
 node scripts/codemods/rename-v1-to-v2.mjs src/**/*.tsx --write
 ```

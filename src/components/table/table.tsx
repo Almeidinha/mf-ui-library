@@ -1,8 +1,4 @@
-import {
-  Checkbox,
-  CheckboxPropsThreeState,
-  CheckboxPropsTwoState,
-} from "components/checkbox";
+import { Checkbox, CheckboxProps } from "components/checkbox";
 import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import {
@@ -43,13 +39,13 @@ import {
 import type { DataTableSize } from "../table-core/types";
 
 type TableHeadSelectProps = Omit<
-  CheckboxPropsThreeState,
+  CheckboxProps<true>,
   "indeterminate" | "size"
 > & {
   dividerRight?: boolean;
   tableSize?: DataTableSize;
 };
-type TableBodySelectProps = Omit<CheckboxPropsTwoState, "size"> & {
+type TableBodySelectProps = Omit<CheckboxProps<false>, "size"> & {
   selected?: boolean;
   tableSize?: DataTableSize;
 };
