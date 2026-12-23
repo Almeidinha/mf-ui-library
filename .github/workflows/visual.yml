@@ -32,6 +32,14 @@ jobs:
       - run: pnpm build-storybook
       - run: pnpm visual:test --allow-missing
 
+      # Non-blocking until the Linux font metrics have been reviewed: make this
+      # a plain step (no continue-on-error) once the first report is clean.
+      - name: Responsive audit
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          pnpm responsive:audit | tee responsive-audit.log
+
       # Linux baselines don't exist in the repo yet: the first runs write them
       # here so a maintainer can review and commit visual-baselines/linux.
       - uses: actions/upload-artifact@v4
@@ -42,5 +50,13 @@ jobs:
             visual-baselines/linux
             visual-current
             visual-diffs
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-audit
+          path: responsive-audit.log
           if-no-files-found: ignore
           retention-days: 7

@@ -13,3 +13,4 @@ visual-diffs
 docs/.vitepress/dist
 docs/.vitepress/cache
 .github/modernize/.runtime/
+responsive-audit.log
