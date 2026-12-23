@@ -1,6 +1,9 @@
 import { IconMinor } from "components/icon";
 import { InputField as InputFieldBase } from "components/input-field";
-import { Margin } from "foundation/spacing";
+import { Button } from "components/molecules/button";
+import { Borders, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
+import { Margin, Padding } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { isDefined, isString, toArray } from "helpers/safe-navigation";
@@ -21,6 +24,62 @@ export type DateRange = {
   end?: string;
 };
 
+export type DateRangePreset = {
+  label: string;
+  start: string;
+  end: string;
+};
+
+/** Common BI presets relative to today, in the picker's YYYY-MM-DD format. */
+export function getRelativeDateRangePresets(
+  reference: Date = new Date(),
+): DateRangePreset[] {
+  const today = new Date(
+    reference.getFullYear(),
+    reference.getMonth(),
+    reference.getDate(),
+  );
+  const toIso = (date: Date) => toDateString(date);
+  const shift = (days: number) => {
+    const date = new Date(today);
+    date.setDate(date.getDate() + days);
+    return date;
+  };
+
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
+  const quarterStart = new Date(
+    today.getFullYear(),
+    Math.floor(today.getMonth() / 3) * 3,
+    1,
+  );
+  const yearStart = new Date(today.getFullYear(), 0, 1);
+
+  return [
+    { label: "Today", start: toIso(today), end: toIso(today) },
+    { label: "Yesterday", start: toIso(shift(-1)), end: toIso(shift(-1)) },
+    { label: "Last 7 days", start: toIso(shift(-6)), end: toIso(today) },
+    { label: "Last 30 days", start: toIso(shift(-29)), end: toIso(today) },
+    {
+      label: "This month",
+      start: toIso(monthStart),
+      end: toIso(today),
+    },
+    {
+      label: "Last month",
+      start: toIso(lastMonthStart),
+      end: toIso(lastMonthEnd),
+    },
+    {
+      label: "Quarter to date",
+      start: toIso(quarterStart),
+      end: toIso(today),
+    },
+    { label: "Year to date", start: toIso(yearStart), end: toIso(today) },
+  ];
+}
+
 type HTMLProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "value" | "defaultValue" | "onChange" | "onClick" | "min" | "max"
@@ -40,6 +99,8 @@ export type IDateRangePickerProps = PropsWithChildren<
     max?: string;
     isAvailable?: (props: isUnavailableParams<string>) => boolean;
     numberOfMonths?: number;
+    /** Quick ranges rendered next to the calendar. */
+    presets?: DateRangePreset[];
   }
 >;
 
@@ -47,9 +108,36 @@ const InputDatePicker = styled.div`
   position: relative;
 `;
 
-const Calendar = styled(CustomCalendar)`
+const CalendarDialogFrame = styled.div`
   position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
   z-index: 1;
+  display: flex;
+`;
+
+const Calendar = styled(CustomCalendar)``;
+
+const PresetsFrame = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+  box-sizing: border-box;
+  padding: ${Padding.xs};
+  background: ${Surface.Default.Default};
+  border: 1px solid ${Borders.Default.Muted};
+  border-inline-end: 0;
+  border-start-start-radius: ${Radii.md};
+  border-end-start-radius: ${Radii.md};
+`;
+
+const PresetButton = styled(Button).attrs({
+  type: "button",
+  plain: true,
+  subtle: true,
+})`
+  justify-content: flex-start;
 `;
 
 const InputField = styled(InputFieldBase)<{ $disabled: boolean }>`
@@ -77,6 +165,7 @@ export const DateRangePicker: FC<IDateRangePickerProps> = ({
   label,
   disabled,
   numberOfMonths = 2,
+  presets = [],
   ...HTMLInputProps
 }) => {
   const calendarId = useId();
@@ -170,11 +259,27 @@ export const DateRangePicker: FC<IDateRangePickerProps> = ({
       </InputField>
 
       <If is={open}>
-        <div
+        <CalendarDialogFrame
           role="dialog"
           id={calendarId}
           aria-label={label ?? "Choose date range"}
         >
+          {presets.length > 0 ? (
+            <PresetsFrame>
+              {presets.map((preset) => (
+                <PresetButton
+                  key={preset.label}
+                  onClick={() => {
+                    setRange({ start: preset.start, end: preset.end });
+                    setOpen(false);
+                  }}
+                >
+                  {preset.label}
+                </PresetButton>
+              ))}
+            </PresetsFrame>
+          ) : null}
+
           <Calendar
             range
             numberOfMonths={numberOfMonths}
@@ -195,7 +300,7 @@ export const DateRangePicker: FC<IDateRangePickerProps> = ({
           >
             {children}
           </Calendar>
-        </div>
+        </CalendarDialogFrame>
       </If>
     </InputDatePicker>
   );

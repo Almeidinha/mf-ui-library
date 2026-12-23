@@ -2,7 +2,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DateRangePicker } from "./date-range-picker";
+import {
+  DateRangePicker,
+  getRelativeDateRangePresets,
+} from "./date-range-picker";
 
 describe("DateRangePicker", () => {
   beforeEach(() => {
@@ -98,6 +101,61 @@ describe("DateRangePicker", () => {
     await user.click(screen.getByRole("combobox"));
 
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("DateRangePicker presets", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2024, 0, 15, 12));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("computes relative presets", () => {
+    const presets = getRelativeDateRangePresets();
+
+    expect(presets[0]).toEqual({
+      label: "Today",
+      start: "2024-01-15",
+      end: "2024-01-15",
+    });
+    expect(presets.find((preset) => preset.label === "Last 7 days")).toEqual({
+      label: "Last 7 days",
+      start: "2024-01-09",
+      end: "2024-01-15",
+    });
+    expect(presets.find((preset) => preset.label === "Last month")).toEqual({
+      label: "Last month",
+      start: "2023-12-01",
+      end: "2023-12-31",
+    });
+  });
+
+  it("applies a preset and closes the dialog", async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+
+    render(
+      <DateRangePicker
+        label="Period"
+        presets={[
+          { label: "This month", start: "2024-01-01", end: "2024-01-15" },
+        ]}
+        onChange={handleChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("combobox"));
+    await user.click(screen.getByRole("button", { name: "This month" }));
+
+    expect(handleChange).toHaveBeenCalledWith({
+      start: "2024-01-01",
+      end: "2024-01-15",
+    });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
