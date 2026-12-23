@@ -76,3 +76,35 @@ it("keeps an undefined two-state value uncontrolled", async () => {
   await userEvent.click(checkbox);
   expect(checkbox).toBeChecked();
 });
+
+it("renders an optional label that toggles the checkbox", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<Checkbox label="Accept terms" onChange={onChange} />);
+
+  const checkbox = screen.getByRole("checkbox", { name: "Accept terms" });
+
+  await user.click(screen.getByText("Accept terms"));
+
+  expect(checkbox).toBeChecked();
+  expect(onChange).toHaveBeenCalledWith(true);
+});
+
+it("places the label before the box when labelPosition is start", () => {
+  render(<Checkbox label="Before" labelPosition="start" />);
+
+  const label = screen.getByText("Before");
+  const checkbox = screen.getByRole("checkbox");
+
+  expect(label.nextElementSibling).toBe(checkbox);
+});
+
+it("does not toggle from the label when disabled", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(<Checkbox label="Locked" disabled onChange={onChange} />);
+
+  await user.click(screen.getByText("Locked"));
+
+  expect(onChange).not.toHaveBeenCalled();
+});

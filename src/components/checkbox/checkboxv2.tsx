@@ -1,5 +1,8 @@
+import { Gap } from "foundation/spacing";
+import { TypographyStyles } from "foundation/typography";
 import { useMergedRefs } from "hooks";
-import React, { forwardRef, useRef } from "react";
+import React, { forwardRef, ReactNode, useRef } from "react";
+import { styled } from "styled-components";
 
 import { useCheckboxIndeterminate } from "./checkbox.shared";
 import { StyledCheckbox } from "./checkbox.styles";
@@ -14,6 +17,10 @@ export type CheckboxProps<T extends boolean = false> = Omit<
   checked?: CheckedState<T>;
   defaultChecked?: CheckedState<T>;
   onChange?: (next: CheckedState<T>) => void;
+  /** Optional visible label. Clicking it toggles the checkbox. */
+  label?: ReactNode;
+  /** Where the label sits relative to the box. Defaults to "end". */
+  labelPosition?: "start" | "end";
 };
 
 type CheckboxComponent = {
@@ -22,6 +29,22 @@ type CheckboxComponent = {
   ): React.ReactElement | null;
   displayName?: string;
 };
+
+const LabelRoot = styled.label<{
+  $disabled?: boolean;
+}>`
+  display: inline-flex;
+  align-items: center;
+  gap: ${Gap.xxs};
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
+  opacity: ${({ $disabled }) => ($disabled ? 0.6 : 1)};
+  width: fit-content;
+`;
+
+const LabelText = styled.span`
+  ${TypographyStyles.Label};
+  user-select: none;
+`;
 
 const CheckboxImpl = <T extends boolean = false>(
   props: CheckboxProps<T>,
@@ -34,6 +57,8 @@ const CheckboxImpl = <T extends boolean = false>(
     defaultChecked,
     disabled,
     onChange,
+    label,
+    labelPosition = "end",
     ...rest
   } = props;
   const internalRef = useRef<HTMLInputElement>(null);
@@ -51,10 +76,10 @@ const CheckboxImpl = <T extends boolean = false>(
     onChange,
   });
 
-  // Set DOM indeterminate flag only when 3-state is enabled and checked is undefined
+  // Set the DOM indeterminate flag only for the three-state mode.
   useCheckboxIndeterminate(internalRef, isThreeState, checked);
 
-  return (
+  const input = (
     <StyledCheckbox
       {...rest}
       ref={mergedRef}
@@ -71,6 +96,18 @@ const CheckboxImpl = <T extends boolean = false>(
       $error={error}
       onChange={toggle}
     />
+  );
+
+  if (label === undefined) {
+    return input;
+  }
+
+  return (
+    <LabelRoot $disabled={disabled}>
+      {labelPosition === "start" ? <LabelText>{label}</LabelText> : null}
+      {input}
+      {labelPosition === "end" ? <LabelText>{label}</LabelText> : null}
+    </LabelRoot>
   );
 };
 
