@@ -6,6 +6,7 @@ export * from "./icon";
 export * from "./spinner";
 export * from "./stat-card";
 export * from "./hover-card";
+export * from "./heatmap";
 export * from "./flag";
 export * from "./tag";
 export * from "./timeline";

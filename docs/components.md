@@ -61,6 +61,7 @@ keep bundles small. Live examples and controls are in
 | `TreeView` | `tree-view` |
 | `Timeline` | `timeline` |
 | `Sparkline` | `sparkline` |
+| `Heatmap` | `heatmap` |
 | `ProgressBar`, `Spinner`, `Skeleton` | `progress-bar`, `spinner`, `skeleton` |
 
 ## Overlays & navigation

@@ -147,6 +147,11 @@
       "import": "./dist/foundation.mjs",
       "require": "./dist/foundation.js"
     },
+    "./heatmap": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/heatmap.mjs",
+      "require": "./dist/heatmap.js"
+    },
     "./hooks": {
       "types": "./dist/index.d.ts",
       "import": "./dist/hooks.mjs",
