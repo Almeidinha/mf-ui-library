@@ -14,6 +14,7 @@ const query = (page: number): DataTableGetRowsParams => ({
   sortDirection: "NONE",
   search: "",
   filters: [],
+  columnFilters: [],
 });
 const response = { rows: [{ id: 1 }], totalRows: 1 };
 afterEach(() => vi.restoreAllMocks());

@@ -29,12 +29,16 @@ import {
   isActionsColumn,
 } from "components/table-core/dataTable.shared";
 import { DataTableAdvancedFilters } from "components/table-core/DataTableAdvancedFilters";
+import { getAggregateValue } from "components/table-core/dataTableAggregation.shared";
+import { DataTableColumnFilter as ColumnFilterControl } from "components/table-core/DataTableColumnFilter";
+import { upsertColumnFilter } from "components/table-core/dataTableColumnFilters.shared";
 import { DataTableColumnManager } from "components/table-core/DataTableColumnManager";
 import {
   getDataTableCellPadding,
   getDataTableHeaderDividerInset,
   getDataTableShellPadding,
 } from "components/table-core/dataTableSizing";
+import { isRegularColumn } from "components/table-core/dataTableState.shared";
 import type { DataTableProps } from "components/table-core/types";
 import { useDataTable } from "components/table-core/useDataTable";
 import {
@@ -77,6 +81,16 @@ const TableFrame = styled.div<{
     border: none;
     box-shadow: none;
   }
+`;
+
+const TableFootFrame = styled.tfoot``;
+
+const TableFooterCell = styled.td`
+  padding: var(--data-table-cell-padding, 16px);
+  background: ${Surface.Default.Muted};
+  border-top: 1px solid ${Borders.Default.Default};
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
 `;
 
 const TableScroll = styled.div`
@@ -220,9 +234,15 @@ export function DataTable<T extends Record<string, unknown>>(
 
     getRowKey,
     getColumnRawValue,
+    columnFilters,
+    setColumnFilters,
+    filteredRows,
   } = useDataTable(props);
 
   const colSpan = visibleColumns.length + (checkboxSelection ? 1 : 0);
+  const showFooter = visibleColumns.some(
+    (column) => isRegularColumn(column) && column.aggregate !== undefined,
+  );
 
   const {
     checkboxColumnWidth,
@@ -389,6 +409,10 @@ export function DataTable<T extends Record<string, unknown>>(
     (renderedColumn: RenderedColumn<T>, rowSpan?: number) => {
       const { field, sortable, currentSort, textAlign, stickyStyle, column } =
         renderedColumn;
+      const activeFilter = columnFilters.find(
+        (filter) => filter.field === field,
+      );
+      const filterable = isRegularColumn(column) && column.filterable;
 
       return (
         <TableHeaderCell
@@ -404,16 +428,43 @@ export function DataTable<T extends Record<string, unknown>>(
           }}
           title={column.description}
         >
-          {column.headerName ??
-            (isActionsColumn(column) ? (
-              <VisuallyHidden>Actions</VisuallyHidden>
+          <Flex align="center" gap={Gap.xxxs} style={{ minWidth: 0 }}>
+            {typeof column.headerName === "string" ? (
+              <Label strong muted>
+                {column.headerName}
+              </Label>
             ) : (
-              ""
-            ))}
+              (column.headerName ??
+              (isActionsColumn(column) ? (
+                <VisuallyHidden>Actions</VisuallyHidden>
+              ) : null))
+            )}
+
+            {filterable ? (
+              <ColumnFilterControl
+                field={field}
+                label={
+                  typeof column.headerName === "string"
+                    ? column.headerName
+                    : field
+                }
+                operators={column.filterOperators}
+                filter={activeFilter}
+                onChange={(filter) =>
+                  setColumnFilters(upsertColumnFilter(columnFilters, filter))
+                }
+                onClear={() =>
+                  setColumnFilters(
+                    columnFilters.filter((filter) => filter.field !== field),
+                  )
+                }
+              />
+            ) : null}
+          </Flex>
         </TableHeaderCell>
       );
     },
-    [toggleSort, shouldRenderHeaderDivider],
+    [toggleSort, shouldRenderHeaderDivider, columnFilters, setColumnFilters],
   );
 
   const getGroupHeaderStickyStyle = React.useCallback(
@@ -794,6 +845,43 @@ export function DataTable<T extends Record<string, unknown>>(
                 })
               )}
             </TableBody>
+
+            {showFooter ? (
+              <TableFootFrame>
+                <TableRow>
+                  {checkboxSelection ? (
+                    <TableFooterCell
+                      style={checkboxStickyStyle}
+                      aria-hidden="true"
+                    />
+                  ) : null}
+
+                  {visibleColumns.map((column) => {
+                    const field = getColumnId(column);
+                    const aggregate = isRegularColumn(column)
+                      ? getAggregateValue(column, filteredRows)
+                      : null;
+
+                    return (
+                      <TableFooterCell
+                        key={field}
+                        style={{
+                          textAlign: getTextAlign(column.align),
+                          ...stickyStyles[field],
+                        }}
+                      >
+                        {aggregate === null ||
+                        aggregate === undefined ? null : (
+                          <Label strong muted>
+                            {aggregate}
+                          </Label>
+                        )}
+                      </TableFooterCell>
+                    );
+                  })}
+                </TableRow>
+              </TableFootFrame>
+            ) : null}
           </Table>
         </TableScroll>
       </TableFrame>

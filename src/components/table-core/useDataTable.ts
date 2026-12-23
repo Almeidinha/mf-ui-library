@@ -14,6 +14,10 @@ import {
   normalizeAdvancedFilterValue,
 } from "./dataTableAdvancedFilters.shared";
 import {
+  isColumnFilterValueRequired,
+  matchesColumnFilter,
+} from "./dataTableColumnFilters.shared";
+import {
   buildDefaultOrder,
   buildDefaultPinnedColumns,
   buildDefaultVisibility,
@@ -27,8 +31,13 @@ import {
   readStoredState,
 } from "./dataTableState.shared";
 import {
+  readDataTableUrlState,
+  useDataTableUrlSync,
+} from "./dataTableUrlState";
+import {
   DataTableAdvancedFilter,
   DataTableColumn,
+  DataTableColumnFilter,
   DataTableColumnVisibility,
   DataTableGetRowsParams,
   DataTablePin,
@@ -76,8 +85,16 @@ export function useDataTable<T extends Record<string, unknown>>(
     pinnedColumns: controlledPinnedColumns,
     defaultPinnedColumns,
     onPinnedColumnsChange,
+
+    columnFilters: controlledColumnFilters,
+    defaultColumnFilters,
+    onColumnFiltersChange,
   } = props;
   const isServerData = Boolean(dataSource);
+  const urlState = useMemo(
+    () => (props.urlStateKey ? readDataTableUrlState(props.urlStateKey) : {}),
+    [props.urlStateKey],
+  );
 
   const enabledColumns = useMemo(
     () =>
@@ -98,29 +115,45 @@ export function useDataTable<T extends Record<string, unknown>>(
     controlledPinnedColumns !== undefined ||
     defaultPinnedColumns !== undefined ||
     onPinnedColumnsChange !== undefined ||
-    Boolean(props.storageKey);
+    Boolean(props.storageKey) ||
+    Boolean(props.urlStateKey);
 
   const storedState = useMemo(
     () => (columnManagementEnabled ? readStoredState(props.storageKey) : null),
     [columnManagementEnabled, props.storageKey],
   );
 
+  const urlColumnVisibility = useMemo(
+    () =>
+      urlState.visibleColumns
+        ? Object.fromEntries(
+            enabledColumns.map((column) => [
+              getColumnId(column),
+              urlState.visibleColumns?.includes(getColumnId(column)) ?? true,
+            ]),
+          )
+        : undefined,
+    [enabledColumns, urlState.visibleColumns],
+  );
+
   const defaultVisibilityState = useMemo(
     () =>
       buildDefaultVisibility(
         enabledColumns,
-        storedState?.columnVisibility ?? defaultColumnVisibility,
+        urlColumnVisibility ??
+          storedState?.columnVisibility ??
+          defaultColumnVisibility,
       ),
-    [enabledColumns, defaultColumnVisibility, storedState],
+    [enabledColumns, defaultColumnVisibility, storedState, urlColumnVisibility],
   );
 
   const defaultOrderState = useMemo(
     () =>
       buildDefaultOrder(
         enabledColumns,
-        storedState?.columnOrder ?? defaultColumnOrder,
+        urlState.columnOrder ?? storedState?.columnOrder ?? defaultColumnOrder,
       ),
-    [enabledColumns, defaultColumnOrder, storedState],
+    [enabledColumns, defaultColumnOrder, storedState, urlState.columnOrder],
   );
 
   const defaultColumnOrderState = useMemo(
@@ -136,7 +169,9 @@ export function useDataTable<T extends Record<string, unknown>>(
     return buildDefaultPinnedColumns(
       enabledColumns,
       defaultOrderState,
-      storedState?.pinnedColumns ?? defaultPinnedColumns,
+      urlState.pinnedColumns ??
+        storedState?.pinnedColumns ??
+        defaultPinnedColumns,
     );
   }, [
     columnManagementEnabled,
@@ -144,22 +179,40 @@ export function useDataTable<T extends Record<string, unknown>>(
     defaultOrderState,
     defaultPinnedColumns,
     storedState,
+    urlState.pinnedColumns,
   ]);
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(urlState.search ?? "");
   const debouncedSearch = useDebounce(search, searchDebounce);
   const [advancedFilters, setAdvancedFilters] = useState<
     DataTableAdvancedFilter[]
-  >([]);
+  >(urlState.advancedFilters ?? []);
+  const [internalColumnFilters, setInternalColumnFilters] = useState<
+    DataTableColumnFilter[]
+  >(defaultColumnFilters ?? urlState.columnFilters ?? []);
   const isSearchPending = isServerData && search !== debouncedSearch;
 
+  const columnFilters = controlledColumnFilters ?? internalColumnFilters;
+
+  const setColumnFilters = (next: DataTableColumnFilter[]) => {
+    if (controlledColumnFilters === undefined) {
+      setInternalColumnFilters(next);
+    }
+
+    onColumnFiltersChange?.(next);
+  };
+
+  const clearColumnFilters = () => setColumnFilters([]);
+
   const [internalSortField, setInternalSortField] = useState<string | null>(
-    null,
+    urlState.sortField ?? null,
   );
   const [internalSortDirection, setInternalSortDirection] =
-    useState<SortDirection>("NONE");
-  const [page, setPageState] = useState(0);
-  const [pageSize, setPageSizeState] = useState(defaultPageSize);
+    useState<SortDirection>(urlState.sortDirection ?? "NONE");
+  const [page, setPageState] = useState(urlState.page ?? 0);
+  const [pageSize, setPageSizeState] = useState(
+    urlState.pageSize ?? defaultPageSize,
+  );
 
   const [internalColumnVisibility, setInternalColumnVisibility] = useState(
     () => defaultVisibilityState,
@@ -483,6 +536,33 @@ export function useDataTable<T extends Record<string, unknown>>(
     [activeAdvancedFilters, searchableColumnById],
   );
 
+  const columnFilterById = useMemo(
+    () =>
+      new Map(enabledColumns.map((column) => [getColumnId(column), column])),
+    [enabledColumns],
+  );
+
+  const activeColumnFilters = useMemo(() => {
+    return columnFilters
+      .map((filter) => {
+        const column = columnFilterById.get(filter.field);
+
+        if (
+          !column ||
+          !isRegularColumn(column) ||
+          (isColumnFilterValueRequired(filter.operator) &&
+            filter.value.trim() === "")
+        ) {
+          return null;
+        }
+
+        return { ...filter, column };
+      })
+      .filter(Boolean) as Array<
+      DataTableColumnFilter & { column: DataTableRegularColumn<T> }
+    >;
+  }, [columnFilters, columnFilterById]);
+
   const serverQuery = useMemo<DataTableGetRowsParams>(
     () => ({
       paginated,
@@ -492,6 +572,11 @@ export function useDataTable<T extends Record<string, unknown>>(
       sortDirection,
       search: debouncedSearch.trim(),
       filters: serverFilters,
+      columnFilters: activeColumnFilters.map(({ field, operator, value }) => ({
+        field,
+        operator,
+        value,
+      })),
     }),
     [
       paginated,
@@ -501,6 +586,7 @@ export function useDataTable<T extends Record<string, unknown>>(
       sortDirection,
       debouncedSearch,
       serverFilters,
+      activeColumnFilters,
     ],
   );
 
@@ -533,8 +619,9 @@ export function useDataTable<T extends Record<string, unknown>>(
 
     const hasQuery = searchable && debouncedSearch.trim().length > 0;
     const hasAdvancedFilters = compiledAdvancedFilters.length > 0;
+    const hasColumnFilters = activeColumnFilters.length > 0;
 
-    if (!hasQuery && !hasAdvancedFilters) {
+    if (!hasQuery && !hasAdvancedFilters && !hasColumnFilters) {
       return rows;
     }
 
@@ -551,6 +638,15 @@ export function useDataTable<T extends Record<string, unknown>>(
         if (!searchText?.includes(query)) {
           return false;
         }
+      }
+
+      if (
+        hasColumnFilters &&
+        !activeColumnFilters.every((filter) =>
+          matchesColumnFilter(getColumnRawValue(row, filter.column), filter),
+        )
+      ) {
+        return false;
       }
 
       if (!hasAdvancedFilters) {
@@ -586,6 +682,7 @@ export function useDataTable<T extends Record<string, unknown>>(
     debouncedSearch,
     searchableRowMap,
     compiledAdvancedFilters,
+    activeColumnFilters,
   ]);
 
   const sortedRows = useMemo(() => {
@@ -643,6 +740,21 @@ export function useDataTable<T extends Record<string, unknown>>(
 
   const visibleRows = pagination.rows;
   const safePage = pagination.pageIndex;
+
+  useDataTableUrlSync(props.urlStateKey, {
+    search,
+    advancedFilters,
+    columnFilters,
+    sortField,
+    sortDirection,
+    page: safePage,
+    pageSize,
+    visibleColumns: enabledColumns
+      .filter((column) => columnVisibility[getColumnId(column)] !== false)
+      .map(getColumnId),
+    columnOrder,
+    pinnedColumns,
+  });
   const totalRows = isServerData ? serverTotalRows : sortedRows.length;
   const totalPages = pagination.pageCount;
 
@@ -731,6 +843,9 @@ export function useDataTable<T extends Record<string, unknown>>(
     setSearch: setSearchValue,
     advancedFilters,
     setAdvancedFilters: setAdvancedFiltersValue,
+    columnFilters,
+    setColumnFilters,
+    clearColumnFilters,
     searchableColumns,
 
     sortField,
@@ -749,6 +864,7 @@ export function useDataTable<T extends Record<string, unknown>>(
     isServerData,
 
     visibleRows,
+    filteredRows: sortedRows,
     visibleColumns,
 
     selectedKeys,

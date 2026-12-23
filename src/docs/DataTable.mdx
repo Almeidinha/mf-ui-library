@@ -45,6 +45,8 @@ const columns: DataTableColumn<Product>[] = [
 - `valueGetter(value, row)`, `renderCell(row, value)` - format or replace the cell
 - `sortValueGetter(row)` - custom sort key
 - `colSpan` / `rowSpan` - static number or a function of the row
+- `aggregate` - `sum`, `avg`, `min`, `max`, `count` or a custom function, rendered in the table footer
+- `filterable` + optional `filterOperators` - adds a filter popover to the header
 - `type: "actions"` + `getActions(row)` for an action column
 
 ## Table props
@@ -61,7 +63,11 @@ const columns: DataTableColumn<Product>[] = [
 - Controlled state: `sortField`/`sortDirection`/`onSortChange`,
   `columnVisibility`/`columnOrder`/`pinnedColumns` plus their defaults and
   change callbacks, `manageColumns`, `mode` (`portal` | `inline`), `showBackdrop`
-- Persistence: `storageKey` keeps column and layout state in storage
+- Column filters: `columnFilters`, `defaultColumnFilters`,
+  `onColumnFiltersChange`
+- Persistence: `storageKey` keeps column and layout state in storage;
+  `urlStateKey` syncs search, sort, page, columns, advanced filters and column
+  filters with the URL query string (shareable views)
 - Server data: `dataSource`, `dataSourceCache`, `dataSourceCacheTtl`
 
 ## Server-side data

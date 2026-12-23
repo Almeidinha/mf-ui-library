@@ -62,9 +62,23 @@ type DataTableBaseColumn<T extends Record<string, unknown>> = {
   sortValueGetter?: (row: T) => string | number | null | undefined;
 };
 
+export type DataTableAggregate<T extends Record<string, unknown>> =
+  | "sum"
+  | "avg"
+  | "min"
+  | "max"
+  | "count"
+  | ((rows: T[]) => ReactNode);
+
 export type DataTableRegularColumn<T extends Record<string, unknown>> =
   DataTableBaseColumn<T> & {
     type?: "text" | "number";
+    /** Renders an aggregate of the filtered rows in the table footer. */
+    aggregate?: DataTableAggregate<T>;
+    /** Enables the header filter popover for this column. */
+    filterable?: boolean;
+    /** Restricts the operators offered in the filter popover. */
+    filterOperators?: DataTableColumnFilterOperator[];
   };
 
 export type DataTableActionsColumn<T extends Record<string, unknown>> = {
@@ -135,6 +149,28 @@ export type DataTableAdvancedFilterOperator =
 
 export type DataTableAdvancedFilterConnector = "and" | "or";
 
+export type DataTableColumnFilterOperator =
+  | "contains"
+  | "equals"
+  | "notEquals"
+  | "startsWith"
+  | "endsWith"
+  | "gt"
+  | "gte"
+  | "lt"
+  | "lte"
+  | "isEmpty"
+  | "isNotEmpty";
+
+/** Per-column filter applied from a column header. */
+export type DataTableColumnFilter = {
+  field: string;
+  operator: DataTableColumnFilterOperator;
+  value: string;
+};
+
+export type DataTableServerColumnFilter = DataTableColumnFilter;
+
 export type DataTableAdvancedFilter = {
   id: string;
   field: string;
@@ -153,6 +189,7 @@ export type DataTableGetRowsParams = {
   sortDirection: SortDirection;
   search: string;
   filters: DataTableServerFilter[];
+  columnFilters: DataTableServerColumnFilter[];
   signal?: AbortSignal;
 };
 
@@ -198,6 +235,12 @@ export type DataTableProps<T extends Record<string, unknown>> = {
 
   storageKey?: string;
 
+  /**
+   * Query-string prefix for syncing the table state (search, sort, page,
+   * columns, filters) with the URL, e.g. "dt_". Makes views shareable.
+   */
+  urlStateKey?: string;
+
   paginated?: boolean;
   defaultPageSize?: number;
   pageSizeOptions?: number[];
@@ -208,6 +251,10 @@ export type DataTableProps<T extends Record<string, unknown>> = {
   searchable?: boolean;
   searchPlaceholder?: string;
   searchDebounce?: number;
+
+  columnFilters?: DataTableColumnFilter[];
+  defaultColumnFilters?: DataTableColumnFilter[];
+  onColumnFiltersChange?: (filters: DataTableColumnFilter[]) => void;
 
   checkboxSelection?: boolean;
   selectedRows?: React.Key[];
@@ -243,6 +290,9 @@ export type UseDataTableResult<T extends Record<string, unknown>> = {
   setSearch: (value: string) => void;
   advancedFilters: DataTableAdvancedFilter[];
   setAdvancedFilters: (filters: DataTableAdvancedFilter[]) => void;
+  columnFilters: DataTableColumnFilter[];
+  setColumnFilters: (filters: DataTableColumnFilter[]) => void;
+  clearColumnFilters: () => void;
   searchableColumns: DataTableRegularColumn<T>[];
 
   sortField: string | null;
@@ -261,6 +311,8 @@ export type UseDataTableResult<T extends Record<string, unknown>> = {
   isServerData: boolean;
 
   visibleRows: T[];
+  /** Filtered and sorted rows before pagination. */
+  filteredRows: T[];
   visibleColumns: DataTableColumn<T>[];
 
   selectedKeys: React.Key[];

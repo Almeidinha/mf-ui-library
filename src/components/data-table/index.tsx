@@ -5,6 +5,12 @@ export {
   serializeDataTableGetRowsParams,
 } from "components/table-core/dataTableDataSource";
 export {
+  type DataTableUrlState,
+  readDataTableUrlState,
+  useDataTableUrlSync,
+  writeDataTableUrlState,
+} from "components/table-core/dataTableUrlState";
+export {
   type DataTableAction,
   type DataTableAdvancedFilter,
   type DataTableAdvancedFilterConnector,

@@ -683,3 +683,183 @@ describe("DataTable cell spans", () => {
     expect(teamCells[1]).toHaveAttribute("rowspan", "2");
   });
 });
+
+describe("DataTable column filters", () => {
+  const filterColumns: DataTableColumn<TestRow>[] = [
+    { field: "name", headerName: "Name", filterable: true },
+    { field: "country", headerName: "Country", filterable: true },
+  ];
+
+  function renderFilterable(props: Record<string, unknown> = {}) {
+    return render(
+      <DataTable
+        rows={rows}
+        columns={filterColumns}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+        {...props}
+      />,
+    );
+  }
+
+  it("filters rows from a column header", async () => {
+    const user = userEvent.setup();
+    renderFilterable();
+
+    expect(screen.getByText("Bruno")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Filter Name" }));
+    await user.type(
+      await screen.findByRole("textbox", { name: "Filter value for Name" }),
+      "ali",
+    );
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Alice")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("Bruno")).not.toBeInTheDocument();
+    expect(screen.queryByText("Carla")).not.toBeInTheDocument();
+  });
+
+  it("supports operators and clears the filter", async () => {
+    const user = userEvent.setup();
+    renderFilterable();
+
+    await user.click(screen.getByRole("button", { name: "Filter Country" }));
+    await user.selectOptions(
+      await screen.findByRole("combobox", {
+        name: "Filter operator for Country",
+      }),
+      "equals",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Filter value for Country" }),
+      "Brazil",
+    );
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Carla")).not.toBeInTheDocument();
+    });
+    expect(screen.getByText("Alice")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Filter Country" }));
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Carla")).toBeInTheDocument();
+    });
+  });
+
+  it("reports column filter changes", async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    renderFilterable({ onColumnFiltersChange: handleChange });
+
+    await user.click(screen.getByRole("button", { name: "Filter Name" }));
+    await user.type(
+      await screen.findByRole("textbox", { name: "Filter value for Name" }),
+      "ali",
+    );
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(handleChange).toHaveBeenCalledWith([
+      { field: "name", operator: "contains", value: "ali" },
+    ]);
+  });
+
+  it("applies default column filters", () => {
+    renderFilterable({
+      defaultColumnFilters: [
+        { field: "country", operator: "equals", value: "Brazil" },
+      ],
+    });
+
+    expect(screen.getByText("Alice")).toBeInTheDocument();
+    expect(screen.getByText("Bruno")).toBeInTheDocument();
+    expect(screen.queryByText("Carla")).not.toBeInTheDocument();
+  });
+});
+
+describe("DataTable aggregates", () => {
+  const aggregateColumns: DataTableColumn<TestRow>[] = [
+    { field: "name", headerName: "Name" },
+    { field: "id", headerName: "ID", aggregate: "sum" },
+    { field: "city", headerName: "City", aggregate: "count" },
+    { field: "country", headerName: "Country" },
+  ];
+
+  it("renders footer aggregates", () => {
+    const { container } = render(
+      <DataTable
+        rows={rows}
+        columns={aggregateColumns}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+      />,
+    );
+
+    const footer = container.querySelector("tfoot") as HTMLElement;
+
+    expect(footer).toBeInTheDocument();
+    expect(within(footer).getByText("6")).toBeInTheDocument();
+    expect(within(footer).getByText("3")).toBeInTheDocument();
+  });
+
+  it("aggregates only the filtered rows", () => {
+    const { container } = render(
+      <DataTable
+        rows={rows}
+        columns={aggregateColumns}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+        defaultColumnFilters={[
+          { field: "country", operator: "equals", value: "Brazil" },
+        ]}
+      />,
+    );
+
+    const footer = container.querySelector("tfoot") as HTMLElement;
+
+    expect(within(footer).getByText("3")).toBeInTheDocument();
+    expect(within(footer).getByText("2")).toBeInTheDocument();
+  });
+
+  it("supports custom aggregates", () => {
+    render(
+      <DataTable
+        rows={rows}
+        columns={[
+          {
+            field: "name",
+            headerName: "Name",
+            aggregate: (visible) => `${visible.length} names`,
+          },
+        ]}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+      />,
+    );
+
+    expect(screen.getByText("3 names")).toBeInTheDocument();
+  });
+
+  it("does not render a footer without aggregates", () => {
+    const { container } = render(
+      <DataTable
+        rows={rows}
+        columns={columns}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+      />,
+    );
+
+    expect(container.querySelector("tfoot")).not.toBeInTheDocument();
+  });
+});
