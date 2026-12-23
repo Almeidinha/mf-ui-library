@@ -317,6 +317,8 @@ const SortButton = styled(Button).attrs({
   display: inline-flex;
   align-items: center;
   gap: ${Padding.xs};
+  min-height: 32px;
+  box-sizing: border-box;
   cursor: pointer;
 `;
 

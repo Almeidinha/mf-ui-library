@@ -112,6 +112,8 @@ const checkboxStickyStyle: React.CSSProperties = {
 
 const GroupToggleButton = styled.button`
   width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: ${Gap.s};

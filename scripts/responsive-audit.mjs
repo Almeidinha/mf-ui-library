@@ -124,7 +124,7 @@ const measure = () =>
     };
 
     const offenders = [];
-    let smallTargets = 0;
+    const smallTargets = [];
 
     for (const element of document.querySelectorAll("body *")) {
       const style = window.getComputedStyle(element);
@@ -144,13 +144,24 @@ const measure = () =>
         continue;
       }
 
-      if (rect.height < minimumTarget || rect.width < minimumTarget) {
+      if (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        (rect.height < minimumTarget || rect.width < minimumTarget)
+      ) {
         if (
           element.matches(
             "button, a[href], input, select, textarea, [role='button'], [role='radio'], [role='checkbox'], [tabindex='0']",
           )
         ) {
-          smallTargets += 1;
+          smallTargets.push({
+            tag: element.tagName.toLowerCase(),
+            label:
+              element.getAttribute("aria-label") ||
+              (element.textContent ?? "").trim().slice(0, 24),
+            width: Math.round(rect.width),
+            height: Math.round(rect.height),
+          });
         }
       }
 
@@ -199,6 +210,7 @@ const measure = () =>
   }, minTarget);
 
 const issues = [];
+const targetIssues = [];
 let checked = 0;
 
 for (const story of stories) {
@@ -217,6 +229,14 @@ for (const story of stories) {
 
     if (result.documentOverflow > 1 || result.offenderCount > 0) {
       issues.push({ story: story.id, width, ...result });
+    }
+
+    if (result.smallTargets.length > 0) {
+      targetIssues.push({
+        story: story.id,
+        width,
+        targets: result.smallTargets,
+      });
     }
   }
 }
@@ -252,6 +272,37 @@ for (const width of widths) {
   if (entries.length > 12) {
     console.log(`  ...and ${entries.length - 12} more`);
   }
+}
+
+const targetsByStory = new Map();
+for (const entry of targetIssues) {
+  const current = targetsByStory.get(entry.story);
+  if (!current || entry.targets.length > current.count) {
+    targetsByStory.set(entry.story, {
+      count: entry.targets.length,
+      targets: entry.targets,
+      width: entry.width,
+    });
+  }
+}
+
+const rankedTargets = [...targetsByStory.entries()].sort(
+  (a, b) => b[1].count - a[1].count,
+);
+
+console.log(
+  `\nTouch targets below ${minTarget}px: ${rankedTargets.length} stories.`,
+);
+
+for (const [story, entry] of rankedTargets.slice(0, 12)) {
+  const examples = entry.targets
+    .slice(0, 3)
+    .map(
+      (target) =>
+        `${target.tag}${target.label ? ` "${target.label}"` : ""} ${target.width}x${target.height}`,
+    )
+    .join(", ");
+  console.log(`  ${story} (${entry.count} at ${entry.width}px: ${examples})`);
 }
 
 if (issues.length > 0) {

@@ -74,6 +74,8 @@ const LabelButton = styled.button<{ $interactive: boolean }>`
   all: unset;
   flex: 1;
   min-width: 0;
+  min-height: 24px;
+  box-sizing: border-box;
   cursor: ${({ $interactive }) => ($interactive ? "pointer" : "default")};
 `;
 
@@ -89,7 +91,8 @@ const CollapseButton = styled(Button)`
   border: 0;
   padding: ${Padding.none};
   gap: 0;
-  min-width: 20px;
+  min-width: 24px;
+  min-height: 24px;
   background: transparent;
 
   &:hover {

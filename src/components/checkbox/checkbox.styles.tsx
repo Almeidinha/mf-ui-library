@@ -19,15 +19,16 @@ export const StyledCheckbox = styled.input.withConfig({
   appearance: none;
   -webkit-appearance: none;
   position: relative;
-  width: 22px;
-  height: 22px;
+  /* 24px touch target (WCAG 2.5.8); the visual stays 22px via the inset. */
+  width: 24px;
+  height: 24px;
   margin: ${Margin.none};
   cursor: pointer;
 
   &::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 1px;
     border-radius: ${Radii.sm};
     box-sizing: border-box;
     border: 2px solid
@@ -52,8 +53,8 @@ export const StyledCheckbox = styled.input.withConfig({
     background-repeat: no-repeat;
     width: 16px;
     height: 16px;
-    inset-inline-start: 3px;
-    top: 4px;
+    inset-inline-start: 4px;
+    top: 5px;
   }
 
   &:indeterminate::after {
@@ -63,8 +64,8 @@ export const StyledCheckbox = styled.input.withConfig({
     background-repeat: no-repeat;
     width: 14px;
     height: 16px;
-    inset-inline-start: 4px;
-    top: 8px;
+    inset-inline-start: 5px;
+    top: 9px;
   }
 
   &:focus-visible::before {

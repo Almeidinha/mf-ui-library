@@ -209,6 +209,8 @@ export const HeaderSortButton = styled(Button).attrs({
   gap: ${Padding.xs};
   width: 100%;
   min-width: 0;
+  min-height: 32px;
+  box-sizing: border-box;
   cursor: inherit;
   &,
   & * {
@@ -261,6 +263,8 @@ export const HeaderSortContent = styled.span<{
 
 export const GroupToggleButton = styled.button`
   width: 100%;
+  min-height: 32px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: ${Gap.s};
