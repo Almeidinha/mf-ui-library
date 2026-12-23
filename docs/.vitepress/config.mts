@@ -45,6 +45,7 @@ export default defineConfig({
           { text: "Theming & density", link: "/theming" },
           { text: "Components", link: "/components" },
           { text: "Data tools", link: "/data-tools" },
+          { text: "Hooks", link: "/hooks" },
         ],
       },
       {
