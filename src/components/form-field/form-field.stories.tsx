@@ -29,7 +29,7 @@ function ReactHookFormDemo() {
   };
 
   return (
-    <CardFrame column style={{ width: 380 }}>
+    <CardFrame column style={{ width: "100%", maxWidth: 380 }}>
       <form
         noValidate
         onSubmit={(event) => void handleSubmit(onSubmit)(event)}
@@ -81,7 +81,7 @@ function BasicDemo(props: {
   disabled?: boolean;
 }) {
   return (
-    <CardFrame column style={{ width: 380 }}>
+    <CardFrame column style={{ width: "100%", maxWidth: 380 }}>
       <FormField {...props}>
         <InputField placeholder="Type here" />
       </FormField>

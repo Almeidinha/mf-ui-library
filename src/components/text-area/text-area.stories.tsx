@@ -88,7 +88,7 @@ export const Primary: Story = {
     const [, updateArgs] = useArgs<TextAreaProps>();
 
     return (
-      <div style={{ width: 350, margin: "auto" }}>
+      <div style={{ width: "100%", maxWidth: 350, margin: "auto" }}>
         <TextArea {...args} onChange={(value) => updateArgs({ value })} />
       </div>
     );

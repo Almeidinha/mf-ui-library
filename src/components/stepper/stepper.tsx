@@ -69,7 +69,8 @@ const StepRoot = styled(Flex)<{
             align-items: stretch;
           `
         : css`
-            flex: 0 0 auto;
+            flex: 1 1 0;
+            min-width: 0;
             flex-direction: column;
             align-items: stretch;
           `
@@ -130,8 +131,9 @@ const StepTrigger = styled.button<{
           justify-content: flex-start;
         `
       : css`
-          width: auto;
-          flex: 0 0 auto;
+          width: 100%;
+          min-width: 0;
+          flex: 1 1 auto;
           flex-direction: row;
           align-items: center;
           justify-content: flex-start;
@@ -272,12 +274,16 @@ const Label = styled.span<{
   $status: StepStatus;
 }>`
   ${TypographyStyles.Label};
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: ${({ $status }) => ($status === "active" ? 700 : 600)};
   color: ${({ $status }) =>
     $status === "error" ? TextColors.Critical : TextColors.Default};
 `;
 
 const OptionalText = styled.span`
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.4;
@@ -285,6 +291,8 @@ const OptionalText = styled.span`
 `;
 
 const Description = styled.span`
+  min-width: 0;
+  overflow-wrap: anywhere;
   ${TypographyStyles.Caption};
   color: ${TextColors.Muted};
 `;

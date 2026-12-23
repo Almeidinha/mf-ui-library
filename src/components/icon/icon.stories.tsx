@@ -73,7 +73,7 @@ const GalleryCard = styled.button`
 const CopyHint = styled.span`
   opacity: 0;
   transition: opacity 160ms ease;
-  width: 140px;
+  width: 100%;
   background-color: ${Interactive.Subtle.Disabled};
   color: ${Surface.Default.Default};
   text-align: center;
@@ -99,7 +99,8 @@ const CopyHint = styled.span`
 `;
 
 const PreviewPanel = styled.div`
-  min-width: 320px;
+  min-width: 0;
+  width: 100%;
   padding: ${Padding.m};
   border-radius: 8px;
   background: ${Surface.Default.Hover};

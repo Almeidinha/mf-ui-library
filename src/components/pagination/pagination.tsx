@@ -168,7 +168,7 @@ export const Pagination = ({
   const showTextNext = Boolean(nextLabel);
 
   return (
-    <Flex align="center" gap={Gap.l}>
+    <Flex align="center" gap={Gap.l} style={{ flexWrap: "wrap" }}>
       <If is={showPageInfo}>
         <Body>
           <Flex align="center">

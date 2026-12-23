@@ -40,6 +40,7 @@ const meta = {
         column
         style={{
           padding: 24,
+          boxSizing: "border-box",
           width: 680,
           maxWidth: "min(680px, calc(100vw - 32px))",
         }}

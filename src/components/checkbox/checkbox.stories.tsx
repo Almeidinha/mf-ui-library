@@ -130,7 +130,7 @@ export const IntegratedExample: Story = {
           e.preventDefault();
         }}
       >
-        <Card style={{ width: "300px" }}>
+        <Card style={{ width: "100%", maxWidth: "300px" }}>
           <Card.Controls>
             <Button
               type="button"

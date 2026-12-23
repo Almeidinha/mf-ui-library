@@ -33,8 +33,11 @@ const Root = styled.section`
   display: flex;
   flex-direction: column;
   gap: ${Gap.xs};
+  width: 100%;
   min-width: 0;
   position: relative;
+  /* The slides must never inflate the carousel's own width. */
+  contain: inline-size;
 `;
 
 const Viewport = styled.div`

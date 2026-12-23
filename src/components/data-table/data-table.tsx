@@ -82,6 +82,8 @@ const TableFrame = styled.div<{
 const TableScroll = styled.div`
   width: 100%;
   min-width: 0;
+  /* The table scrolls inside; it must not widen the page. */
+  contain: inline-size;
   min-height: 0;
   overflow: auto;
 `;

@@ -16,6 +16,7 @@ const TriggerArea = styled.div`
   max-width: 320px;
   min-width: 0;
   min-height: 140px;
+  box-sizing: border-box;
   padding: ${Padding.l};
   border: 1px dashed ${Borders.Default.Default};
   border-radius: ${Radii.md};

@@ -22,6 +22,15 @@ import { useRovingTabListKeyDown } from "./hooks/useRovingTabListKeyDown";
 const Tab = styled(TabBase)``;
 
 const TabList = styled(Flex)`
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
   ${Tab} {
     margin-bottom: -1px;
     flex-shrink: 0;

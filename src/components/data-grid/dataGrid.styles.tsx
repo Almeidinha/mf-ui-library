@@ -35,8 +35,10 @@ export const GridFrame = styled.div<{
 export const GridHeaderScroll = styled.div`
   width: 100%;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+  /* Scroll viewports must not inflate their ancestors' intrinsic width. */
+  contain: inline-size;
+  /* The body owns scrolling; the header follows it programmatically. */
+  overflow: hidden;
   scrollbar-width: none;
 
   &::-webkit-scrollbar {
@@ -47,6 +49,7 @@ export const GridHeaderScroll = styled.div`
 export const GridBodyScroll = styled.div`
   width: 100%;
   min-width: 0;
+  contain: inline-size;
   min-height: 0;
   overflow: auto;
 `;

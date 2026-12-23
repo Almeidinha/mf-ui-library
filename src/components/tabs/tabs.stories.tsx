@@ -71,7 +71,13 @@ export const Primary: Story = {
     const [{ selected }, updateArgs] = useArgs<TabsProps>();
     return (
       <CardFrame
-        style={{ padding: 8, flexDirection: "column", gap: 16, width: 350 }}
+        style={{
+          padding: 8,
+          flexDirection: "column",
+          gap: 16,
+          width: "100%",
+          maxWidth: 350,
+        }}
       >
         <Tabs
           {...args}

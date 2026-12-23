@@ -46,7 +46,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   render: (args) => (
-    <div style={{ width: 360 }}>
+    <div style={{ width: "100%", maxWidth: 360 }}>
       <List {...args}>
         <List.Item
           primary="Q4 revenue"
@@ -72,7 +72,7 @@ export const Primary: Story = {
 
 export const Clickable: Story = {
   render: (args) => (
-    <div style={{ width: 360 }}>
+    <div style={{ width: "100%", maxWidth: 360 }}>
       <List {...args}>
         <List.Item
           primary="Open report"
@@ -101,7 +101,7 @@ export const Clickable: Story = {
 export const Dense: Story = {
   args: { dense: true, dividers: true },
   render: (args) => (
-    <div style={{ width: 360 }}>
+    <div style={{ width: "100%", maxWidth: 360 }}>
       <List {...args}>
         <List.Item primary="Compact row" secondary="Dense spacing" />
         <List.Item primary="Another compact row" secondary="Dense spacing" />

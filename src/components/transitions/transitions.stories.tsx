@@ -59,6 +59,7 @@ const meta = {
         style={{
           padding: 24,
           boxSizing: "border-box",
+          minWidth: 0,
           width: 760,
           maxWidth: "min(760px, calc(100vw - 32px))",
         }}

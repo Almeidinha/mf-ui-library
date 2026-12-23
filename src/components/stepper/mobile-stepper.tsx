@@ -29,6 +29,8 @@ const MobileRoot = styled(Flex)<{
   $position: "static" | "sticky" | "fixed";
 }>`
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -36,6 +38,10 @@ const MobileRoot = styled(Flex)<{
   background: ${Surface.Neutral.Default};
   border-top: 1px solid ${Borders.Default.Default};
   border-bottom: 1px solid ${Borders.Default.Default};
+
+  > * {
+    min-width: 0;
+  }
 
   > :nth-child(1),
   > :nth-child(3) {

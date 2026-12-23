@@ -182,6 +182,7 @@ const measure = () =>
         className: String(element.className).slice(0, 70),
         path: chain.join(" > "),
         text: (element.textContent ?? "").trim().slice(0, 40),
+        html: element.outerHTML.slice(0, 360),
         left: Math.round(rect.left),
         right: Math.round(rect.right),
         width: Math.round(rect.width),
@@ -245,6 +246,7 @@ for (const width of widths) {
       console.log(
         `      ${offender.path} w=${offender.width} right=${offender.right} "${offender.text}"`,
       );
+      console.log(`        ${offender.html.replace(/\s+/g, " ")}`);
     }
   }
   if (entries.length > 12) {

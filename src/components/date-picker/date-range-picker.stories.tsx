@@ -16,7 +16,7 @@ function DateRangePickerDemo({
   const [range, setRange] = useState<DateRange>(initialRange);
 
   return (
-    <CardFrame column style={{ width: 360 }}>
+    <CardFrame column style={{ width: "100%", maxWidth: 360 }}>
       <DateRangePicker
         label={label}
         numberOfMonths={numberOfMonths}

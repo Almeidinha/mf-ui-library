@@ -35,6 +35,11 @@ const DocsStoryBlockStyles = createGlobalStyle<{
     min-height: 100vh;
     padding: 16px;
     box-sizing: border-box;
+
+    #storybook-root {
+      box-sizing: border-box;
+      min-width: 0;
+    }
     background: ${({ $themeMode }) =>
       $themeMode === "dark" ? "#0B1220" : "#F9FAFB"};
   }

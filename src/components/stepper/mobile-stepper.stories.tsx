@@ -7,6 +7,7 @@ import { MobileStepper, MobileStepperProps } from "./mobile-stepper";
 const Container = styled.div`
   width: 100%;
   max-width: 640px;
+  box-sizing: border-box;
   padding: 24px;
 `;
 
