@@ -1005,3 +1005,31 @@ describe("DataGrid aggregates", () => {
     expect(within(footer).getByText("3")).toBeInTheDocument();
   });
 });
+
+describe("DataGrid grouped header filters", () => {
+  it("renders the filter control in grouped header cells", () => {
+    render(
+      <DataGrid
+        rows={rows}
+        columns={[
+          { field: "name", headerName: "Name", filterable: true },
+          { field: "country", headerName: "Country" },
+        ]}
+        columnGroups={[
+          {
+            key: "identity",
+            headerName: "Identity",
+            fields: ["name", "country"],
+          },
+        ]}
+        rowKey="id"
+        paginated={false}
+        searchable={false}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Filter Name" }),
+    ).toBeInTheDocument();
+  });
+});

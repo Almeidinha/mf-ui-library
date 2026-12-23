@@ -814,37 +814,40 @@ export function DataGrid<T extends Record<string, unknown>>(
                   : undefined
               }
             >
-              {sortable ? (
-                <HeaderSortButton>
-                  <HeaderSortContent $textAlign={textAlign}>
-                    <CellContent $textAlign={textAlign}>
-                      {typeof column.headerName === "string" ? (
-                        <Label strong muted>
-                          {column.headerName}
-                        </Label>
+              <Flex align="center" gap={Gap.xxxs} style={{ minWidth: 0 }}>
+                {sortable ? (
+                  <HeaderSortButton>
+                    <HeaderSortContent $textAlign={textAlign}>
+                      <CellContent $textAlign={textAlign}>
+                        {typeof column.headerName === "string" ? (
+                          <Label strong muted>
+                            {column.headerName}
+                          </Label>
+                        ) : (
+                          (column.headerName ?? "")
+                        )}
+                      </CellContent>
+                      {renderHeaderSortIcon(currentSort ?? "NONE")}
+                    </HeaderSortContent>
+                  </HeaderSortButton>
+                ) : typeof column.headerName === "string" ? (
+                  <CellContent $textAlign={textAlign}>
+                    <Label strong muted>
+                      {column.headerName}
+                    </Label>
+                  </CellContent>
+                ) : (
+                  <CellContent $textAlign={textAlign}>
+                    {column.headerName ??
+                      (isActionsColumn(column) ? (
+                        <VisuallyHidden>Actions</VisuallyHidden>
                       ) : (
-                        (column.headerName ?? "")
-                      )}
-                    </CellContent>
-                    {renderHeaderSortIcon(currentSort ?? "NONE")}
-                  </HeaderSortContent>
-                </HeaderSortButton>
-              ) : typeof column.headerName === "string" ? (
-                <CellContent $textAlign={textAlign}>
-                  <Label strong muted>
-                    {column.headerName}
-                  </Label>
-                </CellContent>
-              ) : (
-                <CellContent $textAlign={textAlign}>
-                  {column.headerName ??
-                    (isActionsColumn(column) ? (
-                      <VisuallyHidden>Actions</VisuallyHidden>
-                    ) : (
-                      ""
-                    ))}
-                </CellContent>
-              )}
+                        ""
+                      ))}
+                  </CellContent>
+                )}
+                {renderColumnFilter(column, field)}
+              </Flex>
               {resizableColumns ? (
                 <ColumnResizeHandle
                   role="separator"
