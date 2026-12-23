@@ -1,5 +1,5 @@
 {
-  "grep": "Components/(Button|Card|Checkbox|Combobox|CommandPalette|DataGrid|DataTable|DatePicker|Drawer|EmptyState|Menu|Modal|Pagination|Popover|QueryBuilder|RangeSlider|SavedViews|Select|Slider|Stepper|Table|Tabs|Toast|Tooltip|TreeView)",
+  "grep": "Components/(Breadcrumbs|Button|Card|Carousel|Checkbox|CodeBlock|ColorPicker|Combobox|CommandPalette|ContextMenu|CopyButton|DashboardGrid|DataGrid|DataTable|DatePicker|Drawer|EmptyState|FileUpload|HoverCard|InlineEdit|List|Menu|Modal|NotificationCenter|Pagination|Popover|QueryBuilder|RangeSlider|Rating|ResizablePanes|SavedViews|SegmentedControl|Select|Slider|Sparkline|StatCard|Stepper|Table|Tabs|Timeline|Toast|Tooltip|TransferList|TreeView)",
   "direction": "both",
   "theme": "light"
 }

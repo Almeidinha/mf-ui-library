@@ -43,6 +43,8 @@ const directionArg = getArg("direction", config.direction ?? "ltr");
 const threshold = Number(getArg("threshold", "0.1"));
 const maxDiff = Number(getArg("maxdiff", "0.002"));
 const port = Number(getArg("port", "6100"));
+// Stories that show "today" must not change their baseline every day.
+const fixedDate = getArg("date", "2025-06-15T12:00:00Z");
 
 const themes = themeArg === "both" ? ["light", "dark"] : [themeArg];
 const directions = directionArg === "both" ? ["ltr", "rtl"] : [directionArg];
@@ -119,6 +121,31 @@ await context.route("https://fonts.googleapis.com/**", (route) =>
   route.abort(),
 );
 await context.route("https://fonts.gstatic.com/**", (route) => route.abort());
+// Freeze the clock so date-dependent stories are reproducible.
+await context.addInitScript(
+  ({ fixed }) => {
+    const NativeDate = Date;
+    const fixedTime = new NativeDate(fixed).getTime();
+
+    class FixedDate extends NativeDate {
+      constructor(...args) {
+        if (args.length === 0) {
+          super(fixedTime);
+          return;
+        }
+
+        super(...args);
+      }
+
+      static now() {
+        return fixedTime;
+      }
+    }
+
+    window.Date = FixedDate;
+  },
+  { fixed: fixedDate },
+);
 
 const page = await context.newPage();
 
