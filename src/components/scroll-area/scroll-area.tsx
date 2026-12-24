@@ -1,6 +1,7 @@
 import { Borders, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { clamp } from "helpers/numbers";
+import { useWindowEvent } from "hooks/useWindowEvent";
 import React, {
   type ComponentPropsWithoutRef,
   forwardRef,
@@ -274,13 +275,12 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         resizeObserver.observe(contentChild);
       }
 
-      window.addEventListener("resize", updateMetrics);
-
       return () => {
         resizeObserver.disconnect();
-        window.removeEventListener("resize", updateMetrics);
       };
     }, [updateMetrics, children]);
+
+    useWindowEvent("resize", updateMetrics);
 
     const clearHideTimer = useCallback(() => {
       if (hideTimerRef.current !== null) {
@@ -403,66 +403,51 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       [clearHideTimer],
     );
 
-    useEffect(() => {
-      const handlePointerMove = (event: PointerEvent) => {
-        const el = viewportRef.current;
-        if (!el || !dragAxisRef.current) {
-          return;
-        }
+    const handlePointerMove = (event: PointerEvent) => {
+      const el = viewportRef.current;
+      if (!el || !dragAxisRef.current) {
+        return;
+      }
 
-        const axis = dragAxisRef.current;
+      const axis = dragAxisRef.current;
 
-        if (axis === "y") {
-          const delta = event.clientY - dragStartPointerRef.current;
-          const scrollable = el.scrollHeight - el.clientHeight;
-          const thumbScrollable = Math.max(
-            verticalTrackLength - verticalThumbLength,
-            1,
-          );
+      if (axis === "y") {
+        const delta = event.clientY - dragStartPointerRef.current;
+        const scrollable = el.scrollHeight - el.clientHeight;
+        const thumbScrollable = Math.max(
+          verticalTrackLength - verticalThumbLength,
+          1,
+        );
 
-          el.scrollTop =
-            dragStartScrollRef.current + (delta / thumbScrollable) * scrollable;
-        } else {
-          const delta = event.clientX - dragStartPointerRef.current;
-          const scrollable = el.scrollWidth - el.clientWidth;
-          const thumbScrollable = Math.max(
-            horizontalTrackLength - horizontalThumbLength,
-            1,
-          );
+        el.scrollTop =
+          dragStartScrollRef.current + (delta / thumbScrollable) * scrollable;
+      } else {
+        const delta = event.clientX - dragStartPointerRef.current;
+        const scrollable = el.scrollWidth - el.clientWidth;
+        const thumbScrollable = Math.max(
+          horizontalTrackLength - horizontalThumbLength,
+          1,
+        );
 
-          setNormalizedScrollLeft(
-            el,
-            dragStartScrollRef.current + (delta / thumbScrollable) * scrollable,
-          );
-        }
+        setNormalizedScrollLeft(
+          el,
+          dragStartScrollRef.current + (delta / thumbScrollable) * scrollable,
+        );
+      }
 
-        updateMetrics();
-      };
+      updateMetrics();
+    };
 
-      const stopDrag = () => {
-        dragAxisRef.current = null;
-        setIsDraggingX(false);
-        setIsDraggingY(false);
-        scheduleHide();
-      };
+    const stopDrag = () => {
+      dragAxisRef.current = null;
+      setIsDraggingX(false);
+      setIsDraggingY(false);
+      scheduleHide();
+    };
 
-      window.addEventListener("pointermove", handlePointerMove);
-      window.addEventListener("pointerup", stopDrag);
-      window.addEventListener("pointercancel", stopDrag);
-
-      return () => {
-        window.removeEventListener("pointermove", handlePointerMove);
-        window.removeEventListener("pointerup", stopDrag);
-        window.removeEventListener("pointercancel", stopDrag);
-      };
-    }, [
-      horizontalThumbLength,
-      horizontalTrackLength,
-      scheduleHide,
-      updateMetrics,
-      verticalThumbLength,
-      verticalTrackLength,
-    ]);
+    useWindowEvent("pointermove", handlePointerMove);
+    useWindowEvent("pointerup", stopDrag);
+    useWindowEvent("pointercancel", stopDrag);
 
     return (
       <Root

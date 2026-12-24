@@ -2,6 +2,7 @@ import { Borders, Focus, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
 import { clamp } from "helpers/numbers";
+import { useWindowEvent } from "hooks/useWindowEvent";
 import {
   HTMLAttributes,
   KeyboardEvent,
@@ -136,6 +137,7 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
   ...htmlProps
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ rect: DOMRect; rtl: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [internalSize, setInternalSize] = useState(() =>
     clamp(readStoredSize(storageKey) ?? defaultSize, minSize, maxSize),
@@ -170,6 +172,33 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
     containerRef.current !== null &&
     window.getComputedStyle(containerRef.current).direction === "rtl";
 
+  const handleDragMove = (event: globalThis.PointerEvent) => {
+    const drag = dragRef.current;
+
+    if (!drag) {
+      return;
+    }
+
+    const { rect, rtl } = drag;
+    const percent =
+      direction === "horizontal"
+        ? ((rtl ? rect.right - event.clientX : event.clientX - rect.left) /
+            rect.width) *
+          100
+        : ((event.clientY - rect.top) / rect.height) * 100;
+
+    commit(percent);
+  };
+
+  const stopDrag = () => {
+    dragRef.current = null;
+    setDragging(false);
+  };
+
+  useWindowEvent("pointermove", handleDragMove, dragging);
+  useWindowEvent("pointerup", stopDrag, dragging);
+  useWindowEvent("pointercancel", stopDrag, dragging);
+
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled || !containerRef.current) {
       return;
@@ -177,33 +206,11 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
 
     event.preventDefault();
 
-    const rect = containerRef.current.getBoundingClientRect();
-    const rtl = isRtl();
-
-    const handleMove = (moveEvent: globalThis.PointerEvent) => {
-      const percent =
-        direction === "horizontal"
-          ? ((rtl
-              ? rect.right - moveEvent.clientX
-              : moveEvent.clientX - rect.left) /
-              rect.width) *
-            100
-          : ((moveEvent.clientY - rect.top) / rect.height) * 100;
-
-      commit(percent);
+    dragRef.current = {
+      rect: containerRef.current.getBoundingClientRect(),
+      rtl: isRtl(),
     };
-
-    const handleUp = () => {
-      setDragging(false);
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", handleUp);
-      window.removeEventListener("pointercancel", handleUp);
-    };
-
     setDragging(true);
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", handleUp);
-    window.addEventListener("pointercancel", handleUp);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

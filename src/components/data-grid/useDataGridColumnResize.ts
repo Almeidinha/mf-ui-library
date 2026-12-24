@@ -1,3 +1,4 @@
+import { useWindowEvent } from "hooks/useWindowEvent";
 import {
   PointerEvent as ReactPointerEvent,
   useCallback,
@@ -70,57 +71,45 @@ export function useDataGridColumnResize({
     });
   }, []);
 
-  useEffect(() => {
-    if (!enabled) {
+  const handleMove = (event: PointerEvent) => {
+    const drag = dragRef.current;
+
+    if (!drag) {
       return;
     }
 
-    const handleMove = (event: PointerEvent) => {
-      const drag = dragRef.current;
+    const width = Math.max(
+      minWidth,
+      Math.round(drag.startWidth + event.clientX - drag.startX),
+    );
 
-      if (!drag) {
-        return;
-      }
+    setColumnWidths((previous) =>
+      previous[drag.field] === width
+        ? previous
+        : { ...previous, [drag.field]: width },
+    );
+  };
 
-      const width = Math.max(
-        minWidth,
-        Math.round(drag.startWidth + event.clientX - drag.startX),
-      );
+  const finish = () => {
+    const drag = dragRef.current;
 
-      setColumnWidths((previous) =>
-        previous[drag.field] === width
-          ? previous
-          : { ...previous, [drag.field]: width },
-      );
-    };
+    if (!drag) {
+      return;
+    }
 
-    const finish = () => {
-      const drag = dragRef.current;
+    dragRef.current = null;
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
 
-      if (!drag) {
-        return;
-      }
+    const width = widthsRef.current[drag.field];
+    if (width !== undefined) {
+      onColumnResizeRef.current?.(drag.field, width);
+    }
+  };
 
-      dragRef.current = null;
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
-
-      const width = widthsRef.current[drag.field];
-      if (width !== undefined) {
-        onColumnResizeRef.current?.(drag.field, width);
-      }
-    };
-
-    window.addEventListener("pointermove", handleMove);
-    window.addEventListener("pointerup", finish);
-    window.addEventListener("pointercancel", finish);
-
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", finish);
-    };
-  }, [enabled, minWidth]);
+  useWindowEvent("pointermove", handleMove, enabled);
+  useWindowEvent("pointerup", finish, enabled);
+  useWindowEvent("pointercancel", finish, enabled);
 
   return { columnWidths, startResize, resetColumnWidth };
 }

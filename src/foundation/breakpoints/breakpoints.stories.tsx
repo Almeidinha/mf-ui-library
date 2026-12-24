@@ -5,7 +5,8 @@ import { Body, Heading2, Label } from "components/typography";
 import { Borders, Surface, TextColors } from "foundation/colors";
 import { Margin, Padding } from "foundation/spacing";
 import { useMediaQuery } from "hooks/useMediaQuery";
-import { useEffect, useMemo, useState } from "react";
+import { useWindowEvent } from "hooks/useWindowEvent";
+import { useMemo, useState } from "react";
 import styled, { useTheme } from "styled-components";
 import type { MfUITheme } from "theme/theme";
 
@@ -60,19 +61,9 @@ function useViewportWidth() {
     typeof window === "undefined" ? 0 : window.innerWidth,
   );
 
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const update = () => {
-      setWidth(window.innerWidth);
-    };
-
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
+  useWindowEvent("resize", () => {
+    setWidth(window.innerWidth);
+  });
 
   return width;
 }

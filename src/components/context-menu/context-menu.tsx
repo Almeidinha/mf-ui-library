@@ -9,14 +9,8 @@ import { Padding } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
 import { Placement } from "helpers/portal-position";
 import { useOnClickOutside } from "hooks/useOnClickOutside";
-import {
-  KeyboardEvent,
-  MouseEvent,
-  ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useWindowEvent } from "hooks/useWindowEvent";
+import { KeyboardEvent, MouseEvent, ReactNode, useRef, useState } from "react";
 import { styled } from "styled-components";
 
 export type ContextMenuItem = {
@@ -134,24 +128,13 @@ export const ContextMenu: FC<ContextMenuProps> = ({
     enabled: open,
   });
 
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
+  const dismissOnScroll = () => close(false);
 
-    const dismissOnScroll = () => close(false);
-
-    window.addEventListener("scroll", dismissOnScroll, {
-      capture: true,
-      passive: true,
-    });
-    window.addEventListener("resize", dismissOnScroll);
-
-    return () => {
-      window.removeEventListener("scroll", dismissOnScroll, true);
-      window.removeEventListener("resize", dismissOnScroll);
-    };
+  useWindowEvent("scroll", dismissOnScroll, open, {
+    capture: true,
+    passive: true,
   });
+  useWindowEvent("resize", dismissOnScroll, open);
 
   const handleContextMenu = (event: MouseEvent<HTMLDivElement>) => {
     if (disabled) {

@@ -16,6 +16,7 @@ import { toCssSize } from "helpers/css-helpers";
 import { If } from "helpers/nothing";
 import { is } from "helpers/safe-navigation";
 import { downloadCsv, rowsToCsv } from "helpers/table-helpers";
+import { useWindowEvent } from "hooks/useWindowEvent";
 import {
   Key,
   ReactNode,
@@ -1214,6 +1215,8 @@ export function DataGrid<T extends Record<string, unknown>>(
     [updateBodyScrollbarState],
   );
 
+  useWindowEvent("resize", () => updateBodyScrollbarState());
+
   useLayoutEffect(() => {
     const bodyScrollElement = bodyScrollRef.current;
     const headerScrollElement = headerScrollRef.current;
@@ -1228,16 +1231,8 @@ export function DataGrid<T extends Record<string, unknown>>(
       return;
     }
 
-    const handleWindowResize = () => {
-      updateBodyScrollbarState();
-    };
-
-    window.addEventListener("resize", handleWindowResize);
-
     if (typeof ResizeObserver === "undefined") {
-      return () => {
-        window.removeEventListener("resize", handleWindowResize);
-      };
+      return;
     }
 
     const resizeObserver = new ResizeObserver(() => {
@@ -1254,7 +1249,6 @@ export function DataGrid<T extends Record<string, unknown>>(
 
     return () => {
       resizeObserver.disconnect();
-      window.removeEventListener("resize", handleWindowResize);
     };
   }, [
     updateBodyScrollbarState,

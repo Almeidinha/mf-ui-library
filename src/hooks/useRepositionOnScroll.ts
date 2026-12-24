@@ -1,4 +1,6 @@
-import { RefObject, useEffect, useRef } from "react";
+import { RefObject, useCallback, useEffect, useRef } from "react";
+
+import { useWindowEvent } from "./useWindowEvent";
 
 type UseRepositionOnScrollArgs = {
   enabled: boolean;
@@ -19,26 +21,40 @@ export function useRepositionOnScroll({
   useEffect(() => {
     callbackRef.current = onReposition;
   }, [onReposition]);
+
+  const pendingFrameRef = useRef<number | null>(null);
+
+  const schedule = useCallback(() => {
+    if (pendingFrameRef.current !== null) {
+      return;
+    }
+    pendingFrameRef.current = window.requestAnimationFrame(() => {
+      pendingFrameRef.current = null;
+      callbackRef.current();
+    });
+  }, []);
+
+  // Capture also observes nested scroll containers without a second listener.
+  useWindowEvent("scroll", schedule, enabled, {
+    capture: true,
+    passive: true,
+  });
+  useWindowEvent("resize", schedule, enabled, { passive: true });
+
+  // Cancel a pending frame when disabled or unmounted.
+  useEffect(() => {
+    return () => {
+      if (pendingFrameRef.current !== null) {
+        window.cancelAnimationFrame(pendingFrameRef.current);
+        pendingFrameRef.current = null;
+      }
+    };
+  }, [enabled]);
+
   useEffect(() => {
     if (!enabled || typeof window === "undefined") {
       return;
     }
-    const pending: { frame: number | null } = { frame: null };
-    const schedule = () => {
-      if (pending.frame !== null) {
-        return;
-      }
-      pending.frame = window.requestAnimationFrame(() => {
-        pending.frame = null;
-        callbackRef.current();
-      });
-    };
-    // Capture also observes nested scroll containers without a second listener.
-    window.addEventListener("scroll", schedule, {
-      capture: true,
-      passive: true,
-    });
-    window.addEventListener("resize", schedule, { passive: true });
     const observer =
       typeof ResizeObserver !== "undefined"
         ? new ResizeObserver(schedule)
@@ -53,12 +69,7 @@ export function useRepositionOnScroll({
       }
     });
     return () => {
-      window.removeEventListener("scroll", schedule, true);
-      window.removeEventListener("resize", schedule);
       observer?.disconnect();
-      if (pending.frame !== null) {
-        window.cancelAnimationFrame(pending.frame);
-      }
     };
-  }, [enabled, scrollContainerRef, anchorRef, panelRef]);
+  }, [enabled, scrollContainerRef, anchorRef, panelRef, schedule]);
 }
