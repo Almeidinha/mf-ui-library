@@ -681,6 +681,36 @@ describe("DataGrid accessibility", () => {
     ).toHaveAttribute("aria-sort", "ascending");
   });
 
+  it("shows the actions column when showActionColumns is toggled on after mount", () => {
+    const { rerender } = render(
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        rowKey="id"
+        showActionColumns={false}
+        defaultColumnVisibility={{}}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("columnheader", { name: "Actions" }),
+    ).not.toBeInTheDocument();
+
+    rerender(
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        rowKey="id"
+        showActionColumns
+        defaultColumnVisibility={{}}
+      />,
+    );
+
+    expect(
+      screen.getByRole("columnheader", { name: "Actions" }),
+    ).toBeInTheDocument();
+  });
+
   it("supports keyboard opening row actions", async () => {
     const user = userEvent.setup();
 

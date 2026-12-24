@@ -127,6 +127,24 @@ describe("ContextMenu Tests", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
+  it("applies fixed positioning without a portal when disablePortal is set", () => {
+    render(
+      <ContextMenu items={createItems()} disablePortal>
+        <button type="button">Target</button>
+      </ContextMenu>,
+    );
+
+    fireEvent.contextMenu(screen.getByRole("button", { name: "Target" }), {
+      clientX: 100,
+      clientY: 60,
+    });
+
+    const menu = screen.getByRole("menu", { name: "Context menu" });
+    // The AnchoredLayer wrapper carries the computed fixed positioning
+    // even in inline mode, instead of flowing below the trigger.
+    expect(menu.parentElement).toHaveStyle({ position: "fixed" });
+  });
+
   it("closes on an outside click", () => {
     openWithRightClick();
 

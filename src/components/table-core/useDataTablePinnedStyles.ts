@@ -3,7 +3,9 @@ import React from "react";
 import { getColumnId, getResolvedColumnWidth } from "./dataTable.shared";
 import type { DataTableColumn } from "./types";
 
-const CHECKBOX_COLUMN_WIDTH = 55;
+// 32px checkbox touch target + 2x16px cell padding (medium/large density);
+// narrower columns squeeze the checkbox as a flex item in grid cells.
+const CHECKBOX_COLUMN_WIDTH = 64;
 
 function getColumnEstimatedWidth(width?: number | string) {
   if (typeof width === "number") {

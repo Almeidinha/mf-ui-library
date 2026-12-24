@@ -485,8 +485,10 @@ const spanColumns: DataGridColumn<SpanStoryRow>[] = [
 const meta = {
   title: "Components/DataGrid",
   component: DataGrid<PersonRow>,
+  // No centered layout: the grid needs a definite-width container to size
+  // against (like DataTable's padded layout).
   parameters: {
-    layout: "centered",
+    layout: "padded",
   },
   args: {
     rows: [],
@@ -494,7 +496,7 @@ const meta = {
     showCellBorders: false,
     cellSelection: false,
     striped: true,
-    showActionColumns: true,
+    showActionColumns: false,
     columnGroups: undefined,
     rowGrouping: undefined,
     rowKey: "id",
@@ -527,6 +529,9 @@ const meta = {
     defaultPinnedColumns: { left: ["id", "firstName"], right: [] },
     mode: "portal",
     showBackdrop: false,
+    exportable: false,
+    exportFileName: "data-grid-export.csv",
+    resizableColumns: false,
   },
   argTypes: {
     sortField: {
@@ -642,7 +647,7 @@ const meta = {
       control: "boolean",
       table: {
         category: "Layout",
-        defaultValue: { summary: "true" },
+        defaultValue: { summary: "false" },
       },
     },
     tableWidth: {
@@ -814,6 +819,34 @@ const meta = {
         defaultValue: { summary: "portal" },
       },
     },
+    exportable: {
+      control: "boolean",
+      table: {
+        category: "Export",
+        defaultValue: { summary: "false" },
+      },
+    },
+    exportFileName: {
+      control: "text",
+      table: {
+        category: "Export",
+        defaultValue: { summary: "data-grid-export.csv" },
+      },
+    },
+    resizableColumns: {
+      control: "boolean",
+      table: {
+        category: "Layout",
+        defaultValue: { summary: "false" },
+      },
+    },
+  },
+  render: function Render(args) {
+    return (
+      <Box>
+        <DataGrid {...args} rows={personRows} columns={columns} rowKey="id" />
+      </Box>
+    );
   },
 } satisfies Meta<typeof DataGrid<PersonRow>>;
 
@@ -822,28 +855,7 @@ type Story<T extends Record<string, unknown> = PersonRow> = StoryObj<
   typeof DataGrid<T>
 >;
 
-export const Primary: Story = {
-  args: {
-    mode: "inline",
-    showBackdrop: true,
-    maxTableHeight: "500px",
-    defaultPinnedColumns: undefined,
-    showActionColumns: false,
-  },
-  render: (args) => {
-    return (
-      <Box>
-        <DataGrid
-          {...args}
-          key={args.layoutMode === "responsive" ? "responsive" : "fixed"}
-          rows={personRows}
-          columns={columns}
-          rowKey="id"
-        />
-      </Box>
-    );
-  },
-};
+export const Default = {} satisfies Story;
 
 export const CellSpans: Story<SpanStoryRow> = {
   args: {

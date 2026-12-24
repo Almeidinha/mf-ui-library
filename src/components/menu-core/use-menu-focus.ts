@@ -40,7 +40,12 @@ export function useMenuFocus({
     }
 
     const frame = requestAnimationFrame(() => {
-      getEnabledMenuItems(containerRef.current)[0]?.focus();
+      // Opening a menu must not scroll the page: preventScroll keeps focus
+      // from scrolling the first item into view (which would immediately
+      // dismiss scroll-sensitive menus like ContextMenu).
+      getEnabledMenuItems(containerRef.current)[0]?.focus({
+        preventScroll: true,
+      });
     });
 
     return () => cancelAnimationFrame(frame);

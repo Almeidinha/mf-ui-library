@@ -55,34 +55,42 @@ destructive states and separators.
     placement: "bottom-start",
     menuLabel: "Context menu",
     disabled: false,
+    disablePortal: false,
   },
   argTypes: {
     items: { control: "object" },
     children: { control: false },
     onOpenChange: { control: false },
+    disabled: { control: "boolean" },
+    placement: {
+      control: { type: "select" },
+      options: [
+        "top-start",
+        "top",
+        "top-end",
+        "right-start",
+        "right",
+        "bottom-start",
+        "bottom",
+        "bottom-end",
+        "left-start",
+        "left",
+      ],
+    },
+    disablePortal: { control: "boolean" },
+  },
+  render: function Render(args) {
+    return (
+      <ContextMenu {...args}>
+        <TriggerArea>
+          <Body>Right click or press Shift+F10</Body>
+        </TriggerArea>
+      </ContextMenu>
+    );
   },
 } satisfies Meta<ContextMenuProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: (args) => (
-    <ContextMenu {...args}>
-      <TriggerArea>
-        <Body>Right-click here (or press Shift+F10)</Body>
-      </TriggerArea>
-    </ContextMenu>
-  ),
-};
-
-export const Disabled: Story = {
-  args: { disabled: true },
-  render: (args) => (
-    <ContextMenu {...args}>
-      <TriggerArea>
-        <Body>The menu is disabled for this area</Body>
-      </TriggerArea>
-    </ContextMenu>
-  ),
-};
+export const Default = {} satisfies Story;

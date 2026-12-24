@@ -410,10 +410,32 @@ export function useDataTable<T extends Record<string, unknown>>(
       return enabledColumns;
     }
 
-    return columnOrder
+    const ordered = columnOrder
       .map((field) => columnById.get(field))
       .filter(Boolean) as DataTableColumn<T>[];
-  }, [columnManagementEnabled, enabledColumns, columnOrder, columnById]);
+
+    // The internal order state is captured at mount: columns enabled later
+    // (e.g. toggled on via showActionColumns, or added to the columns prop)
+    // are missing from it and would never appear. Append them in enabled
+    // order, mirroring buildDefaultOrder. An explicitly controlled order
+    // is authoritative and left untouched.
+    if (controlledColumnOrder !== undefined) {
+      return ordered;
+    }
+
+    const orderedFields = new Set(ordered.map(getColumnId));
+    const missing = enabledColumns.filter(
+      (column) => !orderedFields.has(getColumnId(column)),
+    );
+
+    return missing.length > 0 ? [...ordered, ...missing] : ordered;
+  }, [
+    columnManagementEnabled,
+    enabledColumns,
+    columnOrder,
+    columnById,
+    controlledColumnOrder,
+  ]);
 
   const visibleColumns = useMemo(() => {
     if (!columnManagementEnabled) {

@@ -16,6 +16,8 @@ const Radio = styled.input<{ $error?: boolean }>`
   margin: ${Margin.none};
   width: 32px;
   height: 32px;
+  /* Fixed-size control: never shrink as a flex item. */
+  flex: none;
   border: 0;
   background: transparent;
   cursor: pointer;

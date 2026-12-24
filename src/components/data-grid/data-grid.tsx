@@ -16,16 +16,7 @@ import { toCssSize } from "helpers/css-helpers";
 import { If } from "helpers/nothing";
 import { is } from "helpers/safe-navigation";
 import { downloadCsv, rowsToCsv } from "helpers/table-helpers";
-import { useWindowEvent } from "hooks/useWindowEvent";
-import {
-  Key,
-  ReactNode,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Key, ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
 import type {
@@ -61,11 +52,9 @@ import { useDataTableColumnGrouping } from "../table-core/useDataTableColumnGrou
 import { useDataTablePinnedStyles } from "../table-core/useDataTablePinnedStyles";
 import { useDataTableRowGrouping } from "../table-core/useDataTableRowGrouping";
 import {
-  addScrollbarSpacerToSize,
   CHECKBOX_COLUMN_FIELD,
   createGridTemplateColumns,
   getGridBodyBackground,
-  HEADER_SCROLLBAR_SPACER,
   renderHeaderSortIcon,
   toGridSpan,
 } from "./dataGrid.shared";
@@ -73,20 +62,17 @@ import {
   CellContent,
   ColumnResizeHandle,
   GridBody,
-  GridBodyScroll,
   GridContainer,
   GridFooter,
   GridFooterCell,
-  GridFooterScroll,
   GridFrame,
   GridHeader,
-  GridHeaderScroll,
   GridRow,
+  GridScroll,
   GridSibling,
   GridSurface,
   GroupToggleButton,
   HeaderCellFrame,
-  HeaderScrollbarSpacerCell,
   HeaderSortButton,
   HeaderSortContent,
   VirtualizedBodyList,
@@ -134,9 +120,6 @@ export function DataGrid<T extends Record<string, unknown>>(
   } = props;
 
   const tableAreaRef = useRef<HTMLDivElement | null>(null);
-  const headerScrollRef = useRef<HTMLDivElement | null>(null);
-  const bodyScrollRef = useRef<HTMLDivElement | null>(null);
-  const footerScrollRef = useRef<HTMLDivElement | null>(null);
   const virtuosoRef = useRef<VirtuosoHandle | null>(null);
   const isResponsive = layoutMode === "responsive";
   const gridCssVariables: DataGridCssVariables = useMemo(
@@ -147,10 +130,6 @@ export function DataGrid<T extends Record<string, unknown>>(
     }),
     [size],
   );
-  const [hasBodyVerticalScrollbar, setHasBodyVerticalScrollbar] =
-    useState(false);
-  const [hasBodyHorizontalScrollbar, setHasBodyHorizontalScrollbar] =
-    useState(false);
   const [bodyScrollElement, setBodyScrollElement] =
     useState<HTMLDivElement | null>(null);
 
@@ -368,34 +347,6 @@ export function DataGrid<T extends Record<string, unknown>>(
   const gridMinWidth = isResponsive
     ? toCssSize(minTableWidth, "100%")
     : toCssSize(minTableWidth, `${computedColumnWidth}px`);
-  const headerScrollbarSpacer = hasBodyVerticalScrollbar
-    ? HEADER_SCROLLBAR_SPACER
-    : 0;
-  const shouldExtendHeaderSurface =
-    hasBodyVerticalScrollbar && hasBodyHorizontalScrollbar;
-  const headerGridTemplateColumns = useMemo(
-    () =>
-      headerScrollbarSpacer > 0
-        ? `${gridTemplateColumns} ${headerScrollbarSpacer}px`
-        : gridTemplateColumns,
-    [gridTemplateColumns, headerScrollbarSpacer],
-  );
-  const headerGridWidth = useMemo(
-    () =>
-      addScrollbarSpacerToSize(
-        gridWidth,
-        shouldExtendHeaderSurface ? headerScrollbarSpacer : 0,
-      ),
-    [gridWidth, headerScrollbarSpacer, shouldExtendHeaderSurface],
-  );
-  const headerGridMinWidth = useMemo(
-    () =>
-      addScrollbarSpacerToSize(
-        gridMinWidth,
-        shouldExtendHeaderSurface ? headerScrollbarSpacer : 0,
-      ),
-    [gridMinWidth, headerScrollbarSpacer, shouldExtendHeaderSurface],
-  );
 
   const getGroupHeaderStickyStyle = useCallback(
     (leafColumns: RenderedColumn<T>[]) => {
@@ -1154,115 +1105,11 @@ export function DataGrid<T extends Record<string, unknown>>(
     renderVirtualizedBodyItem,
   ]);
 
-  const syncScrollLeft = useCallback((source: "header" | "body" | "footer") => {
-    const sourceElement =
-      source === "header"
-        ? headerScrollRef.current
-        : source === "footer"
-          ? footerScrollRef.current
-          : bodyScrollRef.current;
-
-    if (!sourceElement) {
-      return;
-    }
-
-    for (const target of [
-      headerScrollRef.current,
-      bodyScrollRef.current,
-      footerScrollRef.current,
-    ]) {
-      if (
-        target &&
-        target !== sourceElement &&
-        target.scrollLeft !== sourceElement.scrollLeft
-      ) {
-        target.scrollLeft = sourceElement.scrollLeft;
-      }
-    }
+  const handleBodyScrollRef = useCallback((node: HTMLDivElement | null) => {
+    setBodyScrollElement((currentNode) =>
+      currentNode === node ? currentNode : node,
+    );
   }, []);
-
-  const updateBodyScrollbarState = useCallback(
-    (bodyScrollElement?: HTMLDivElement | null) => {
-      const resolvedBodyScrollElement =
-        bodyScrollElement ?? bodyScrollRef.current;
-
-      if (!resolvedBodyScrollElement) {
-        setHasBodyVerticalScrollbar(false);
-        setHasBodyHorizontalScrollbar(false);
-        return;
-      }
-
-      setHasBodyVerticalScrollbar(
-        resolvedBodyScrollElement.scrollHeight >
-          resolvedBodyScrollElement.clientHeight + 1,
-      );
-      setHasBodyHorizontalScrollbar(
-        resolvedBodyScrollElement.scrollWidth >
-          resolvedBodyScrollElement.clientWidth + 1,
-      );
-    },
-    [],
-  );
-
-  const handleBodyScrollRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      bodyScrollRef.current = node;
-      setBodyScrollElement((currentNode) =>
-        currentNode === node ? currentNode : node,
-      );
-      updateBodyScrollbarState(node);
-    },
-    [updateBodyScrollbarState],
-  );
-
-  useWindowEvent("resize", () => updateBodyScrollbarState());
-
-  useLayoutEffect(() => {
-    const bodyScrollElement = bodyScrollRef.current;
-    const headerScrollElement = headerScrollRef.current;
-
-    if (bodyScrollElement && headerScrollElement) {
-      if (headerScrollElement.scrollLeft !== bodyScrollElement.scrollLeft) {
-        headerScrollElement.scrollLeft = bodyScrollElement.scrollLeft;
-      }
-    }
-
-    if (!bodyScrollElement) {
-      return;
-    }
-
-    if (typeof ResizeObserver === "undefined") {
-      return;
-    }
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateBodyScrollbarState();
-    });
-
-    resizeObserver.observe(bodyScrollElement);
-
-    const contentElement = bodyScrollElement.firstElementChild;
-
-    if (contentElement instanceof HTMLElement) {
-      resizeObserver.observe(contentElement);
-    }
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, [
-    updateBodyScrollbarState,
-    groupedBodyEntries.length,
-    visibleRows.length,
-    gridTemplateColumns,
-    gridWidth,
-    gridMinWidth,
-    headerGridTemplateColumns,
-    headerGridWidth,
-    headerGridMinWidth,
-    maxTableHeight,
-    minTableHeight,
-  ]);
 
   const handleExport = useCallback(() => {
     const exportColumns = visibleColumns
@@ -1345,8 +1192,6 @@ export function DataGrid<T extends Record<string, unknown>>(
       <GridFrame
         $borderTop={searchable || manageColumns || exportable}
         $borderBottom={paginated}
-        $minHeight={toCssSize(minTableHeight)}
-        $maxHeight={toCssSize(maxTableHeight)}
         role="grid"
         aria-label="Data grid"
         aria-colcount={totalColumnCount}
@@ -1354,46 +1199,24 @@ export function DataGrid<T extends Record<string, unknown>>(
         aria-readonly="true"
         aria-multiselectable={checkboxSelection || undefined}
       >
-        <GridHeaderScroll
-          ref={headerScrollRef}
-          onScroll={() => syncScrollLeft("header")}
-        >
-          <GridSurface
-            $width={headerGridWidth}
-            $minWidth={headerGridMinWidth}
-            style={gridCssVariables}
-          >
-            <GridHeader
-              $templateColumns={headerGridTemplateColumns}
-              $rowCount={headerRowCount}
-              role="rowgroup"
-            >
-              {headerCells}
-              <If is={headerScrollbarSpacer > 0}>
-                {Array.from({ length: headerRowCount }, (_, rowIndex) => (
-                  <HeaderScrollbarSpacerCell
-                    key={`header-scrollbar-spacer-${rowIndex + 1}`}
-                    aria-hidden="true"
-                    style={{
-                      gridColumn: toGridSpan(totalColumnCount + 1),
-                      gridRow: toGridSpan(rowIndex + 1),
-                    }}
-                  />
-                ))}
-              </If>
-            </GridHeader>
-          </GridSurface>
-        </GridHeaderScroll>
-
-        <GridBodyScroll
+        <GridScroll
           ref={handleBodyScrollRef}
-          onScroll={() => syncScrollLeft("body")}
+          $minHeight={toCssSize(minTableHeight)}
+          $maxHeight={toCssSize(maxTableHeight)}
         >
           <GridSurface
             $width={gridWidth}
             $minWidth={gridMinWidth}
             style={gridCssVariables}
           >
+            <GridHeader
+              $templateColumns={gridTemplateColumns}
+              $rowCount={headerRowCount}
+              role="rowgroup"
+            >
+              {headerCells}
+            </GridHeader>
+
             {virtualizedBodyContent ? (
               virtualizedBodyContent
             ) : (
@@ -1406,19 +1229,8 @@ export function DataGrid<T extends Record<string, unknown>>(
                 {bodyRows}
               </GridBody>
             )}
-          </GridSurface>
-        </GridBodyScroll>
 
-        {showFooter ? (
-          <GridFooterScroll
-            ref={footerScrollRef}
-            onScroll={() => syncScrollLeft("footer")}
-          >
-            <GridSurface
-              $width={gridWidth}
-              $minWidth={gridMinWidth}
-              style={gridCssVariables}
-            >
+            {showFooter ? (
               <GridFooter
                 $templateColumns={gridTemplateColumns}
                 role="rowgroup"
@@ -1426,9 +1238,9 @@ export function DataGrid<T extends Record<string, unknown>>(
               >
                 {footerCells}
               </GridFooter>
-            </GridSurface>
-          </GridFooterScroll>
-        ) : null}
+            ) : null}
+          </GridSurface>
+        </GridScroll>
       </GridFrame>
 
       <If is={paginated}>

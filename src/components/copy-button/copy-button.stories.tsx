@@ -33,6 +33,7 @@ check for \`timeout\` ms after copying and reports failures through \`onError\`.
     disabled: false,
     size: "medium",
     variant: "basic",
+    label: "Copy command",
   },
   argTypes: {
     value: { control: "text" },
@@ -52,18 +53,17 @@ check for \`timeout\` ms after copying and reports failures through \`onError\`.
         "plain-subtle",
       ],
     },
+    label: { control: "text" },
+    copiedLabel: { control: "text" },
+    timeout: { control: "number" },
+    disabled: { control: "boolean" },
+  },
+  render: function Render(args) {
+    return <CopyButton {...args} />;
   },
 } satisfies Meta<CopyButtonProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {};
-
-export const WithLabel: Story = {
-  args: { label: "Copy install command" },
-};
-
-export const Disabled: Story = {
-  args: { disabled: true },
-};
+export const Default = {} satisfies Story;

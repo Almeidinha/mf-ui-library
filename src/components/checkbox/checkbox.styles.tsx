@@ -22,6 +22,8 @@ export const StyledCheckbox = styled.input.withConfig({
   /* 32px touch target; the visual stays 22px via the inset. */
   width: 32px;
   height: 32px;
+  /* Fixed-size control: never shrink as a flex item (e.g. in grid cells). */
+  flex: none;
   margin: ${Margin.none};
   cursor: pointer;
   outline: none;

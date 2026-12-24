@@ -11,6 +11,7 @@ import { Placement } from "helpers/portal-position";
 import { useOnClickOutside } from "hooks/useOnClickOutside";
 import { useWindowEvent } from "hooks/useWindowEvent";
 import { KeyboardEvent, MouseEvent, ReactNode, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { styled } from "styled-components";
 
 export type ContextMenuItem = {
@@ -161,6 +162,25 @@ export const ContextMenu: FC<ContextMenuProps> = ({
     openAt({ x: rect.left + 8, y: rect.bottom });
   };
 
+  // The anchor is portalled to <body> as well: inside a transformed
+  // ancestor (e.g. Storybook's docs zoom wrapper) a fixed element's rect
+  // is offset by that ancestor, which would corrupt the coordinates
+  // AnchoredLayer measures. At body level the rect is true viewport
+  // coordinates (the cursor), in both portal and inline modes. Positioning
+  // lives in the inline style so it applies even without the class.
+  const virtualAnchor = (
+    <VirtualAnchor
+      ref={anchorRef}
+      style={{
+        position: "fixed",
+        width: 0,
+        height: 0,
+        left: position.x,
+        top: position.y,
+      }}
+    />
+  );
+
   return (
     <TriggerWrapper
       ref={clickOutsideRef}
@@ -172,13 +192,13 @@ export const ContextMenu: FC<ContextMenuProps> = ({
 
       {open ? (
         <>
-          <VirtualAnchor
-            ref={anchorRef}
-            style={{ left: position.x, top: position.y }}
-          />
+          {typeof document === "undefined" || !document.body
+            ? virtualAnchor
+            : createPortal(virtualAnchor, document.body)}
           <AnchoredLayer
             open
             disablePortal={disablePortal}
+            inlineFixed
             anchorRef={anchorRef}
             placement={placement}
             offset={0}
@@ -197,8 +217,7 @@ export const ContextMenu: FC<ContextMenuProps> = ({
                   <Button
                     key={getItemKey(item, index)}
                     type="button"
-                    plain
-                    subtle
+                    variant="plain-subtle"
                     role="menuitem"
                     disabled={item.disabled}
                     style={menuItemStyle}

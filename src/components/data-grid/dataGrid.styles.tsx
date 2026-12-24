@@ -17,14 +17,8 @@ import type { GridCellStyleProps } from "./types";
 export const GridFrame = styled.div<{
   $borderTop?: boolean;
   $borderBottom?: boolean;
-  $minHeight?: string;
-  $maxHeight?: string;
 }>`
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   min-width: 0;
-  min-height: ${({ $minHeight }) => $minHeight};
-  max-height: ${({ $maxHeight }) => $maxHeight};
   border-top: ${({ $borderTop }) =>
     $borderTop ? `1px solid ${Borders.Default.Default}` : "none"};
   border-bottom: ${({ $borderBottom }) =>
@@ -32,33 +26,20 @@ export const GridFrame = styled.div<{
   overflow: hidden;
 `;
 
-export const GridHeaderScroll = styled.div`
+/**
+ * The single scroll container for header, body and footer. Header/footer
+ * stick within it, so horizontal scrolling is native compositor scrolling
+ * with no JS scrollLeft sync between separate scrollers.
+ */
+export const GridScroll = styled.div<{
+  $minHeight?: string;
+  $maxHeight?: string;
+}>`
   width: 100%;
   min-width: 0;
-  /* Scroll viewports must not inflate their ancestors' intrinsic width. */
-  contain: inline-size;
-  /* The body owns scrolling; the header follows it programmatically. */
-  overflow: hidden;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-`;
-
-export const GridBodyScroll = styled.div`
-  width: 100%;
-  min-width: 0;
-  contain: inline-size;
-  min-height: 0;
+  min-height: ${({ $minHeight }) => $minHeight};
+  max-height: ${({ $maxHeight }) => $maxHeight};
   overflow: auto;
-`;
-
-export const GridFooterScroll = styled.div`
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  contain: inline-size;
 `;
 
 export const GridFooter = styled.div<{ $templateColumns: string }>`
@@ -66,6 +47,9 @@ export const GridFooter = styled.div<{ $templateColumns: string }>`
   grid-template-columns: ${({ $templateColumns }) => $templateColumns};
   background: ${Surface.Default.Muted};
   border-top: 1px solid ${Borders.Default.Default};
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
 `;
 
 export const GridFooterCell = styled.div`
@@ -112,6 +96,8 @@ export const GridHeader = styled.div<{
     ${({ $rowCount }) => $rowCount},
     minmax(calc(48px * var(--mfui-density-scale, 1)), auto)
   );
+  position: sticky;
+  top: 0;
   z-index: 4;
   background: ${Surface.Default.Muted};
 `;
