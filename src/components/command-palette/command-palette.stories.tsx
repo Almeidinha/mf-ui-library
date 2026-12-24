@@ -1,8 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Box } from "components/layout";
 import { Button } from "components/molecules/button";
-import { useState } from "react";
+import { useArgs } from "storybook/internal/preview-api";
 
-import { CommandPalette, type CommandPaletteItem } from ".";
+import {
+  CommandPalette,
+  type CommandPaletteItem,
+  CommandPaletteProps,
+} from ".";
 
 const items: CommandPaletteItem[] = [
   {
@@ -40,43 +45,144 @@ const items: CommandPaletteItem[] = [
   },
 ];
 
-type DemoProps = {
-  initialOpen?: boolean;
-  loading?: boolean;
-};
-
-function CommandPaletteDemo({
-  initialOpen = false,
-  loading = false,
-}: DemoProps) {
-  const [open, setOpen] = useState(initialOpen);
-
-  return (
-    <>
-      <Button onClick={() => setOpen(true)}>Open command palette</Button>
-      <CommandPalette
-        open={open}
-        onOpenChange={setOpen}
-        items={items}
-        loading={loading}
-        hotkey
-        onSelect={(item) => console.log("selected", item.id)}
-      />
-    </>
-  );
-}
-
 const meta = {
   title: "Components/CommandPalette",
-  component: CommandPaletteDemo,
+  component: CommandPalette,
   parameters: { layout: "centered" },
-  args: { initialOpen: false, loading: false },
-} satisfies Meta<typeof CommandPaletteDemo>;
+  args: {
+    open: false,
+    loading: false,
+    items,
+    emptyText: "No results found",
+    loadingText: "Loading...",
+    placeholder: "Type a command or search...",
+    maxWidth: "md",
+    onOpenChange: () => {},
+    onSelect: () => {},
+    hotkey: false,
+  },
+  argTypes: {
+    open: {
+      description: "Whether the command palette is initially open.",
+      table: {
+        category: "State",
+        defaultValue: {
+          summary: "false",
+        },
+      },
+    },
+    loading: {
+      description:
+        "Whether the command palette is in a loading state. When true, a loading indicator is shown.",
+      table: {
+        category: "State",
+        defaultValue: {
+          summary: "false",
+        },
+      },
+    },
+    emptyText: {
+      description:
+        "The text to display when there are no items to show in the command palette.",
+      table: {
+        category: "Content",
+        defaultValue: {
+          summary: "No results found",
+        },
+      },
+    },
+    loadingText: {
+      description:
+        "The text to display when the command palette is in a loading state.",
+      table: {
+        category: "Content",
+        defaultValue: {
+          summary: "Loading...",
+        },
+      },
+    },
+    placeholder: {
+      description: "The text to display in the command palette input field.",
+      table: {
+        category: "Content",
+        defaultValue: {
+          summary: "Type a command or search...",
+        },
+      },
+    },
+    maxWidth: {
+      description: "The maximum width of the command palette.",
+      control: { type: "select" },
+      options: ["sm", "md", "lg", "xl"],
+      table: {
+        category: "Layout",
+        defaultValue: {
+          summary: "md",
+        },
+      },
+    },
+    hotkey: {
+      description: "Whether to enable hotkey functionality.",
+      table: {
+        category: "Behavior",
+        defaultValue: {
+          summary: "false",
+        },
+      },
+    },
+    onOpenChange: {
+      description:
+        "Callback function that is called when the open state of the command palette changes.",
+      table: {
+        category: "Events",
+      },
+    },
+    onSelect: {
+      description:
+        "Callback function that is called when an item is selected from the command palette.",
+      table: {
+        category: "Events",
+      },
+    },
+    filter: {
+      description:
+        "Optional custom filter function to filter the items based on the input value.",
+      table: {
+        category: "Behavior",
+      },
+    },
+    footer: {
+      description:
+        "Optional custom footer component to render at the bottom of the command palette.",
+      table: {
+        category: "Content",
+      },
+    },
+  },
+  render: function Render(args) {
+    const [{ open }, updateArgs] = useArgs<CommandPaletteProps>();
+
+    return (
+      <Box>
+        <Button onClick={() => updateArgs({ open: true })}>
+          Open command palette
+        </Button>
+        <CommandPalette
+          {...args}
+          open={open}
+          onOpenChange={() => updateArgs({ open: !open })}
+          hotkey
+          onSelect={(item) => {
+            updateArgs({ open: false });
+            console.log("selected", item.id);
+          }}
+        />
+      </Box>
+    );
+  },
+} satisfies Meta<typeof CommandPalette>;
 
 export default meta;
-
 type Story = StoryObj<typeof meta>;
 
-export const Open: Story = {
-  args: { initialOpen: true },
-};
+export const Default = {} satisfies Story;

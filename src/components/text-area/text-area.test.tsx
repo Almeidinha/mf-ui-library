@@ -38,6 +38,22 @@ describe("TextArea Component", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders errorText below and wires aria attributes", () => {
+    render(
+      <TextArea label="Description" errorText="Description is required" />,
+    );
+
+    const textArea = screen.getByRole("textbox");
+    const errorId = textArea.getAttribute("aria-errormessage");
+
+    expect(screen.getByText("Description is required")).toBeInTheDocument();
+    expect(textArea).toHaveAttribute("aria-invalid", "true");
+    expect(textArea.getAttribute("aria-describedby")).toContain(errorId);
+    expect(document.getElementById(errorId ?? "")).toHaveTextContent(
+      "Description is required",
+    );
+  });
+
   it("should expose invalid state when invalid prop is true", () => {
     render(withThemeProvider(<TextArea invalid />));
 

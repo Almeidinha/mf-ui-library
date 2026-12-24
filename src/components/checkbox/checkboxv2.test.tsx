@@ -108,3 +108,36 @@ it("does not toggle from the label when disabled", async () => {
 
   expect(onChange).not.toHaveBeenCalled();
 });
+
+it("renders errorText below and wires aria attributes", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(
+    <Checkbox
+      label="Accept terms"
+      errorText="You must accept the terms"
+      onChange={onChange}
+    />,
+  );
+
+  const checkbox = screen.getByRole("checkbox");
+  const errorId = checkbox.getAttribute("aria-errormessage");
+
+  expect(screen.getByText("You must accept the terms")).toBeInTheDocument();
+  expect(checkbox).toHaveAttribute("aria-invalid", "true");
+  expect(checkbox.getAttribute("aria-describedby")).toContain(errorId);
+  expect(document.getElementById(errorId ?? "")).toHaveTextContent(
+    "You must accept the terms",
+  );
+
+  await user.click(checkbox);
+  expect(onChange).toHaveBeenCalledWith(true);
+});
+
+it("exposes aria-invalid for the error boolean without a message", () => {
+  render(<Checkbox label="Accept terms" error />);
+
+  const checkbox = screen.getByRole("checkbox");
+  expect(checkbox).toHaveAttribute("aria-invalid", "true");
+  expect(checkbox).not.toHaveAttribute("aria-errormessage");
+});

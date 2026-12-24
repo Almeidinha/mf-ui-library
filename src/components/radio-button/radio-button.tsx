@@ -1,14 +1,15 @@
-import { Borders, Focus, Icons, Surface } from "foundation/colors";
+import { ErrorMessage } from "components/molecules/error-message";
+import { Actions, Borders, Focus, Icons, Surface } from "foundation/colors";
 import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { FC } from "helpers/generic-types";
 import { is } from "helpers/safe-navigation";
-import { InputHTMLAttributes, ReactNode } from "react";
+import { InputHTMLAttributes, ReactNode, useId } from "react";
 import { styled } from "styled-components";
 
-const Radio = styled.input`
+const Radio = styled.input<{ $error?: boolean }>`
   -webkit-appearance: none;
   appearance: none;
   position: relative;
@@ -27,7 +28,11 @@ const Radio = styled.input`
     position: absolute;
     inset: 5px;
     box-sizing: border-box;
-    border: 2px solid ${Borders.Default.Dark};
+    border: 2px solid
+      ${({ $error }) =>
+        $error ? Borders.Critical.Default : Borders.Default.Dark};
+    background: ${({ $error }) =>
+      $error ? Surface.Critical.Muted : "transparent"};
     border-radius: ${Radii.circle};
     transition: ${transition(
       ["border-color", "background-color", "box-shadow"],
@@ -50,20 +55,27 @@ const Radio = styled.input`
   }
 
   &:hover::before {
-    border-color: ${Focus.Default};
+    border-color: ${({ $error }) =>
+      $error ? Borders.Critical.Default : Focus.Default};
   }
 
   &:checked::before {
-    border-color: ${Borders.Highlight.Default};
+    border-color: ${({ $error }) =>
+      $error ? Actions.Critical.Default : Borders.Highlight.Default};
+    background: ${({ $error }) =>
+      $error ? Actions.Critical.Default : "transparent"};
   }
 
   &:checked::after {
-    background-color: ${Icons.Highlight};
+    background-color: ${({ $error }) =>
+      $error ? Surface.Default.Default : Icons.Highlight};
   }
 
   &:checked:hover::before {
-    background-color: ${Surface.Default.Default};
-    border-color: ${Icons.Highlight};
+    background-color: ${({ $error }) =>
+      $error ? Actions.Critical.Default : Surface.Default.Default};
+    border-color: ${({ $error }) =>
+      $error ? Actions.Critical.Default : Icons.Highlight};
   }
 
   &:focus {
@@ -110,33 +122,75 @@ const LabelText = styled.span`
   margin-inline-start: ${Margin.xs};
 `;
 
+const ErrorWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${Padding.xxs};
+  width: fit-content;
+  max-width: 100%;
+`;
+
 export type RadioButtonProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type"
 > & {
   label: string | ReactNode;
+  /** Applies error styling to the radio control. */
+  error?: boolean;
+  /** Validation message rendered below the radio. Implies `error`. */
+  errorText?: string;
 };
 
 export const RadioButton: FC<RadioButtonProps> = ({
   className,
   label,
+  error,
+  errorText,
   disabled,
   onChange,
   checked,
   id,
   ...htmlProps
 }) => {
-  return (
-    <Label htmlFor={id} $disabled={is(disabled)} className={className}>
+  const generatedId = useId();
+  const radioId = id ?? generatedId;
+  const hasErrorText = errorText !== undefined && errorText !== "";
+  const resolvedError = Boolean(error) || hasErrorText;
+  const errorId = `${radioId}-error`;
+  const describedBy =
+    [htmlProps["aria-describedby"], hasErrorText ? errorId : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  const control = (
+    <Label htmlFor={radioId} $disabled={is(disabled)} className={className}>
       <Radio
-        id={id}
         type="radio"
         disabled={disabled}
         onChange={onChange}
         checked={checked}
         {...htmlProps}
+        id={radioId}
+        $error={resolvedError}
+        aria-invalid={resolvedError ? true : htmlProps["aria-invalid"]}
+        aria-describedby={describedBy}
+        aria-errormessage={
+          hasErrorText ? errorId : htmlProps["aria-errormessage"]
+        }
       />
       <LabelText>{label}</LabelText>
     </Label>
+  );
+
+  if (!hasErrorText) {
+    return control;
+  }
+
+  return (
+    <ErrorWrapper>
+      {control}
+      <ErrorMessage id={errorId} message={errorText ?? ""} />
+    </ErrorWrapper>
   );
 };

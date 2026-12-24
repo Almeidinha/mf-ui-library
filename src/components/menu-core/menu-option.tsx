@@ -119,6 +119,7 @@ export function MenuOption<T, O extends MenuOptionData<T>>({
       aria-disabled={option.disabled || undefined}
       align="center"
       $state={getOptionState(active, selected)}
+      $disabled={is(option.disabled)}
       height={height}
       onMouseEnter={onHover}
       onClick={onClick}

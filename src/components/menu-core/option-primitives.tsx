@@ -11,6 +11,7 @@ import { MenuOptionState } from "./types";
 
 export interface OptionItemProps {
   $state?: MenuOptionState;
+  $disabled?: boolean;
   height?: number;
 }
 
@@ -24,13 +25,18 @@ export const OptionItem = styled(Flex).attrs({
       var(--mfui-density-scale, 1)
   );
   min-width: 0;
-  cursor: pointer;
+  cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
+  opacity: ${({ $disabled }) => ($disabled ? 0.6 : 1)};
   box-sizing: border-box;
   padding: ${Padding.xxs} ${Padding.xxs} ${Padding.none};
   border-radius: ${Radii.lg};
   background-clip: content-box;
 
-  background-color: ${({ $state }) => {
+  background-color: ${({ $state, $disabled }) => {
+    if ($disabled) {
+      return Surface.Default.Default;
+    }
+
     switch ($state) {
       case "active":
         return Surface.Selected.Default;
@@ -46,7 +52,11 @@ export const OptionItem = styled(Flex).attrs({
   }
 
   &:hover {
-    background-color: ${({ $state }) => {
+    background-color: ${({ $state, $disabled }) => {
+      if ($disabled) {
+        return Surface.Default.Default;
+      }
+
       switch ($state) {
         case "active":
           return Surface.Selected.Hover;
@@ -59,7 +69,11 @@ export const OptionItem = styled(Flex).attrs({
   }
 
   &:active {
-    background-color: ${({ $state }) => {
+    background-color: ${({ $state, $disabled }) => {
+      if ($disabled) {
+        return Surface.Default.Default;
+      }
+
       switch ($state) {
         case "active":
           return Surface.Selected.Pressed;

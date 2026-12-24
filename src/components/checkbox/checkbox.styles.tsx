@@ -24,6 +24,7 @@ export const StyledCheckbox = styled.input.withConfig({
   height: 32px;
   margin: ${Margin.none};
   cursor: pointer;
+  outline: none;
 
   &::before {
     content: "";

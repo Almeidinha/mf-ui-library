@@ -8,12 +8,10 @@ import { styled } from "styled-components";
 
 export type CodeBlockProps = {
   code: string;
-  /** Adds a `language-*` class for external highlighters. */
   language?: string;
   filename?: string;
   showLineNumbers?: boolean;
   copyable?: boolean;
-  /** Max height in px before the block scrolls. */
   maxHeight?: number;
   className?: string;
 };

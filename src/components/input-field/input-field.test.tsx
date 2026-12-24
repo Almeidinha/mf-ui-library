@@ -48,6 +48,44 @@ describe("InputField", () => {
     });
   });
 
+  describe("ErrorText", () => {
+    it("renders the message below and wires aria attributes", () => {
+      render(<InputField label="Email" errorText="Email is required" />);
+
+      const input = screen.getByRole("textbox");
+      const errorId = input.getAttribute("aria-errormessage");
+
+      expect(screen.getByText("Email is required")).toBeInTheDocument();
+      expect(input).toHaveAttribute("aria-invalid", "true");
+      expect(errorId).toBeTruthy();
+      expect(input.getAttribute("aria-describedby")).toContain(errorId);
+      expect(document.getElementById(errorId ?? "")).toHaveTextContent(
+        "Email is required",
+      );
+    });
+
+    it("preserves a consumer aria-describedby", () => {
+      render(
+        <InputField aria-describedby="hint" errorText="Email is required" />,
+      );
+
+      const input = screen.getByRole("textbox");
+      expect(input.getAttribute("aria-describedby")).toContain("hint");
+      expect(input.getAttribute("aria-describedby")).toContain(
+        input.getAttribute("aria-errormessage"),
+      );
+    });
+
+    it("does not render or imply invalid when not given", () => {
+      render(<InputField label="Email" />);
+
+      const input = screen.getByRole("textbox");
+      expect(input).not.toHaveAttribute("aria-invalid");
+      expect(input).not.toHaveAttribute("aria-errormessage");
+      expect(screen.queryByText("Email is required")).not.toBeInTheDocument();
+    });
+  });
+
   describe("Prefix", () => {
     it("should render when given", () => {
       render(<InputField prefix="$" />);

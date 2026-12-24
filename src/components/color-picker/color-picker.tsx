@@ -1,10 +1,12 @@
 import { InputField } from "components/input-field";
 import { Popover } from "components/popover";
+import { Label } from "components/typography";
 import { Borders, Focus, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Gap } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
-import { useState } from "react";
+import { Placement } from "helpers/portal-position";
+import { useId, useState } from "react";
 import { styled } from "styled-components";
 
 const HEX_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -27,6 +29,12 @@ export type ColorPickerProps = {
   presets?: readonly string[];
   disabled?: boolean;
   label?: string;
+  /** Where the label sits relative to the swatch. Defaults to "top". */
+  labelPosition?: "top" | "side";
+  /** Preferred placement of the popover relative to the swatch. */
+  placement?: Placement;
+  /** Offset in pixels between the swatch and the popover. */
+  offset?: number;
   className?: string;
   "aria-label"?: string;
 };
@@ -109,6 +117,20 @@ const Preset = styled.button.attrs({ type: "button" })<{
   }
 `;
 
+const Root = styled.div<{ $labelPosition?: "top" | "side" }>`
+  display: flex;
+  flex-direction: ${({ $labelPosition }) =>
+    $labelPosition === "side" ? "row" : "column"};
+  align-items: ${({ $labelPosition }) =>
+    $labelPosition === "side" ? "center" : "flex-start"};
+  gap: ${({ $labelPosition }) =>
+    $labelPosition === "side" ? Gap.xs : Gap.xxs};
+`;
+
+const PickerLabel = styled(Label).attrs({ as: "label" })`
+  cursor: pointer;
+`;
+
 export const ColorPicker: FC<ColorPickerProps> = ({
   value,
   defaultValue = DEFAULT_COLOR_PRESETS[0],
@@ -116,9 +138,13 @@ export const ColorPicker: FC<ColorPickerProps> = ({
   presets = DEFAULT_COLOR_PRESETS,
   disabled = false,
   label,
+  labelPosition = "top",
+  placement = "bottom-start",
+  offset = 4,
   className,
   "aria-label": ariaLabel,
 }) => {
+  const swatchId = useId();
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value ?? defaultValue);
@@ -147,7 +173,12 @@ export const ColorPicker: FC<ColorPickerProps> = ({
   const nativeValue = isValidHex(color) ? normalizeHex(color) : "#000000";
 
   return (
-    <div className={className}>
+    <Root className={className} $labelPosition={labelPosition}>
+      {label ? (
+        <PickerLabel htmlFor={swatchId} muted>
+          {label}
+        </PickerLabel>
+      ) : null}
       <Popover
         open={open}
         onOpenChange={(next) => {
@@ -158,11 +189,12 @@ export const ColorPicker: FC<ColorPickerProps> = ({
           }
         }}
         disabled={disabled}
-        placement="bottom-start"
-        offset={4}
+        placement={placement}
+        offset={offset}
         aria-label="Color picker"
         trigger={
           <Swatch
+            id={swatchId}
             $color={color}
             disabled={disabled}
             aria-label={ariaLabel ?? label ?? "Pick a color"}
@@ -211,6 +243,6 @@ export const ColorPicker: FC<ColorPickerProps> = ({
           </Panel>
         }
       />
-    </div>
+    </Root>
   );
 };

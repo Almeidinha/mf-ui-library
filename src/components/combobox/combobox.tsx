@@ -4,6 +4,7 @@ import { MenuOption } from "components/menu-core/menu-option";
 import { AnchoredLayer } from "components/overlay/anchored-layer";
 import { Spinner } from "components/spinner";
 import { Borders, Icons, Surface, TextColors } from "foundation/colors";
+import { Motion } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Padding } from "foundation/spacing";
@@ -14,6 +15,7 @@ import { useMergedRefs } from "hooks/useMergedRefs";
 import { useOnClickOutside } from "hooks/useOnClickOutside";
 import {
   KeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   ReactElement,
   ReactNode,
   useCallback,
@@ -22,7 +24,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { styled } from "styled-components";
+import { keyframes, styled } from "styled-components";
 
 export type ComboboxOption<T> = {
   value: T;
@@ -54,6 +56,8 @@ export type ComboboxProps<T> = {
   label?: string;
   disabled?: boolean;
   invalid?: boolean;
+  /** Validation message rendered below the input. Implies `invalid`. */
+  errorText?: string;
   clearable?: boolean;
   id?: string;
   className?: string;
@@ -68,6 +72,19 @@ const Root = styled.div`
   width: 100%;
 `;
 
+// Enter-only: the panel mounts on open in both inline and portal modes, so
+// animating the panel itself keeps both paths working without exit state.
+const menuIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
 const MenuPanel = styled.div<{ $inline: boolean; $maxHeight: number }>`
   box-sizing: border-box;
   padding: ${Padding.xxs};
@@ -78,6 +95,12 @@ const MenuPanel = styled.div<{ $inline: boolean; $maxHeight: number }>`
   max-height: ${({ $maxHeight }) => $maxHeight}px;
   overflow-y: auto;
   z-index: ${ZIndex.menu};
+  transform-origin: top;
+  animation: ${menuIn} ${Motion.duration.fast} ${Motion.easing.emphasized};
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 
   ${({ $inline }) =>
     $inline
@@ -137,6 +160,7 @@ export function Combobox<T>({
   label,
   disabled = false,
   invalid = false,
+  errorText,
   clearable = false,
   id,
   className,
@@ -319,6 +343,60 @@ export function Combobox<T>({
     }
   };
 
+  // Selection is committed on mouseup over a row (see handlers below), so
+  // the trailing click must not commit a second time. The panel unmounts
+  // on commit in the usual case, which already prevents the row's onClick;
+  // this flag covers a controlled parent that keeps the menu open.
+  const swallowNextClickRef = useRef(false);
+
+  const getOptionFromEventTarget = (target: EventTarget | null) => {
+    const row = (target as Element | null)?.closest?.('[data-role="option"]');
+    const prefix = `${listboxId}-option-`;
+
+    if (!row?.id.startsWith(prefix)) {
+      return undefined;
+    }
+
+    const index = Number(row.id.slice(prefix.length));
+    return Number.isInteger(index) ? filteredOptions[index] : undefined;
+  };
+
+  const handleMenuMouseDown = (event: ReactMouseEvent<HTMLDivElement>) => {
+    swallowNextClickRef.current = false;
+
+    if (getOptionFromEventTarget(event.target)) {
+      // A mousedown on a plain div would move focus from the input to
+      // <body>; prevent it so focus stays in the combobox after selecting.
+      event.preventDefault();
+    }
+  };
+
+  const handleMenuMouseUp = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const option = getOptionFromEventTarget(event.target);
+
+    if (!option || option.disabled) {
+      return;
+    }
+
+    // Commit on mouseup rather than relying on the row's click: if the
+    // pointer drifts across a row boundary between press and release, the
+    // browser dispatches click to the common ancestor (the panel) and the
+    // selection would be lost. Releasing over a row selects that row,
+    // matching native <select> behaviour.
+    swallowNextClickRef.current = true;
+    commitOption(option);
+  };
+
+  const handleMenuClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (!swallowNextClickRef.current) {
+      return;
+    }
+
+    swallowNextClickRef.current = false;
+    event.stopPropagation();
+    event.preventDefault();
+  };
+
   const handleQueryChange = (next: string) => {
     setQuery(next);
     setActiveIndex(0);
@@ -345,6 +423,7 @@ export function Combobox<T>({
   const activeOptionId =
     isOpen && activeOption ? `${listboxId}-option-${activeIndex}` : undefined;
   const hasOptions = !loading && filteredOptions.length > 0;
+  const hasErrorText = errorText !== undefined && errorText !== "";
   const inputValue = isOpen ? query : (selectedOption?.label ?? "");
 
   return (
@@ -353,7 +432,10 @@ export function Combobox<T>({
         id={id}
         label={label}
         disabled={disabled}
-        invalid={invalid}
+        invalid={invalid || hasErrorText}
+        // Hidden while open (like Select): the menu is anchored below the
+        // Root, so keeping the message mounted would push it down.
+        errorText={isOpen ? undefined : errorText}
         role="combobox"
         aria-expanded={isOpen}
         aria-controls={listboxId}
@@ -407,6 +489,9 @@ export function Combobox<T>({
             data-mf-combobox-menu=""
             $inline={disablePortal}
             $maxHeight={menuMaxHeight}
+            onMouseDown={handleMenuMouseDown}
+            onMouseUp={handleMenuMouseUp}
+            onClickCapture={handleMenuClickCapture}
           >
             {loading ? (
               <StatusRow role="status">
@@ -432,7 +517,11 @@ export function Combobox<T>({
                     active={isActive}
                     ariaSelected={isSelected}
                     height={36}
-                    onHover={() => setActiveIndex(index)}
+                    onHover={() => {
+                      if (!option.disabled) {
+                        setActiveIndex(index);
+                      }
+                    }}
                     onSelect={() => commitOption(option)}
                     trailing={
                       isSelected ? (

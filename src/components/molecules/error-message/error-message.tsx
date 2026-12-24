@@ -20,9 +20,10 @@ const ErrorMessageWrapper = styled(Flex)`
 export const ErrorMessage: React.FC<{
   message: string;
   className?: string;
-}> = ({ message, className }) => {
+  id?: string;
+}> = ({ message, className, id }) => {
   return (
-    <ErrorMessageWrapper align="center" className={className}>
+    <ErrorMessageWrapper align="center" className={className} id={id}>
       <IconMinor.CircleExclamation />
       <Body>{message}</Body>
     </ErrorMessageWrapper>

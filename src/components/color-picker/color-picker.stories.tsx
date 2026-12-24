@@ -10,22 +10,12 @@ const meta = {
     docs: {
       description: {
         component: `
-
-## How to use
-
-\`\`\`tsx
-import { ColorPicker } from "@almeidinha/mf-ui/color-picker";
-
-<ColorPicker
-  defaultValue="#2563EB"
-  aria-label="Chart color"
-  onChange={(color) => console.log(color)}
-/>
-\`\`\`
-
 A swatch opens a popover with the native color input, a hex field and presets.
 Values are normalized to uppercase hex; the hex field never commits an invalid
 value. Controlled (\`value\`) and uncontrolled (\`defaultValue\`) values are supported.
+When \`label\` is provided it is rendered above the swatch by default
+(\`labelPosition: "top"\`), or beside it with \`labelPosition: "side"\`;
+\`placement\` and \`offset\` are forwarded to the underlying popover.
 
         `,
       },
@@ -35,25 +25,48 @@ value. Controlled (\`value\`) and uncontrolled (\`defaultValue\`) values are sup
     defaultValue: "#0792D4",
     disabled: false,
     label: "Brand color",
+    labelPosition: "top",
+    placement: "bottom-start",
+    offset: 4,
   },
   argTypes: {
     onChange: { control: false },
     presets: { control: "object" },
     value: { control: false },
+    placement: {
+      description: "Preferred placement of the popover relative to the swatch.",
+      control: { type: "select" },
+      options: [
+        "bottom-start",
+        "bottom-end",
+        "top-start",
+        "top-end",
+        "right-start",
+        "left-start",
+        "top",
+        "bottom",
+        "left",
+        "right",
+      ],
+    },
+    offset: {
+      description: "Offset in pixels between the swatch and the popover.",
+      control: { type: "number" },
+    },
+    labelPosition: {
+      description:
+        "Sets whether the label is rendered above or beside the swatch.",
+      options: ["top", "side"],
+      control: { type: "radio" },
+      table: { defaultValue: { summary: "top" } },
+    },
+  },
+  render: function Render(args) {
+    return <ColorPicker {...args} />;
   },
 } satisfies Meta<ColorPickerProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {};
-
-export const CustomPresets: Story = {
-  args: {
-    presets: ["#0F172A", "#334155", "#64748B", "#94A3B8", "#E2E8F0", "#F8FAFC"],
-  },
-};
-
-export const Disabled: Story = {
-  args: { disabled: true },
-};
+export const Default = {} satisfies Story;

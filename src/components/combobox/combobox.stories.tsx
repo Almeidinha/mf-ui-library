@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Tag } from "components/tag";
+import { Box } from "components/layout";
 
 import { Combobox, ComboboxOption, ComboboxProps } from "./combobox";
 
@@ -16,11 +16,9 @@ const options: Fruit[] = [
   { value: "strawberry", label: "Strawberry" },
 ];
 
-const ComboboxDemo = (props: ComboboxProps<string>) => <Combobox {...props} />;
-
 const meta = {
   title: "Components/Combobox",
-  component: ComboboxDemo,
+  component: Combobox,
   parameters: {
     layout: "centered",
     docs: {
@@ -28,12 +26,11 @@ const meta = {
         component: `
 An input with a filtered list of options.
 
-\`\`\`tsx
-<Combobox label="Fruit" options={options} onChange={setValue} />
-\`\`\`
-
 Follows the ARIA combobox pattern with active-descendant highlighting. Use
-\`shouldFilter={false}\` with \`onInputChange\` for async search.
+\`shouldFilter={false}\` with \`onInputChange\` for async search. The menu
+animates in on open (in both inline and portal modes; disabled with
+\`prefers-reduced-motion\`), and \`errorText\` is rendered below the input
+when closed — it implies \`invalid\` and hides while the menu is open.
         `,
       },
     },
@@ -46,6 +43,9 @@ Follows the ARIA combobox pattern with active-descendant highlighting. Use
     invalid: false,
     loading: false,
     clearable: false,
+    emptyText: "No results",
+    errorText: "",
+    loadingText: "Loading...",
   },
   argTypes: {
     options: { control: false },
@@ -56,34 +56,30 @@ Follows the ARIA combobox pattern with active-descendant highlighting. Use
     defaultValue: { control: false },
     filter: { control: false },
     getOptionKey: { control: false },
+    emptyText: {
+      description: "Message rendered when there are no options to display.",
+      control: { type: "text" },
+    },
+    errorText: {
+      description:
+        "Validation message rendered below the input when closed. Implies the invalid state.",
+      control: { type: "text" },
+    },
+    loadingText: {
+      description: "Message rendered when the options are loading.",
+      control: { type: "text" },
+    },
+  },
+  render: function Render(args) {
+    return (
+      <Box style={{ width: "100%", minHeight: "320px" }}>
+        <Combobox {...args} />
+      </Box>
+    );
   },
 } satisfies Meta<ComboboxProps<string>>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: (args) => <ComboboxDemo {...args} />,
-};
-
-export const CustomOption: Story = {
-  render: (args) => (
-    <ComboboxDemo
-      {...args}
-      renderOption={(option) => (
-        <span
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-            width: "100%",
-          }}
-        >
-          {option.label}
-          <Tag>{String(option.value).slice(0, 3).toUpperCase()}</Tag>
-        </span>
-      )}
-    />
-  ),
-};
+export const Default = {} satisfies Story;

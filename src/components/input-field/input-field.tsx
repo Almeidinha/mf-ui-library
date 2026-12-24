@@ -1,3 +1,4 @@
+import { ErrorMessage } from "components/molecules/error-message";
 import { labelPositionType } from "components/select/types";
 import { Label } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
@@ -111,6 +112,8 @@ export type InputFieldSlots = {
 
 export interface IInputFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
+  /** Validation message rendered below the input. Implies `invalid`. */
+  errorText?: string;
   prefix?: string;
   suffix?: string;
   label?: string;
@@ -173,62 +176,79 @@ export const InputField = forwardRef<
     label,
     className,
     style,
+    errorText,
     labelPosition = labelPositionType.TOP,
     ...inputProps
   } = props;
 
   const generatedId = useId();
   const inputId = props.id ?? props.name ?? generatedId;
+  const hasErrorText = isDefined(errorText) && !isEmpty(errorText);
+  const resolvedInvalid = Boolean(props.invalid) || hasErrorText;
+  const errorId = `${inputId}-error`;
+  const describedBy =
+    [inputProps["aria-describedby"], hasErrorText ? errorId : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   const icon = getSlot(IconSlot, children);
   const controls = getSlot(ControlsSlot, children);
   const required = is(props.required) ? "*" : "";
 
   return (
-    <InputBorder
-      $invalid={props.invalid}
-      $disabled={props.disabled}
-      className={className}
-      style={style}
-    >
-      <InputFrame
-        label={label}
-        $labelPosition={labelPosition}
-        htmlFor={inputId}
+    <>
+      <InputBorder
+        $invalid={resolvedInvalid}
+        $disabled={props.disabled}
+        className={className}
+        style={style}
       >
-        <If is={label}>
-          <InputLabel $labelPosition={labelPosition} subtle muted>
-            {label}
-            {required}
-          </InputLabel>
+        <InputFrame
+          label={label}
+          $labelPosition={labelPosition}
+          htmlFor={inputId}
+        >
+          <If is={label}>
+            <InputLabel $labelPosition={labelPosition} subtle muted>
+              {label}
+              {required}
+            </InputLabel>
+          </If>
+          <InputLayout>
+            <If is={prefix}>
+              <PrefixFrame subtle muted>
+                {prefix}
+              </PrefixFrame>
+            </If>
+            <HTMLInput
+              ref={ref}
+              aria-required={props.required || undefined}
+              {...inputProps}
+              id={inputId}
+              aria-invalid={resolvedInvalid ? true : props["aria-invalid"]}
+              aria-describedby={describedBy}
+              aria-errormessage={
+                hasErrorText ? errorId : props["aria-errormessage"]
+              }
+            />
+            <If is={suffix}>
+              <SuffixFrame subtle muted>
+                {suffix}
+              </SuffixFrame>
+            </If>
+          </InputLayout>
+        </InputFrame>
+        <If is={icon}>
+          <ControlsFrame>{icon}</ControlsFrame>
         </If>
-        <InputLayout>
-          <If is={prefix}>
-            <PrefixFrame subtle muted>
-              {prefix}
-            </PrefixFrame>
-          </If>
-          <HTMLInput
-            ref={ref}
-            aria-invalid={props.invalid || undefined}
-            aria-required={props.required || undefined}
-            {...inputProps}
-            id={inputId}
-          />
-          <If is={suffix}>
-            <SuffixFrame subtle muted>
-              {suffix}
-            </SuffixFrame>
-          </If>
-        </InputLayout>
-      </InputFrame>
-      <If is={icon}>
-        <ControlsFrame>{icon}</ControlsFrame>
-      </If>
-      <If is={controls}>
-        <ControlsFrame>{controls}</ControlsFrame>
-      </If>
-    </InputBorder>
+        <If is={controls}>
+          <ControlsFrame>{controls}</ControlsFrame>
+        </If>
+      </InputBorder>
+      {hasErrorText ? (
+        <ErrorMessage id={errorId} message={errorText ?? ""} />
+      ) : null}
+    </>
   );
 });
 

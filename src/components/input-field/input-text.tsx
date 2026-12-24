@@ -11,6 +11,7 @@ interface IInputTextProps extends Omit<
   onChange?: (change: string) => void;
   label?: string;
   invalid?: boolean;
+  errorText?: string;
   prefix?: string;
   suffix?: string;
 }

@@ -24,6 +24,8 @@ import { InputField } from "@almeidinha/mf-ui";
 
 - `label`, `labelPosition` (`"top"` | `"side"`)
 - `invalid` - error styling and critical focus ring
+- `errorText` - validation message rendered below the input; implies
+  `invalid` and wires `aria-invalid`/`aria-describedby`/`aria-errormessage`
 - `prefix`, `suffix` - short text rendered inside the field
 - all standard input props (`type`, `placeholder`, `disabled`, `maxLength`, ...)
 
@@ -51,4 +53,4 @@ yourself.
 
 The label wraps the input, so it is associated implicitly. Error messages
 should be mirrored with an `aria-describedby` on the input when rendered
-outside the field.
+outside the field; the built-in `errorText` handles this wiring for you.

@@ -56,6 +56,15 @@ import { TextArea } from './index'
         defaultValue: { summary: "false" },
       },
     },
+    errorText: {
+      description:
+        "Validation message rendered below the text area. Implies the invalid state.",
+      control: { type: "text" },
+      table: {
+        category: "State",
+        defaultValue: { summary: "undefined" },
+      },
+    },
     value: {
       description: "Controlled value shown in the text area.",
       table: {

@@ -1,9 +1,10 @@
+import { ErrorMessage } from "components/molecules/error-message";
 import { Label } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
-import { isDefined } from "helpers/safe-navigation";
+import { isDefined, isEmpty } from "helpers/safe-navigation";
 import { forwardRef, TextareaHTMLAttributes, useId } from "react";
 import { styled } from "styled-components";
 
@@ -71,6 +72,8 @@ export type TextAreaProps = Omit<
 > & {
   label?: string;
   invalid?: boolean;
+  /** Validation message rendered below the text area. Implies `invalid`. */
+  errorText?: string;
   resize?: TextAreaResize;
   onChange?: (value: string) => void;
 };
@@ -81,6 +84,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
       id,
       label,
       invalid = false,
+      errorText,
       resize = "none",
       onChange,
       ...domProps
@@ -88,6 +92,13 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
     const generatedId = useId();
     const textAreaId = id ?? generatedId;
+    const hasErrorText = isDefined(errorText) && !isEmpty(errorText);
+    const resolvedInvalid = invalid || hasErrorText;
+    const errorId = `${textAreaId}-error`;
+    const describedBy =
+      [domProps["aria-describedby"], hasErrorText ? errorId : undefined]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
     return (
       <TextAreaContainer>
@@ -101,13 +112,20 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
           {...domProps}
           ref={ref}
           id={textAreaId}
-          $isInvalid={invalid}
+          $isInvalid={resolvedInvalid}
           $hasLabel={isDefined(label)}
           $resize={resize}
-          aria-invalid={invalid || undefined}
+          aria-invalid={resolvedInvalid ? true : domProps["aria-invalid"]}
+          aria-describedby={describedBy}
+          aria-errormessage={
+            hasErrorText ? errorId : domProps["aria-errormessage"]
+          }
           aria-label={!label ? domProps["aria-label"] : undefined}
           onChange={(e) => onChange?.(e.target.value)}
         />
+        {hasErrorText ? (
+          <ErrorMessage id={errorId} message={errorText ?? ""} />
+        ) : null}
       </TextAreaContainer>
     );
   },

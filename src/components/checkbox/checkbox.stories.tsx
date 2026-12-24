@@ -11,7 +11,7 @@ const meta = {
     docs: {
       description: {
         component: `
-A checkbox input with an optional error state.
+A checkbox input with an optional error state and error text.
 
 \`Checkbox\` and \`CheckboxV2\` are the same component: it supports \`defaultChecked\` and a three-state \`indeterminate\` cycle.
         `,
@@ -24,6 +24,7 @@ A checkbox input with an optional error state.
     indeterminate: false,
     checked: false,
     label: "I agree to the terms and conditions",
+    errorText: "",
   },
   argTypes: {
     checked: {
@@ -50,6 +51,17 @@ A checkbox input with an optional error state.
         category: "State",
         defaultValue: {
           summary: "false",
+        },
+      },
+    },
+    errorText: {
+      description:
+        "Validation message rendered below the checkbox. Implies the error style.",
+      control: "text",
+      table: {
+        category: "State",
+        defaultValue: {
+          summary: "undefined",
         },
       },
     },

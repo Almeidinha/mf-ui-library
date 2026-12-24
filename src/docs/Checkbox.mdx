@@ -31,6 +31,8 @@ import { Checkbox, CheckboxV2 } from "@almeidinha/mf-ui";
 - `checked`, `onChange`, `defaultChecked` (`CheckboxV2` only)
 - `indeterminate` - `Checkbox` cycles `false → true → undefined → false`
 - `error` - error styling
+- `errorText` - validation message rendered below the checkbox; implies
+  `error` and wires `aria-invalid`/`aria-describedby`/`aria-errormessage`
 - `disabled` and every native input attribute except `type`
 
 ## Guidelines

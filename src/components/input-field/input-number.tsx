@@ -14,6 +14,7 @@ interface IInputNumberProps extends Omit<
   label?: string;
   placeholder?: string;
   invalid?: boolean;
+  errorText?: string;
   prefix?: string;
   suffix?: string;
   required?: boolean;

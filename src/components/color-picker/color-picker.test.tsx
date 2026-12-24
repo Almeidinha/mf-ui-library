@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -12,6 +12,52 @@ describe("ColorPicker Tests", () => {
 
     expect(swatch).toBeInTheDocument();
     expect(swatch).toHaveStyle({ background: "#2563EB" });
+  });
+
+  it("renders the label visibly and opens from clicking it", async () => {
+    const user = userEvent.setup();
+    render(<ColorPicker label="Brand color" />);
+
+    expect(screen.getByText("Brand color")).toBeInTheDocument();
+    expect(screen.getByText("Brand color").parentElement).toHaveStyle({
+      flexDirection: "column",
+    });
+    expect(
+      screen.getByRole("button", { name: "Brand color" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByText("Brand color"));
+
+    expect(
+      await screen.findByRole("dialog", { name: "Color picker" }),
+    ).toBeInTheDocument();
+  });
+
+  it("places the label beside the swatch when labelPosition is side", () => {
+    render(<ColorPicker label="Brand color" labelPosition="side" />);
+
+    const label = screen.getByText("Brand color");
+    const swatch = screen.getByRole("button", { name: "Brand color" });
+
+    expect(label.parentElement).toHaveStyle({
+      flexDirection: "row",
+      alignItems: "center",
+    });
+    expect(label.nextElementSibling).toContainElement(swatch);
+  });
+
+  it("forwards placement and offset to the popover", async () => {
+    const user = userEvent.setup();
+    render(<ColorPicker placement="bottom-start" offset={40} />);
+
+    await user.click(screen.getByRole("button", { name: "Pick a color" }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Color picker",
+    });
+    await waitFor(() =>
+      expect(dialog.parentElement).toHaveStyle({ top: "40px" }),
+    );
   });
 
   it("opens a dialog with the hex input and presets", async () => {

@@ -42,6 +42,40 @@ describe("RadioButton Input Tests", () => {
     );
   });
 
+  it("renders errorText below and wires aria attributes", async () => {
+    const spyOnChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <RadioButton
+        onChange={spyOnChange}
+        label="Canada"
+        value="CA"
+        id="ca"
+        errorText="Select a country"
+      />,
+    );
+
+    const radio = screen.getByRole("radio");
+    const errorId = radio.getAttribute("aria-errormessage");
+
+    expect(screen.getByText("Select a country")).toBeInTheDocument();
+    expect(radio).toHaveAttribute("aria-invalid", "true");
+    expect(radio.getAttribute("aria-describedby")).toContain(errorId);
+    expect(document.getElementById(errorId ?? "")).toHaveTextContent(
+      "Select a country",
+    );
+
+    await user.click(radio);
+    expect(spyOnChange).toHaveBeenCalled();
+  });
+
+  it("exposes aria-invalid for the error boolean without a message", () => {
+    render(<RadioButton label="Canada" value="CA" id="ca" error />);
+
+    expect(screen.getByRole("radio")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("radio")).not.toHaveAttribute("aria-errormessage");
+  });
+
   it("should not handle event after click if radio button has disabled", async () => {
     const spyOnChange = vi.fn();
     const user = userEvent.setup();

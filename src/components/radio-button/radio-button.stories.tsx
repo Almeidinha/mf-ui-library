@@ -31,6 +31,23 @@ A single radio input. Give a group of radios the same \`name\`, or use
       },
       description: "Visible label rendered next to the radio button.",
     },
+    error: {
+      description: "Applies error styling to the radio control.",
+      control: "boolean",
+      table: {
+        category: "State",
+        defaultValue: { summary: "false" },
+      },
+    },
+    errorText: {
+      description:
+        "Validation message rendered below the radio. Implies the error styling.",
+      control: "text",
+      table: {
+        category: "State",
+        defaultValue: { summary: "undefined" },
+      },
+    },
     checked: {
       description: "Controlled checked state for the radio button.",
       table: {

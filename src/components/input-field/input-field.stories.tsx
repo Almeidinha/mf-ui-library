@@ -28,8 +28,9 @@ const meta = {
         component: `
 An Input Field lets users enter text or numbers. It mirrors the native HTML
 input API, so it accepts the usual input props, and adds styling helpers:
-\`prefix\`, \`suffix\`, an inner label (\`labelPosition: top | side\`) and an
-\`invalid\` state.
+\`prefix\`, \`suffix\`, an inner label (\`labelPosition: top | side\`), an
+\`invalid\` state and an \`errorText\` validation message rendered below the
+input (which implies \`invalid\`).
 
 The module also exports simpler value-based inputs (\`InputText\`, \`InputNumber\`)
 and slots: \`InputField.Icon\`, \`InputField.Controls\` and \`InputField.Label\`
@@ -53,6 +54,15 @@ and slots: \`InputField.Icon\`, \`InputField.Controls\` and \`InputField.Label\`
       table: {
         category: "State",
         defaultValue: { summary: "false" },
+      },
+    },
+    errorText: {
+      description:
+        "Validation message rendered below the input. Implies the invalid state.",
+      control: { type: "text" },
+      table: {
+        category: "State",
+        defaultValue: { summary: "undefined" },
       },
     },
     disabled: {

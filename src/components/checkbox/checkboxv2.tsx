@@ -1,7 +1,8 @@
+import { ErrorMessage } from "components/molecules/error-message";
 import { Gap } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { useMergedRefs } from "hooks";
-import React, { forwardRef, ReactNode, useRef } from "react";
+import React, { forwardRef, ReactNode, useId, useRef } from "react";
 import { styled } from "styled-components";
 
 import { useCheckboxIndeterminate } from "./checkbox.shared";
@@ -13,6 +14,8 @@ export type CheckboxProps<T extends boolean = false> = Omit<
   "type" | "checked" | "defaultChecked" | "onChange"
 > & {
   error?: boolean;
+  /** Validation message rendered below the checkbox. Implies `error`. */
+  errorText?: string;
   indeterminate?: T;
   checked?: CheckedState<T>;
   defaultChecked?: CheckedState<T>;
@@ -46,12 +49,23 @@ const LabelText = styled.span`
   user-select: none;
 `;
 
+const ErrorWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${Gap.xxs};
+  width: fit-content;
+  max-width: 100%;
+`;
+
 const CheckboxImpl = <T extends boolean = false>(
   props: CheckboxProps<T>,
   forwardedRef: React.Ref<HTMLInputElement>,
 ) => {
   const {
+    id,
     error,
+    errorText,
     indeterminate,
     checked: controlledChecked,
     defaultChecked,
@@ -61,6 +75,15 @@ const CheckboxImpl = <T extends boolean = false>(
     labelPosition = "end",
     ...rest
   } = props;
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const hasErrorText = errorText !== undefined && errorText !== "";
+  const resolvedError = Boolean(error) || hasErrorText;
+  const errorId = `${inputId}-error`;
+  const describedBy =
+    [rest["aria-describedby"], hasErrorText ? errorId : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const internalRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(internalRef, forwardedRef);
   const isThreeState = indeterminate === true;
@@ -83,6 +106,7 @@ const CheckboxImpl = <T extends boolean = false>(
     <StyledCheckbox
       {...rest}
       ref={mergedRef}
+      id={inputId}
       type="checkbox"
       checked={checked === true}
       disabled={disabled}
@@ -93,21 +117,34 @@ const CheckboxImpl = <T extends boolean = false>(
             ? "true"
             : "false"
       }
-      $error={error}
+      aria-invalid={resolvedError ? true : rest["aria-invalid"]}
+      aria-describedby={describedBy}
+      aria-errormessage={hasErrorText ? errorId : rest["aria-errormessage"]}
+      $error={resolvedError}
       onChange={toggle}
     />
   );
 
-  if (label === undefined) {
-    return input;
+  const control =
+    label === undefined ? (
+      input
+    ) : (
+      <LabelRoot $disabled={disabled}>
+        {labelPosition === "start" ? <LabelText>{label}</LabelText> : null}
+        {input}
+        {labelPosition === "end" ? <LabelText>{label}</LabelText> : null}
+      </LabelRoot>
+    );
+
+  if (!hasErrorText) {
+    return control;
   }
 
   return (
-    <LabelRoot $disabled={disabled}>
-      {labelPosition === "start" ? <LabelText>{label}</LabelText> : null}
-      {input}
-      {labelPosition === "end" ? <LabelText>{label}</LabelText> : null}
-    </LabelRoot>
+    <ErrorWrapper>
+      {control}
+      <ErrorMessage id={errorId} message={errorText ?? ""} />
+    </ErrorWrapper>
   );
 };
 

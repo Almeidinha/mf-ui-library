@@ -13,16 +13,6 @@ const meta = {
         component: `
 A radio list for choosing a single option.
 
-\`\`\`tsx
-import { ChoiceList } from "@almeidinha/mf-ui";
-
-<ChoiceList
-  options={[{ id: "1", label: "Monthly", value: "monthly" }]}
-  selected={selected}
-  onChange={setSelected}
-/>
-\`\`\`
-
 Options accept the RadioButton props, and \`name\` groups multiple instances so
 they don't affect each other. See the controls below.
         `,
@@ -73,12 +63,6 @@ they don't affect each other. See the controls below.
       },
     },
   },
-} satisfies Meta<typeof ChoiceList>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {
   render: function Render(args) {
     const [{ selected }, updateArgs] = useArgs<IOptionGroup>();
     return (
@@ -89,8 +73,9 @@ export const Primary: Story = {
       />
     );
   },
-  argTypes: {
-    className: { control: false, table: { disable: true } },
-    onChange: { control: false, table: { disable: true } },
-  },
-};
+} satisfies Meta<typeof ChoiceList>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
