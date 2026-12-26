@@ -1,6 +1,6 @@
 {
   "name": "@almeidinha/mf-ui",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "React design system and UI component library for data-heavy BI interfaces.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
