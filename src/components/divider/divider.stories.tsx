@@ -1,3 +1,4 @@
+import { Gap } from "@foundations";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
 
@@ -68,23 +69,28 @@ import { Divider } from './index'
       },
     },
   },
+  render: function Render(args) {
+    if (args.direction === "vertical") {
+      return (
+        <Flex
+          align="center"
+          gap={Gap.m}
+          style={{
+            height: 120,
+          }}
+        >
+          <span>Left</span>
+          <Divider {...args} />
+          <span>Right</span>
+        </Flex>
+      );
+    }
+
+    return <Divider {...args} />;
+  },
 } satisfies Meta<DividerProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: function Render(args) {
-    return (
-      <Flex
-        style={
-          args.direction === "vertical"
-            ? { height: 120, alignItems: "stretch" }
-            : { width: "100%" }
-        }
-      >
-        <Divider {...args} />
-      </Flex>
-    );
-  },
-};
+export const Default = {} satisfies Story;

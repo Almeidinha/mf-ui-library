@@ -51,6 +51,8 @@ type UseDataTablePinnedStylesArgs<T extends Record<string, unknown>> = {
   };
   checkboxSelection: boolean;
   borderColor: string;
+  /** User-resized column widths; sticky offsets must follow actual widths. */
+  resizedWidths?: Record<string, number>;
 };
 
 type UseDataTablePinnedStylesResult = {
@@ -71,6 +73,7 @@ export function useDataTablePinnedStyles<T extends Record<string, unknown>>({
   pinnedColumns,
   checkboxSelection,
   borderColor,
+  resizedWidths,
 }: UseDataTablePinnedStylesArgs<T>): UseDataTablePinnedStylesResult {
   const leftPinnedSet = React.useMemo(
     () => new Set(pinnedColumns.left),
@@ -110,13 +113,14 @@ export function useDataTablePinnedStyles<T extends Record<string, unknown>>({
     const map: Record<string, number> = {};
 
     visibleColumns.forEach((column) => {
-      map[getColumnId(column)] = getColumnEstimatedWidth(
-        getResolvedColumnWidth(column),
-      );
+      const field = getColumnId(column);
+      map[field] =
+        resizedWidths?.[field] ??
+        getColumnEstimatedWidth(getResolvedColumnWidth(column));
     });
 
     return map;
-  }, [visibleColumns]);
+  }, [resizedWidths, visibleColumns]);
 
   const leftOffsets = React.useMemo(
     () =>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -36,6 +36,56 @@ describe("DateRangePicker", () => {
     );
 
     expect(screen.getByRole("combobox")).toHaveValue("01/01/2024 - 31/01/2024");
+  });
+
+  it("opens the calendar dialog on calendar icon click", async () => {
+    const user = userEvent.setup();
+    render(<DateRangePicker label="Period" />);
+
+    expect(
+      screen.queryByRole("dialog", { name: "Period" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Choose date range" }));
+
+    expect(screen.getByRole("dialog", { name: "Period" })).toBeInTheDocument();
+  });
+
+  it("renders the calendar in a portal when disablePortal is false", () => {
+    render(
+      <DateRangePicker label="Period" defaultOpen disablePortal={false} />,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Period" });
+    // AnchoredLayer portal wrapper is a direct child of <body>.
+    expect(dialog.parentElement?.parentElement).toBe(document.body);
+  });
+
+  it("closes on outside click by default", () => {
+    render(<DateRangePicker label="Period" defaultOpen />);
+
+    const dialog = screen.getByRole("dialog", { name: "Period" });
+    fireEvent.mouseDown(dialog);
+    expect(screen.getByRole("dialog", { name: "Period" })).toBeInTheDocument();
+
+    fireEvent.mouseDown(document.body);
+    expect(
+      screen.queryByRole("dialog", { name: "Period" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("stays open on outside click when closeOnOutsideClick is false", () => {
+    render(
+      <DateRangePicker
+        label="Period"
+        defaultOpen
+        closeOnOutsideClick={false}
+      />,
+    );
+
+    fireEvent.mouseDown(document.body);
+
+    expect(screen.getByRole("dialog", { name: "Period" })).toBeInTheDocument();
   });
 
   it("opens the calendar dialog on click", async () => {

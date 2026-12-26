@@ -9,7 +9,19 @@ import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { Calendar } from "react-multi-date-picker";
-import { styled } from "styled-components";
+import { keyframes, styled } from "styled-components";
+
+/** Enter animation for calendar popovers (opacity + slight slide). */
+export const calendarIn = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
 
 /**
  * For a reasonable description of the class names etc,

@@ -175,6 +175,15 @@ export function DataGrid<T extends Record<string, unknown>>(
   const totalColumnCount = visibleColumns.length + (checkboxSelection ? 1 : 0);
 
   const {
+    columnWidths: resizedColumnWidths,
+    startResize,
+    resetColumnWidth,
+  } = useDataGridColumnResize({
+    enabled: resizableColumns,
+    onColumnResize,
+  });
+
+  const {
     checkboxColumnWidth,
     leftPinnedSet,
     rightPinnedSet,
@@ -190,15 +199,7 @@ export function DataGrid<T extends Record<string, unknown>>(
     pinnedColumns,
     checkboxSelection,
     borderColor: Borders.Default.Default,
-  });
-
-  const {
-    columnWidths: resizedColumnWidths,
-    startResize,
-    resetColumnWidth,
-  } = useDataGridColumnResize({
-    enabled: resizableColumns,
-    onColumnResize,
+    resizedWidths: resizedColumnWidths,
   });
 
   const getResizeStartWidth = useCallback(
@@ -344,9 +345,11 @@ export function DataGrid<T extends Record<string, unknown>>(
   const gridWidth = isResponsive
     ? "100%"
     : toCssSize(tableWidth, "max-content");
-  const gridMinWidth = isResponsive
-    ? toCssSize(minTableWidth, "100%")
-    : toCssSize(minTableWidth, `${computedColumnWidth}px`);
+  // The surface must span the full column width even in responsive mode:
+  // sticky pinned cells are constrained to their row's box, so a surface
+  // sized only to the container (100%) makes pinned columns stop sticking
+  // and slide away once scroll passes the row's right edge.
+  const gridMinWidth = toCssSize(minTableWidth, `${computedColumnWidth}px`);
 
   const getGroupHeaderStickyStyle = useCallback(
     (leafColumns: RenderedColumn<T>[]) => {

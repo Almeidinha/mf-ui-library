@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flex } from "components/layout";
+import { Box, Flex } from "components/layout";
 import { Button } from "components/molecules";
 import { BodyLarge } from "components/typography";
 import { Gap } from "foundation/spacing";
@@ -38,6 +38,8 @@ const meta = {
       console.log("DatePicker is now", isOpen ? "open" : "closed"),
     isOpen: false,
     defaultOpen: undefined,
+    closeOnOutsideClick: true,
+    disablePortal: true,
     format: "DD/MM/YYYY",
     min: undefined,
     max: undefined,
@@ -62,6 +64,24 @@ const meta = {
       table: {
         category: "Content",
         defaultValue: { summary: "Select a date" },
+      },
+    },
+    disablePortal: {
+      description:
+        "Render the calendar inline under the input (true, default) or in a portal anchored to the input (false).",
+      control: "boolean",
+      table: {
+        category: "Layout",
+        defaultValue: { summary: "true" },
+      },
+    },
+    closeOnOutsideClick: {
+      description:
+        "Close the calendar when the user clicks outside the input and calendar.",
+      control: "boolean",
+      table: {
+        category: "Behavior",
+        defaultValue: { summary: "true" },
       },
     },
     onChange: {
@@ -118,17 +138,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof DatePicker>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Docs: Story = {
   render: function Render(args) {
     const [{ value, isOpen }, updateArgs] = useArgs<DatePickerArgs>();
-
     return (
-      <Flex style={{ height: 300 }}>
+      <Box style={{ height: 300 }}>
         <DatePicker
           {...args}
           onChange={(date) => updateArgs({ value: date, isOpen: false })}
@@ -136,13 +149,15 @@ export const Docs: Story = {
           value={value}
           isOpen={isOpen}
         />
-      </Flex>
+      </Box>
     );
   },
-  args: {
-    isOpen: true,
-  },
-};
+} satisfies Meta<typeof DatePicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
 
 export const UTCDatePicker: Story = {
   render: function Render(args) {

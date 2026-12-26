@@ -46,6 +46,14 @@ export const Divider: FC<DividerProps> = ({
   width,
   height,
 }) => {
+  // toCssSize() falls back to "auto", which as an inline style would
+  // override the direction defaults from the stylesheet (full width / 1px
+  // height horizontal, 1px width vertical). Only set explicit sizes.
+  const resolvedWidth =
+    width !== undefined && width !== "" ? toCssSize(width) : undefined;
+  const resolvedHeight =
+    height !== undefined && height !== "" ? toCssSize(height) : undefined;
+
   return (
     <DividerLine
       role="separator"
@@ -53,8 +61,8 @@ export const Divider: FC<DividerProps> = ({
       className={className}
       $color={getColor(muted)}
       $direction={direction}
-      $width={toCssSize(width) || undefined}
-      $height={toCssSize(height) || undefined}
+      $width={resolvedWidth}
+      $height={resolvedHeight}
       data-testid="divider-test"
     />
   );

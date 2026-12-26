@@ -878,6 +878,17 @@ const meta = {
       },
     },
   },
+  render: function Render(args) {
+    return (
+      <DataTable
+        {...args}
+        key={args.layoutMode === "responsive" ? "responsive" : "fixed"}
+        rows={personRows}
+        columns={columns}
+        rowKey="id"
+      />
+    );
+  },
 } satisfies Meta<typeof DataTable<PersonRow>>;
 
 export default meta;
@@ -885,27 +896,7 @@ type Story<T extends Record<string, unknown> = PersonRow> = StoryObj<
   typeof DataTable<T>
 >;
 
-export const Primary: Story = {
-  args: {
-    mode: "inline",
-    showBackdrop: true,
-    maxTableHeight: "500px",
-  },
-
-  render: (args) => {
-    return (
-      <Flex>
-        <DataTable
-          {...args}
-          key={args.layoutMode === "responsive" ? "responsive" : "fixed"}
-          rows={personRows}
-          columns={columns}
-          rowKey="id"
-        />
-      </Flex>
-    );
-  },
-};
+export const Default = {} satisfies Story;
 
 export const CellSpans: Story<SpanStoryRow> = {
   args: {

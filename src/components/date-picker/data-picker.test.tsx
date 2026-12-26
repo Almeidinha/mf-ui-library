@@ -1,5 +1,5 @@
 import { isNil } from "@helpers";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, vi } from "vitest";
 
@@ -42,6 +42,70 @@ describe("DatePicker", () => {
       await userEvent.click(screen.getByRole("combobox"));
       expect(
         screen.getByRole("dialog", { name: /choose date/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("clicking the calendar icon opens the Calendar", async () => {
+      const user = userEvent.setup();
+      render(<DatePicker label="Appointment date" />);
+
+      expect(
+        screen.queryByRole("dialog", { name: /appointment date/i }),
+      ).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole("button", { name: "Choose date" }));
+
+      expect(
+        screen.getByRole("dialog", { name: /appointment date/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("renders the calendar in a portal when disablePortal is false", () => {
+      render(
+        <DatePicker
+          label="Appointment date"
+          defaultOpen
+          disablePortal={false}
+        />,
+      );
+
+      const dialog = screen.getByRole("dialog", {
+        name: /appointment date/i,
+      });
+      // AnchoredLayer portal wrapper is a direct child of <body>.
+      expect(dialog.parentElement?.parentElement).toBe(document.body);
+    });
+
+    it("closes on outside click by default", () => {
+      render(<DatePicker label="Appointment date" defaultOpen />);
+
+      const dialog = screen.getByRole("dialog", {
+        name: /appointment date/i,
+      });
+      fireEvent.mouseDown(dialog);
+      expect(
+        screen.getByRole("dialog", { name: /appointment date/i }),
+      ).toBeInTheDocument();
+
+      fireEvent.mouseDown(document.body);
+      expect(
+        screen.queryByRole("dialog", { name: /appointment date/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("stays open on outside click when closeOnOutsideClick is false", () => {
+      render(
+        <DatePicker
+          label="Appointment date"
+          defaultOpen
+          closeOnOutsideClick={false}
+        />,
+      );
+
+      fireEvent.mouseDown(document.body);
+
+      expect(
+        screen.getByRole("dialog", { name: /appointment date/i }),
       ).toBeInTheDocument();
     });
 

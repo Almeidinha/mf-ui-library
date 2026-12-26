@@ -83,14 +83,13 @@ import { Avatar } from './index'
       },
     },
   },
+  render: function Render(args) {
+    const sizeProp = { [args.size]: true } as const;
+    return <Avatar {...args} {...sizeProp} />;
+  },
 } satisfies Meta<AvatarStoryArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
-  render: ({ ...args }) => {
-    const sizeProp = { [args.size]: true } as const;
-    return <Avatar {...args} {...sizeProp} />;
-  },
-};
+export const Default = {} satisfies Story;

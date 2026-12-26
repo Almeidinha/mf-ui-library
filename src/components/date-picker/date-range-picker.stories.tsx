@@ -14,11 +14,15 @@ function DateRangePickerDemo({
   numberOfMonths,
   initialRange = {},
   presets,
+  disablePortal,
+  closeOnOutsideClick,
 }: {
   label?: string;
   numberOfMonths?: number;
   initialRange?: DateRange;
   presets?: DateRangePreset[];
+  disablePortal?: boolean;
+  closeOnOutsideClick?: boolean;
 }) {
   const [range, setRange] = useState<DateRange>(initialRange);
 
@@ -30,6 +34,8 @@ function DateRangePickerDemo({
         value={range}
         onChange={setRange}
         presets={presets}
+        disablePortal={disablePortal}
+        closeOnOutsideClick={closeOnOutsideClick}
       />
       <pre style={{ margin: 0 }}>{JSON.stringify(range, null, 2)}</pre>
     </CardFrame>
@@ -45,14 +51,28 @@ const meta = {
     numberOfMonths: 2,
     initialRange: {},
     presets: undefined,
+    disablePortal: true,
+    closeOnOutsideClick: true,
   },
   argTypes: {
     presets: { control: "object" },
+    disablePortal: {
+      description:
+        "Render the calendar inline under the input (true, default) or in a portal anchored to the input (false).",
+      control: "boolean",
+    },
+    closeOnOutsideClick: {
+      description:
+        "Close the calendar when the user clicks outside the input and calendar.",
+      control: "boolean",
+    },
+  },
+  render: function Render(args) {
+    return <DateRangePicker {...args} />;
   },
 } satisfies Meta<typeof DateRangePickerDemo>;
 
 export default meta;
-
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};

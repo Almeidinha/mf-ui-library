@@ -1,4 +1,5 @@
 import { Actions } from "foundation/colors";
+import { Motion } from "foundation/motion";
 import { Margin } from "foundation/spacing";
 import { FC, PropsWithChildren } from "helpers/generic-types";
 import { If, Nothing } from "helpers/nothing";
@@ -12,22 +13,43 @@ import {
   toArray,
 } from "helpers/safe-navigation";
 import { applyProps, getOtherChildren, getSlot, Slot } from "helpers/slots";
-import { useControllableState } from "hooks";
+import { useControllableState, useMergedRefs, useOnClickOutside } from "hooks";
 import React, { InputHTMLAttributes } from "react";
 import { styled } from "styled-components";
 
 import { IconMinor } from "../../icon";
 import { InputField as InputFieldBase } from "../../input-field";
+import { AnchoredLayer } from "../../overlay/anchored-layer";
 import { DirectionalIcon } from "../../shared-styled-components";
-import { CustomCalendar } from "../components";
+import { calendarIn, CustomCalendar } from "../components";
 import { DateObject, type DateObjectInstance } from "../datePickerVendor";
 
 const InputDatePicker = styled.div`
   position: relative;
 `;
 
-const Calendar = styled(CustomCalendar)`
-  position: absolute;
+const Calendar = styled(CustomCalendar)<{ $inline?: boolean }>`
+  position: ${({ $inline }) => ($inline ? "absolute" : "static")};
+  animation: ${calendarIn} ${Motion.duration.fast} ${Motion.easing.emphasized};
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+/**
+ * Clickable calendar icon inside the input. `tabIndex={-1}` keeps the input
+ * as the single tab stop; mousedown is prevented so focus stays in the input.
+ */
+export const CalendarIconButton = styled.button.attrs({ type: "button" })`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 `;
 
 const InputField = styled(InputFieldBase)<{ $disabled: boolean }>`
@@ -83,6 +105,14 @@ export type IDatePickerProps<T> = PropsWithChildren &
 
     isOpen?: boolean;
     defaultOpen?: boolean;
+    /** Close when the user clicks outside the input/calendar. Defaults to true. */
+    closeOnOutsideClick?: boolean;
+    /**
+     * Render the calendar inline (absolute under the input, default) or in
+     * a portal anchored to the input when `false`. Portal mode escapes
+     * overflow clipping from ancestors.
+     */
+    disablePortal?: boolean;
 
     label?: string;
     format?: string | DateFormatter<T>;
@@ -113,6 +143,8 @@ export function datePickerFactory<T>({
     isAvailable = () => true,
     isOpen,
     defaultOpen,
+    closeOnOutsideClick = true,
+    disablePortal,
     format,
     children,
     min,
@@ -134,6 +166,37 @@ export function datePickerFactory<T>({
       defaultValue: defaultOpen ?? false,
       onChange: onOpenChange,
     });
+
+    const anchorRef = React.useRef<HTMLDivElement>(null);
+    const panelRef = React.useRef<HTMLDivElement>(null);
+
+    const toggleOpen = () => {
+      if (!disabled) {
+        setOpen(!open);
+      }
+    };
+
+    const clickOutsideRef = useOnClickOutside(
+      React.useCallback(
+        (event: Event) => {
+          if (!open || !closeOnOutsideClick) {
+            return;
+          }
+
+          const target = event.target as Node | null;
+
+          // In portal mode the panel lives outside the wrapper in the DOM.
+          if (panelRef.current?.contains(target)) {
+            return;
+          }
+
+          setOpen(false);
+        },
+        [open, closeOnOutsideClick, setOpen],
+      ),
+    );
+
+    const wrapperRef = useMergedRefs(anchorRef, clickOutsideRef);
 
     function hasValue(date: T | undefined): date is T {
       return !isNil(date) && !empty(date);
@@ -188,7 +251,7 @@ export function datePickerFactory<T>({
         : DEFAULT_DATE_FORMAT;
 
     return (
-      <InputDatePicker>
+      <InputDatePicker ref={wrapperRef}>
         {isDefined(controls) ? (
           renderedControl
         ) : (
@@ -202,41 +265,60 @@ export function datePickerFactory<T>({
             readOnly={hasValue(value)}
             value={displayValue}
             onChange={() => undefined}
-            onClick={() => setOpen(!open)}
+            onClick={toggleOpen}
             label={label}
             disabled={disabled}
             $disabled={Boolean(disabled)}
           >
             <InputField.Icon>
-              <IconMinor.Calendar />
+              <CalendarIconButton
+                tabIndex={-1}
+                disabled={disabled}
+                aria-label="Choose date"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={toggleOpen}
+              >
+                <IconMinor.Calendar />
+              </CalendarIconButton>
             </InputField.Icon>
           </InputField>
         )}
         <If is={open}>
-          <div
-            role="dialog"
-            id={calendarId}
-            aria-label={label ?? "Choose date"}
+          <AnchoredLayer
+            open
+            disablePortal={disablePortal}
+            anchorRef={anchorRef}
+            placement="bottom-start"
+            offset={4}
+            matchAnchorWidth={false}
           >
-            <Calendar
-              readOnly={isDefined(value) && isNil(onChangeProp)}
-              renderButton={renderArrows}
-              mapDays={(day) => ({
-                disabled: !isAvailable({
-                  date: fromDate(day.date.toDate()),
-                  isSameDate: (a, b) =>
-                    day.isSameDate(toDateObject(a), toDateObject(b)),
-                }),
-              })}
-              value={hasValue(value) ? toDateObject(value) : undefined}
-              minDate={isDefined(min) ? toDate(min) : undefined}
-              maxDate={isDefined(max) ? toDate(max) : undefined}
-              onChange={handleChange}
-              numberOfMonths={1}
+            <div
+              ref={panelRef}
+              role="dialog"
+              id={calendarId}
+              aria-label={label ?? "Choose date"}
             >
-              {calendarChildren}
-            </Calendar>
-          </div>
+              <Calendar
+                $inline={disablePortal !== false}
+                readOnly={isDefined(value) && isNil(onChangeProp)}
+                renderButton={renderArrows}
+                mapDays={(day) => ({
+                  disabled: !isAvailable({
+                    date: fromDate(day.date.toDate()),
+                    isSameDate: (a, b) =>
+                      day.isSameDate(toDateObject(a), toDateObject(b)),
+                  }),
+                })}
+                value={hasValue(value) ? toDateObject(value) : undefined}
+                minDate={isDefined(min) ? toDate(min) : undefined}
+                maxDate={isDefined(max) ? toDate(max) : undefined}
+                onChange={handleChange}
+                numberOfMonths={1}
+              >
+                {calendarChildren}
+              </Calendar>
+            </div>
+          </AnchoredLayer>
         </If>
       </InputDatePicker>
     );
