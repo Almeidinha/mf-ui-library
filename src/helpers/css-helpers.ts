@@ -20,7 +20,11 @@ export function toCssSize(
   }
 
   if (typeof value === "string") {
-    return value;
+    const trimmed = value.trim();
+
+    // Bare numeric strings (e.g. from Storybook text controls) are not
+    // valid CSS lengths without a unit; treat them as pixel values.
+    return /^\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : value;
   }
 
   if (typeof fallback === "number") {

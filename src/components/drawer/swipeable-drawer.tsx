@@ -246,7 +246,7 @@ export function SwipeableDrawer({
     onChange: onOpenChange,
   });
 
-  const miniActive = shouldUseMini(variant, mini);
+  const miniActive = shouldUseMini(mini);
   const sizeCss = toCssSize(size, DEFAULT_SIZE);
   const miniSizeCss = toCssSize(miniSize, DEFAULT_MINI_SIZE);
   const mountNode = resolveContainer(containerRef);

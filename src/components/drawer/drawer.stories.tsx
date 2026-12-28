@@ -27,7 +27,10 @@ const MENU_DIRECTION_MAP: Record<DrawerAnchor, string> = {
 const StoryFrame = styled(Flex)<{ $anchor: DrawerProps["anchor"] }>`
   flex-direction: ${({ $anchor }) =>
     $anchor ? FLEX_DIRECTION_MAP[$anchor] : "row"};
-  height: 100%;
+  /* Definite height: persistent drawers animate height against this
+     frame; with an auto height the frame grows with the drawer and a
+     bottom drawer appears to slide down instead of up. */
+  height: 420px;
   position: relative;
   border: 1px dashed rgba(15, 23, 42, 0.2);
   width: 100%;
@@ -58,6 +61,10 @@ const MainPanel = styled.div`
   align-content: start;
   gap: 12px;
   padding: 24px;
+  /* Fill the space left by the drawer instead of sizing to content,
+     which left an uncovered strip of frame background on the right. */
+  flex: 1;
+  min-width: 0;
   background: #f8fafc;
 `;
 
@@ -202,7 +209,7 @@ stay in the layout. Swipeable drawers add touch gestures.
     size: {
       description:
         "Drawer size. Width for left or right anchors, height for top or bottom.",
-      control: "text",
+      control: "number",
       table: {
         category: "Layout",
         defaultValue: { summary: "280" },
@@ -210,14 +217,15 @@ stay in the layout. Swipeable drawers add touch gestures.
     },
     mini: {
       description:
-        "Enables mini rail mode for persistent left or right drawers when closed.",
+        "Enables mini rail mode: when closed, a miniSize rail stays visible (in-flow for persistent, overlaid strip for temporary).",
       table: {
         category: "Layout",
         defaultValue: { summary: "false" },
       },
     },
     miniSize: {
-      description: "Visible rail size used by persistent mini drawers.",
+      description:
+        "Visible rail size used by mini drawers when closed. 0 hides the drawer entirely.",
       table: {
         category: "Layout",
         defaultValue: { summary: "64" },
@@ -301,12 +309,6 @@ stay in the layout. Swipeable drawers add touch gestures.
       },
     },
   },
-} satisfies Meta<typeof Drawer>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {
   render: function Render(args) {
     const [{ open, anchor }, updateArgs] = useArgs<DrawerProps>();
 
@@ -351,7 +353,12 @@ export const Primary: Story = {
       </StoryFrame>
     );
   },
-};
+} satisfies Meta<typeof Drawer>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
 
 export const PersistentMini: Story = {
   args: {

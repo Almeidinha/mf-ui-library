@@ -29,8 +29,8 @@ export const resolveContainer = (
   return containerRef?.current ?? document.body;
 };
 
-export function shouldUseMini(variant: DrawerVariant, mini: boolean) {
-  return variant === "persistent" && mini;
+export function shouldUseMini(mini: boolean) {
+  return mini;
 }
 
 const CLOSED_TRANSFORM: Record<DrawerAnchor, (miniOffset?: string) => string> =
@@ -39,8 +39,10 @@ const CLOSED_TRANSFORM: Record<DrawerAnchor, (miniOffset?: string) => string> =
       `translate3d(calc(-100% + ${miniOffset}), 0, 0)`,
     right: (miniOffset = "0px") =>
       `translate3d(calc(100% - ${miniOffset}), 0, 0)`,
-    top: () => "translate3d(0, -100%, 0)",
-    bottom: () => "translate3d(0, 100%, 0)",
+    top: (miniOffset = "0px") =>
+      `translate3d(0, calc(-100% + ${miniOffset}), 0)`,
+    bottom: (miniOffset = "0px") =>
+      `translate3d(0, calc(100% - ${miniOffset}), 0)`,
   };
 
 const PERSISTENT_CLOSED_TRANSFORM: Record<
@@ -166,8 +168,18 @@ const Surface = styled.div<{
   border-right-width: ${({ $anchor }) => ($anchor === "left" ? "1px" : "0")};
   overflow: auto;
   pointer-events: auto;
-  will-change: transform;
-  transition: transform ${({ $duration }) => $duration}ms ease;
+  /* Layer promotion only where transform actually animates: temporary
+     drawers and active swipe drags. Persistent surfaces stay mounted for
+     the app's lifetime and shouldn't pay for a permanent layer. */
+  ${({ $temporary, $dragOffset }) =>
+    ($temporary || ($dragOffset ?? 0) !== 0) &&
+    css`
+      will-change: transform;
+    `}
+  transition:
+    transform ${({ $duration }) => $duration}ms ease,
+    width ${({ $duration }) => $duration}ms ease,
+    height ${({ $duration }) => $duration}ms ease;
   outline: none;
   min-width: 0;
   min-height: 0;
@@ -186,6 +198,9 @@ const Surface = styled.div<{
     `}
 
   ${({ $anchor, $size, $temporary, $miniActive, $miniSize, $open }) => {
+    // Persistent surfaces size with the Root (mini size when collapsed);
+    // the width/height transitions below keep them in sync so the panel
+    // visibly slides for every anchor instead of snapping to mini size.
     const closedSize = $miniActive ? $miniSize : "0px";
     const currentSize = $open ? $size : closedSize;
     const currentHeight = $open ? $size : $miniSize;
@@ -425,6 +440,10 @@ export function DrawerSurfaceComponent({
   children,
 }: DrawerSurfaceProps) {
   const temporaryRole = open ? "dialog" : undefined;
+  // A closed mini drawer leaves a visible, interactive rail strip; only a
+  // fully hidden closed temporary drawer is inert/aria-hidden.
+  const hasMiniStrip = miniCollapsed && parseFloat(miniSizeCss) > 0;
+  const hiddenTemporary = temporary && !open && !hasMiniStrip;
 
   // A closed temporary drawer stays mounted but is aria-hidden; `inert`
   // removes its focusable children from the tab order and the a11y tree.
@@ -435,7 +454,7 @@ export function DrawerSurfaceComponent({
       return;
     }
 
-    if (temporary && !open) {
+    if (hiddenTemporary) {
       surface.setAttribute("inert", "");
 
       return () => {
@@ -444,14 +463,14 @@ export function DrawerSurfaceComponent({
     }
 
     surface.removeAttribute("inert");
-  }, [contentRef, open, temporary]);
+  }, [contentRef, hiddenTemporary]);
 
   return (
     <Surface
       ref={contentRef}
       role={temporary ? temporaryRole : "complementary"}
       aria-modal={temporary && open ? true : undefined}
-      aria-hidden={temporary ? !open : undefined}
+      aria-hidden={hiddenTemporary ? true : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
       tabIndex={temporary && open ? -1 : undefined}
@@ -558,7 +577,7 @@ export function SharedDrawerRenderer({
           temporary
           sizeCss={sizeCss}
           miniSizeCss={miniSizeCss}
-          miniCollapsed={false}
+          miniCollapsed={miniActive}
           dragOffset={dragOffset}
           duration={duration}
           ariaLabel={ariaLabel}

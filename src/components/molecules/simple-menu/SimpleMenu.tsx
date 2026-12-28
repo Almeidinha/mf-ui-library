@@ -100,7 +100,9 @@ function toCssSize(value?: number | string, fallback = "240px") {
   }
 
   if (typeof value === "string") {
-    return value;
+    const trimmed = value.trim();
+
+    return /^\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : value;
   }
 
   return fallback;
