@@ -79,4 +79,18 @@ describe("FormField", () => {
     expect(input).toBeInTheDocument();
     expect(input).toHaveAttribute("aria-invalid", "true");
   });
+
+  it("leaves a single label associated with an InputField control", () => {
+    render(
+      <FormField label="Name">
+        <InputField />
+      </FormField>,
+    );
+
+    const input = screen.getByRole<HTMLInputElement>("textbox");
+    // Regression: InputField rendered an empty wrapping <label> even
+    // without a label prop, giving the control two labels (axe
+    // form-field-multiple-labels).
+    expect(input.labels).toHaveLength(1);
+  });
 });

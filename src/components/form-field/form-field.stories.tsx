@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { InputField } from "components/input-field";
 import { Button } from "components/molecules/button";
 import { CardFrame } from "components/shared-styled-components";
+import { Padding } from "index";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -29,7 +30,10 @@ function ReactHookFormDemo() {
   };
 
   return (
-    <CardFrame column style={{ width: "100%", maxWidth: 380 }}>
+    <CardFrame
+      column
+      style={{ width: "100%", maxWidth: 380, padding: Padding.l }}
+    >
       <form
         noValidate
         onSubmit={(event) => void handleSubmit(onSubmit)(event)}
@@ -61,7 +65,7 @@ function ReactHookFormDemo() {
           />
         </FormField>
 
-        <Button primary type="submit" loading={isSubmitting}>
+        <Button variant="primary" type="submit" loading={isSubmitting}>
           Submit
         </Button>
 
@@ -73,25 +77,9 @@ function ReactHookFormDemo() {
   );
 }
 
-function BasicDemo(props: {
-  label?: string;
-  description?: string;
-  error?: string;
-  required?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <CardFrame column style={{ width: "100%", maxWidth: 380 }}>
-      <FormField {...props}>
-        <InputField placeholder="Type here" />
-      </FormField>
-    </CardFrame>
-  );
-}
-
 const meta = {
   title: "Components/FormField",
-  component: BasicDemo,
+  component: FormField,
   parameters: { layout: "centered" },
   args: {
     label: "Project name",
@@ -99,13 +87,24 @@ const meta = {
     required: false,
     disabled: false,
   },
-} satisfies Meta<typeof BasicDemo>;
+  render: function Render(args) {
+    return (
+      <CardFrame
+        column
+        style={{ width: "100%", maxWidth: 380, padding: Padding.l }}
+      >
+        <FormField {...args}>
+          <InputField placeholder="Type here" />
+        </FormField>
+      </CardFrame>
+    );
+  },
+} satisfies Meta<typeof FormField>;
 
 export default meta;
-
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default = {} satisfies Story;
 
 export const WithReactHookForm: StoryObj = {
   render: () => <ReactHookFormDemo />,

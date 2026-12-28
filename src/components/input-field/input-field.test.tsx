@@ -46,6 +46,19 @@ describe("InputField", () => {
 
       expect(screen.queryByLabelText("Label")).not.toBeInTheDocument();
     });
+
+    it("renders no label element when not given", () => {
+      const { container } = render(<InputField />);
+
+      expect(container.querySelector("label")).toBeNull();
+    });
+
+    it("associates exactly one label with the input when given", () => {
+      render(<InputField label="Label" />);
+
+      const input = screen.getByLabelText<HTMLInputElement>("Label");
+      expect(input.labels).toHaveLength(1);
+    });
   });
 
   describe("ErrorText", () => {

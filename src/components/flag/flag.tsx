@@ -1,9 +1,8 @@
-import { FC } from "@helpers";
-import { styled } from "styled-components";
+import { forwardRef, memo } from "react";
 
+import { FlagBase } from "./flag-base";
 import {
   FlagProps,
-  FlagSize,
   getFlagSize,
   getHeightBySize,
   getWidthBySize,
@@ -13,7 +12,7 @@ import {
   getPositionByCode,
   getSheetDimensionByCode,
 } from "./helpers";
-import { CountryCodes, IFlagProperties } from "./types";
+import { IFlagProperties } from "./types";
 
 export type FlagIconProps = IFlagProperties &
   FlagProps & {
@@ -21,41 +20,40 @@ export type FlagIconProps = IFlagProperties &
     "aria-hidden"?: boolean;
   };
 
-const FlagIcon = styled.i.attrs<{ $size: FlagSize; $code: CountryCodes }>(
-  ({ $size, $code }) => ({
-    style: {
-      width: `${getWidthBySize($size)}px`,
-      height: `${getHeightBySize($size)}px`,
-      backgroundImage: `url(${getFlagAssetByCode($size)})`,
-      backgroundSize: getSheetDimensionByCode($size),
-      backgroundPosition: getPositionByCode($size, $code),
+const FlagComponent = forwardRef<HTMLElement, FlagIconProps>(
+  (
+    {
+      style,
+      className,
+      code,
+      "aria-label": ariaLabel,
+      "aria-hidden": ariaHidden,
+      ...props
     },
-  }),
-)<{ $size: FlagSize; $code: CountryCodes }>`
-  flex: none;
-  order: 0;
-  flex-grow: 0;
-  position: relative;
-  background-repeat: no-repeat;
-`;
+    ref,
+  ) => {
+    const size = getFlagSize(props);
 
-export const Flag: FC<FlagIconProps> = ({
-  style,
-  className,
-  code,
-  "aria-label": ariaLabel,
-  "aria-hidden": ariaHidden,
-  ...props
-}) => {
-  return (
-    <FlagIcon
-      role="img"
-      aria-label={ariaHidden ? undefined : (ariaLabel ?? `${code} flag`)}
-      aria-hidden={ariaHidden}
-      className={className}
-      style={style}
-      $size={getFlagSize(props)}
-      $code={code}
-    />
-  );
-};
+    return (
+      <FlagBase
+        ref={ref}
+        code={code}
+        width={`${getWidthBySize(size)}px`}
+        height={`${getHeightBySize(size)}px`}
+        backgroundImage={getFlagAssetByCode(size)}
+        backgroundSize={getSheetDimensionByCode(size)}
+        backgroundPosition={getPositionByCode(size, code)}
+        aria-label={ariaLabel}
+        aria-hidden={ariaHidden}
+        className={className}
+        style={style}
+      />
+    );
+  },
+);FlagComponent.displayName = "Flag";
+
+
+// Flags are typically rendered in long lists (country pickers); memoize so
+// unrelated parent re-renders don't recompute styles for every flag.
+export const Flag = memo(FlagComponent);
+Flag.displayName = "Flag";

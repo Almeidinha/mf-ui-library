@@ -54,16 +54,17 @@ Set \`live\` when the state appears after an async load so screen readers announ
       table: { defaultValue: { summary: "false" } },
     },
   },
+  render: function Render(args) {
+    return (
+      <EmptyState
+        {...args}
+        action={<Button variant="primary">New report</Button>}
+      />
+    );
+  },
 } satisfies Meta<EmptyStateProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: (args) => (
-    <EmptyState
-      {...args}
-      action={<Button variant="primary">New report</Button>}
-    />
-  ),
-};
+export const Default = {} satisfies Story;

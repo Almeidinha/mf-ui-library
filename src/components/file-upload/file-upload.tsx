@@ -1,5 +1,6 @@
 import { IconMinor } from "components/icon";
 import { Button } from "components/molecules/button";
+import { ErrorMessage } from "components/molecules/error-message";
 import { Caption, Label } from "components/typography";
 import { Borders, Focus, Surface, TextColors } from "foundation/colors";
 import { Motion, transition } from "foundation/motion";
@@ -135,13 +136,6 @@ const FileName = styled.span`
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-`;
-
-const ErrorRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: ${TextColors.Critical};
 `;
 
 export function formatFileSize(bytes: number): string {
@@ -355,10 +349,11 @@ export const FileUpload: FC<FileUploadProps> = ({
 
       <div id={`${inputId}-help`}>
         {errors?.map((error) => (
-          <ErrorRow key={error.message} role="alert">
-            <IconMinor.CircleExclamation />
-            <Caption>{error.message}</Caption>
-          </ErrorRow>
+          <ErrorMessage
+            key={error.message}
+            role="alert"
+            message={error.message}
+          />
         ))}
       </div>
     </Root>

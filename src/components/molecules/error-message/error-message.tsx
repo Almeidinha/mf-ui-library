@@ -21,9 +21,15 @@ export const ErrorMessage: React.FC<{
   message: string;
   className?: string;
   id?: string;
-}> = ({ message, className, id }) => {
+  role?: string;
+}> = ({ message, className, id, role }) => {
   return (
-    <ErrorMessageWrapper align="center" className={className} id={id}>
+    <ErrorMessageWrapper
+      align="center"
+      className={className}
+      id={id}
+      role={role}
+    >
       <IconMinor.CircleExclamation />
       <Body>{message}</Body>
     </ErrorMessageWrapper>

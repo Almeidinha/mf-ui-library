@@ -31,12 +31,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<typeof Flag>;
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {
-  render: (args) => {
+  render: function Render(args) {
     return (
       <Flex gap={Gap.xl}>
         <Flex column style={{ alignItems: "center" }}>
@@ -54,4 +49,9 @@ export const Primary: Story = {
       </Flex>
     );
   },
-};
+} satisfies Meta<typeof Flag>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;

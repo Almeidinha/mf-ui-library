@@ -15,6 +15,10 @@ const SUBPATH_ALIASES = {
 // Extra subpaths that don't map 1:1 to a top-level component folder.
 const EXTRA_ENTRIES = {
   button: "src/components/molecules/button/index.tsx",
+  // Per-size flag entries: importing one only bundles that sprite sheet.
+  "flag-large": "src/components/flag/entries/flag-large.tsx",
+  "flag-medium": "src/components/flag/entries/flag-medium.tsx",
+  "flag-small": "src/components/flag/entries/flag-small.tsx",
 };
 
 function findIndexFile(directory) {

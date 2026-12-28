@@ -137,6 +137,21 @@
       "import": "./dist/flag.mjs",
       "require": "./dist/flag.js"
     },
+    "./flag-large": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/flag-large.mjs",
+      "require": "./dist/flag-large.js"
+    },
+    "./flag-medium": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/flag-medium.mjs",
+      "require": "./dist/flag-medium.js"
+    },
+    "./flag-small": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/flag-small.mjs",
+      "require": "./dist/flag-small.js"
+    },
     "./form-field": {
       "types": "./dist/index.d.ts",
       "import": "./dist/form-field.mjs",

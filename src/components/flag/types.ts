@@ -260,6 +260,6 @@ export type CountryCodes =
   | "ZM"
   | "ZW";
 
-export interface IFlagProperties extends HTMLAttributes<SVGElement> {
+export interface IFlagProperties extends HTMLAttributes<HTMLElement> {
   code: CountryCodes;
 }

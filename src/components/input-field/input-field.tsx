@@ -194,6 +194,7 @@ export const InputField = forwardRef<
   const icon = getSlot(IconSlot, children);
   const controls = getSlot(ControlsSlot, children);
   const required = is(props.required) ? "*" : "";
+  const hasLabel = isDefined(label) && !isEmpty(label);
 
   return (
     <>
@@ -204,9 +205,10 @@ export const InputField = forwardRef<
         style={style}
       >
         <InputFrame
+          as={hasLabel ? "label" : "div"}
           label={label}
           $labelPosition={labelPosition}
-          htmlFor={inputId}
+          htmlFor={hasLabel ? inputId : undefined}
         >
           <If is={label}>
             <InputLabel $labelPosition={labelPosition} subtle muted>
