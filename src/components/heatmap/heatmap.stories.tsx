@@ -3,6 +3,10 @@ import { GRAY, GREEN, VIOLET } from "foundation/colors/base-palette";
 
 import { Heatmap, HeatmapDatum, HeatmapProps } from "./heatmap";
 
+type HeatmapStoryArgs = HeatmapProps & {
+  preset?: "green" | "violetCompact" | "grayscale";
+};
+
 function toIsoDate(date: Date): string {
   return [
     date.getFullYear(),
@@ -20,7 +24,7 @@ const yearData: HeatmapDatum[] = Array.from({ length: 365 }, (_, index) => {
   };
 });
 
-const meta = {
+const meta: Meta<HeatmapStoryArgs> = {
   title: "Components/Heatmap",
   component: Heatmap,
   parameters: {
@@ -44,14 +48,14 @@ import { Heatmap } from "@almeidinha/mf-ui/heatmap";
 A dependency-free calendar heatmap (weeks as columns, weekdays as rows).
 Values map onto the \`colors\` scale; each cell has a native tooltip. Without
 \`ariaLabel\` the chart is summarized for screen readers. The grid stays LTR,
-like a calendar.
+like a calendar. Use the story's \`preset\` control to switch between the
+green default, a compact violet, and a single-month grayscale rendering.
 
         `,
       },
     },
   },
   args: {
-    data: yearData,
     startDate: "2024-01-01",
     endDate: "2024-12-31",
     cellSize: 12,
@@ -59,40 +63,51 @@ like a calendar.
     showLegend: true,
     showMonthLabels: true,
     showWeekdayLabels: true,
+    colors: [GREEN[100], GREEN[300], GREEN[500], GREEN[700], GREEN[900]],
+    ariaLabel: "Contribution heatmap",
+    preset: "green",
+    data: yearData,
   },
   argTypes: {
-    data: { control: "object" },
     colors: { control: "object" },
     tooltipFormatter: { control: false },
     ariaLabel: { control: "text" },
+    preset: {
+      description:
+        "Story-only preset bundle. Overrides colors (and cellSize/cellGap/showLegend for violetCompact, dates for grayscale) when not green.",
+      control: { type: "radio" },
+      options: ["green", "violetCompact", "grayscale"],
+      table: {
+        category: "Story controls",
+        defaultValue: { summary: "green" },
+      },
+    },
+    data: { control: "object" },
   },
-} satisfies Meta<HeatmapProps>;
+  render: function Render(args) {
+    const { preset, ...rest } = args;
+
+    const presetArgs =
+      preset === "violetCompact"
+        ? {
+            colors: [VIOLET[100], VIOLET[300], VIOLET[500], VIOLET[700]],
+            cellSize: 9,
+            cellGap: 2,
+            showLegend: false,
+          }
+        : preset === "grayscale"
+          ? {
+              colors: [GRAY[100], GRAY[300], GRAY[500], GRAY[700], GRAY[900]],
+              startDate: "2024-06-01",
+              endDate: "2024-06-30",
+            }
+          : {};
+
+    return <Heatmap {...rest} {...presetArgs} />;
+  },
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {};
-
-export const GreenScale: Story = {
-  args: {
-    colors: [GREEN[100], GREEN[300], GREEN[500], GREEN[700], GREEN[900]],
-    ariaLabel: "Contribution heatmap",
-  },
-};
-
-export const VioletCompact: Story = {
-  args: {
-    colors: [VIOLET[100], VIOLET[300], VIOLET[500], VIOLET[700]],
-    cellSize: 9,
-    cellGap: 2,
-    showLegend: false,
-  },
-};
-
-export const GrayScale: Story = {
-  args: {
-    colors: [GRAY[100], GRAY[300], GRAY[500], GRAY[700], GRAY[900]],
-    startDate: "2024-06-01",
-    endDate: "2024-06-30",
-  },
-};
+export const Default = {} satisfies Story;

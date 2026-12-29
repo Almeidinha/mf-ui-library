@@ -15,7 +15,8 @@ type IconFamily = "major" | "minor";
 
 type IconStoryArgs = {
   family: IconFamily;
-  iconName: string;
+  majorIconName: string;
+  minorIconName: string;
   color?: string;
   ariaLabel: string;
 };
@@ -27,9 +28,6 @@ const iconFamilies: Record<IconFamily, IconRegistry> = {
 
 const majorIconNames = Object.keys(Icon);
 const minorIconNames = Object.keys(IconMinor);
-const allIconNames = Array.from(
-  new Set([...majorIconNames, ...minorIconNames]),
-).sort();
 
 const GalleryGrid = styled.div`
   width: 100%;
@@ -98,16 +96,6 @@ const CopyHint = styled.span`
   }
 `;
 
-const PreviewPanel = styled.div`
-  min-width: 0;
-  width: 100%;
-  padding: ${Padding.m};
-  border-radius: 8px;
-  background: ${Surface.Default.Hover};
-  display: grid;
-  gap: ${Margin.s};
-`;
-
 const PreviewIcon = styled.div`
   display: flex;
   justify-content: center;
@@ -145,17 +133,19 @@ function copySnippet(text: string) {
 
 function StoryIconPreview({
   family,
-  iconName,
+  majorIconName,
+  minorIconName,
   color,
   ariaLabel,
 }: IconStoryArgs) {
+  const iconName = family === "major" ? majorIconName : minorIconName;
   const ResolvedIcon = resolveIconComponent(family, iconName);
   const resolvedName = iconFamilies[family][iconName]
     ? iconName
     : getDefaultIconName(family);
 
   return (
-    <PreviewPanel>
+    <>
       <Body>
         Use this playground to preview one icon at a time and copy the JSX you
         need.
@@ -167,7 +157,7 @@ function StoryIconPreview({
         {family === "major" ? "Large icon" : "Minor icon"}: {resolvedName}
       </Body>
       <Snippet>{buildSnippet(family, resolvedName, color)}</Snippet>
-    </PreviewPanel>
+    </>
   );
 }
 
@@ -223,8 +213,9 @@ const meta = {
   tags: ["autodocs"],
   args: {
     family: "major",
-    iconName: "BuildingColumns",
-    color: undefined,
+    majorIconName: "BuildingColumns",
+    minorIconName: minorIconNames[0],
+    color: "",
     ariaLabel: "icon",
   },
   argTypes: {
@@ -236,15 +227,42 @@ const meta = {
         category: "Icon selection",
         defaultValue: { summary: "major" },
       },
+      color: {
+        description:
+          "Optional CSS color passed to the icon. Leave empty to use the default token color.",
+        control: { type: "text" },
+        table: {
+          category: "Appearance",
+          defaultValue: { summary: "undefined" },
+        },
+      },
+      ariaLabel: {
+        description: "Accessible label applied to the rendered icon.",
+        control: { type: "text" },
+        table: {
+          category: "Accessibility",
+          defaultValue: { summary: "icon" },
+        },
+      },
     },
-    iconName: {
-      description:
-        "Icon component name to preview. If the selected name does not exist in the chosen family, the first icon in that family is shown.",
+    majorIconName: {
+      description: "Major (Icon) component name to preview.",
       control: { type: "select" },
-      options: allIconNames,
+      options: majorIconNames,
+      if: { arg: "family", eq: "major" },
       table: {
         category: "Icon selection",
         defaultValue: { summary: "BuildingColumns" },
+      },
+    },
+    minorIconName: {
+      description: "Minor (IconMinor) component name to preview.",
+      control: { type: "select" },
+      options: minorIconNames,
+      if: { arg: "family", eq: "minor" },
+      table: {
+        category: "Icon selection",
+        defaultValue: { summary: minorIconNames[0] },
       },
     },
     color: {
@@ -265,16 +283,15 @@ const meta = {
       },
     },
   },
+  render: function Render(args) {
+    return <StoryIconPreview {...args} />;
+  },
 } satisfies Meta<IconStoryArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {
-  render: function Render(args) {
-    return <StoryIconPreview {...args} />;
-  },
-};
+export const Default = {} satisfies Story;
 
 export const Gallery: Story = {
   render: function Render() {
