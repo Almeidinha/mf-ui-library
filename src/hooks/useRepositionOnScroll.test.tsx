@@ -79,3 +79,50 @@ it("coalesces captured nested scroll and resize events, uses the latest callback
   unmount();
   container.remove();
 });
+
+it("observes the replacement element when an anchor ref swaps nodes", () => {
+  const observe = vi.fn();
+  const unobserve = vi.fn();
+  const disconnect = vi.fn();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe = observe;
+      unobserve = unobserve;
+      disconnect = disconnect;
+    },
+  );
+  vi.stubGlobal(
+    "requestAnimationFrame",
+    vi.fn(() => 1),
+  );
+  vi.stubGlobal("cancelAnimationFrame", vi.fn());
+
+  const first = document.createElement("div");
+  const second = document.createElement("div");
+  document.body.append(first, second);
+  const firstRef = createRef<HTMLDivElement>();
+  firstRef.current = first;
+  const secondRef = createRef<HTMLDivElement>();
+  secondRef.current = second;
+
+  const { rerender, unmount } = renderHook(
+    ({ anchorRef }) =>
+      useRepositionOnScroll({
+        enabled: true,
+        onReposition: vi.fn(),
+        anchorRef,
+      }),
+    { initialProps: { anchorRef: firstRef } },
+  );
+  expect(observe).toHaveBeenCalledWith(first);
+  expect(observe).toHaveBeenCalledTimes(1);
+
+  rerender({ anchorRef: secondRef });
+  expect(unobserve).toHaveBeenCalledWith(first);
+  expect(observe).toHaveBeenCalledWith(second);
+
+  unmount();
+  first.remove();
+  second.remove();
+});

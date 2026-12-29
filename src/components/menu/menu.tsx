@@ -1,7 +1,7 @@
 import { If } from "@helpers";
 import { IOption } from "components/select";
 import { defaultGetOptionKey } from "components/select/utils";
-import React, { useMemo, useRef } from "react";
+import React, { memo, useRef } from "react";
 import { styled } from "styled-components";
 
 import { Placement } from "../../helpers/portal-position";
@@ -11,7 +11,7 @@ type MenuItem = {
   onItemSelect?: () => void;
 } & IOption<unknown>;
 
-export interface IMenuPros {
+export interface IMenuProps {
   items: MenuItem[];
   open: boolean;
   placement?: Placement;
@@ -22,13 +22,16 @@ export interface IMenuPros {
   width?: number;
 }
 
+/** @deprecated Renamed to `IMenuProps`; kept for backwards compatibility. */
+export type IMenuPros = IMenuProps;
+
 const AnchorRef = styled.span`
   display: inline-block;
   width: 0;
   height: 0;
 `;
 
-export const Menu = ({
+const MenuImpl = ({
   getOptionKey = defaultGetOptionKey,
   anchorRef,
   items,
@@ -37,14 +40,11 @@ export const Menu = ({
   onClose,
   onSelect,
   width,
-}: IMenuPros) => {
+}: IMenuProps) => {
   const internalAnchorRef = useRef<HTMLSpanElement | null>(null);
 
-  const resolvedAnchorRef = useMemo(
-    () =>
-      anchorRef ?? (internalAnchorRef as React.RefObject<HTMLElement | null>),
-    [anchorRef],
-  );
+  const resolvedAnchorRef =
+    anchorRef ?? (internalAnchorRef as React.RefObject<HTMLElement | null>);
 
   return (
     <>
@@ -64,3 +64,7 @@ export const Menu = ({
     </>
   );
 };
+
+export const Menu = memo(MenuImpl);
+
+Menu.displayName = "Menu";

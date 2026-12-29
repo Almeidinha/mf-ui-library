@@ -20,8 +20,183 @@ export type FixedPos = {
   maxHeight?: number;
 };
 
+/** Only start/end placements on the inline axis depend on direction. */
+export function needsDirection(placement: Placement): boolean {
+  return (
+    placement === "bottom-start" ||
+    placement === "bottom-end" ||
+    placement === "top-start" ||
+    placement === "top-end"
+  );
+}
+
+/**
+ * Whether the anchor sits in an RTL context. An explicit [dir] ancestor
+ * answers without forcing style recalculation; otherwise fall back to the
+ * computed direction (covers stylesheet-driven direction).
+ */
+export function isAnchorRtl(anchorEl: HTMLElement): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  const dirAttr = anchorEl.closest?.("[dir]")?.getAttribute("dir");
+  return dirAttr === "rtl"
+    ? true
+    : dirAttr
+      ? false
+      : window.getComputedStyle(anchorEl).direction === "rtl";
+}
+
+export type CssAnchorAlign = "start" | "end" | "center";
+export type CssAnchorSide = "bottom" | "top" | "left" | "right";
+
+export interface CssAnchorPlacement {
+  /** Anchor-function values for the four insets ("auto" when unset). */
+  insets: { top: string; right: string; bottom: string; left: string };
+  /** @position-try fallback rule names, in the order they should be tried. */
+  fallbacks: string[];
+  /** Margin side facing the anchor; receives the configured offset. */
+  marginSide: "top" | "bottom" | "left" | "right";
+  /** Independent `translate` value for center alignments ("none" otherwise). */
+  translate: string;
+}
+
+/**
+ * Maps a logical placement to physical CSS anchor positioning (`anchor()`
+ * insets + @position-try fallbacks). Start/end on the inline axis flip in
+ * RTL, mirroring computeAnchoredPosition.
+ */
+export function getCssAnchorPlacement(
+  placement: Placement,
+  isRtl: boolean,
+): CssAnchorPlacement {
+  let side: CssAnchorSide;
+  let align: CssAnchorAlign;
+
+  const flipAlignForRtl = (value: CssAnchorAlign): CssAnchorAlign =>
+    value === "center" || !isRtl ? value : value === "start" ? "end" : "start";
+
+  switch (placement) {
+    case "bottom-start":
+      side = "bottom";
+      align = flipAlignForRtl("start");
+      break;
+    case "bottom-end":
+      side = "bottom";
+      align = flipAlignForRtl("end");
+      break;
+    case "top-start":
+      side = "top";
+      align = flipAlignForRtl("start");
+      break;
+    case "top-end":
+      side = "top";
+      align = flipAlignForRtl("end");
+      break;
+    case "right-start":
+      side = "right";
+      align = "start";
+      break;
+    case "left-start":
+      side = "left";
+      align = "start";
+      break;
+    case "top":
+      side = "top";
+      align = "center";
+      break;
+    case "left":
+      side = "left";
+      align = "center";
+      break;
+    case "right":
+      side = "right";
+      align = "center";
+      break;
+    default:
+      side = "bottom";
+      align = "center";
+      break;
+  }
+
+  const insets: CssAnchorPlacement["insets"] = {
+    top: "auto",
+    right: "auto",
+    bottom: "auto",
+    left: "auto",
+  };
+
+  if (side === "bottom" || side === "top") {
+    if (side === "bottom") {
+      insets.top = "anchor(bottom)";
+    } else {
+      insets.bottom = "anchor(top)";
+    }
+    if (align === "start") {
+      insets.left = "anchor(left)";
+    } else if (align === "end") {
+      insets.right = "anchor(right)";
+    } else {
+      insets.left = "anchor(center)";
+    }
+  } else {
+    if (side === "right") {
+      insets.left = "anchor(right)";
+    } else {
+      insets.right = "anchor(left)";
+    }
+    if (align === "start") {
+      insets.top = "anchor(top)";
+    } else if (align === "end") {
+      insets.bottom = "anchor(bottom)";
+    } else {
+      insets.top = "anchor(center)";
+    }
+  }
+
+  const flipSide: CssAnchorSide =
+    side === "bottom"
+      ? "top"
+      : side === "top"
+        ? "bottom"
+        : side === "right"
+          ? "left"
+          : "right";
+  const flipAlign: CssAnchorAlign =
+    align === "start" ? "end" : align === "end" ? "start" : "center";
+  const fallbacks =
+    align === "center"
+      ? [`--mf-${side}-start`, `--mf-${side}-end`, `--mf-${flipSide}-center`]
+      : [
+          `--mf-${side}-${flipAlign}`,
+          `--mf-${flipSide}-${align}`,
+          `--mf-${flipSide}-${flipAlign}`,
+        ];
+
+  return {
+    insets,
+    fallbacks,
+    marginSide:
+      side === "bottom"
+        ? "top"
+        : side === "top"
+          ? "bottom"
+          : side === "right"
+            ? "left"
+            : "right",
+    translate:
+      align === "center"
+        ? side === "bottom" || side === "top"
+          ? "-50% 0"
+          : "0 -50%"
+        : "none",
+  };
+}
+
 export function computeAnchoredPosition(args: {
   anchorEl: HTMLElement;
+  /** Pre-measured anchor rect, so callers that already read it don't force a second layout read. */
+  anchorRect?: DOMRect;
   placement: Placement;
   offset: number;
   panelWidth: number;
@@ -31,6 +206,7 @@ export function computeAnchoredPosition(args: {
 }): FixedPos {
   const {
     anchorEl,
+    anchorRect,
     placement,
     offset,
     panelWidth,
@@ -38,13 +214,13 @@ export function computeAnchoredPosition(args: {
     viewportPadding = 8,
   } = args;
 
-  const a = anchorEl.getBoundingClientRect();
+  const a = anchorRect ?? anchorEl.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
 
-  const isRtl =
-    typeof window !== "undefined" &&
-    window.getComputedStyle(anchorEl).direction === "rtl";
+  // Direction only matters for start/end placements; physical placements
+  // skip the computed-style read entirely.
+  const isRtl = needsDirection(placement) ? isAnchorRtl(anchorEl) : false;
 
   let left = 0;
   let top = 0;
@@ -113,5 +289,7 @@ export function computeAnchoredPosition(args: {
 
   const clampedTop = clamp(top, minTop, Math.max(minTop, maxTop));
 
-  return { top: Math.round(clampedTop), left: Math.round(clampedLeft) };
+  // Fractional coordinates are preserved: rounding to integers made slow
+  // (sub-pixel per frame) scrolling step in visible 1px jumps.
+  return { top: clampedTop, left: clampedLeft };
 }

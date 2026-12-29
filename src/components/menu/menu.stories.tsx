@@ -79,13 +79,10 @@ const meta: Meta<MenuStoryArgs> = {
         defaultValue: { summary: "false" },
       },
     },
+    anchorRef: { control: false, table: { disable: true } },
+    onSelect: { control: false, table: { disable: true } },
+    getOptionKey: { control: false, table: { disable: true } },
   },
-} satisfies Meta<MenuStoryArgs>;
-
-export default meta;
-type Story = StoryObj<MenuStoryArgs>;
-
-export const Primary: Story = {
   render: function Render(args) {
     const [{ open, placement }, updateArgs] = useArgs<MenuStoryArgs>();
 
@@ -124,12 +121,12 @@ export const Primary: Story = {
       </Flex>
     );
   },
-  argTypes: {
-    anchorRef: { control: false, table: { disable: true } },
-    onSelect: { control: false, table: { disable: true } },
-    getOptionKey: { control: false, table: { disable: true } },
-  },
-};
+} satisfies Meta<MenuStoryArgs>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
 
 function getOptions() {
   return [

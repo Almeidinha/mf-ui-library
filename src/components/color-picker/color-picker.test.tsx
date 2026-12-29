@@ -55,8 +55,11 @@ describe("ColorPicker Tests", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Color picker",
     });
+    // Panels are positioned with a transform from a 0,0 origin; the
+    // offset shows up as the translate distance from the anchor (at 0,0
+    // in jsdom).
     await waitFor(() =>
-      expect(dialog.parentElement).toHaveStyle({ top: "40px" }),
+      expect(dialog.parentElement?.style.transform).toContain("40px"),
     );
   });
 

@@ -3,7 +3,7 @@ import { IOption } from "components/select";
 import { Slide } from "components/transitions";
 import { ZIndex } from "foundation/z-index";
 import { DialogFocusContext } from "hooks/useDialogFocus";
-import React, { useContext } from "react";
+import React, { useCallback, useContext } from "react";
 import { styled } from "styled-components";
 
 import { Placement } from "../../helpers/portal-position";
@@ -65,10 +65,13 @@ export const PortalMenu = ({
 }: PortalMenuProps) => {
   const dialogId = useContext(DialogFocusContext);
 
-  const handleSelect = (_: unknown, item: MenuItem) => {
-    item?.onItemSelect?.();
-    onSelect?.(item);
-  };
+  const handleSelect = useCallback(
+    (_: unknown, item: MenuItem) => {
+      item?.onItemSelect?.();
+      onSelect?.(item);
+    },
+    [onSelect],
+  );
 
   return (
     <AnchoredLayer

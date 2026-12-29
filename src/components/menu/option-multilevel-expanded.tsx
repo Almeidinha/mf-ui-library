@@ -1,21 +1,29 @@
 import { Flex } from "components/layout";
 import { MenuOption } from "components/menu-core/menu-option";
+import {
+  addAnchorName,
+  ensureAnchorTryStyles,
+  removeAnchorName,
+  supportsCssAnchorPositioning,
+} from "components/overlay/anchored-layer";
 import { Slide } from "components/transitions";
 import { Label } from "components/typography";
 import { Borders, Surface } from "foundation/colors";
 import { Padding } from "foundation/spacing";
 import { ZIndex } from "foundation/z-index";
 import { clamp } from "helpers/numbers";
+import { getCssAnchorPlacement } from "helpers/portal-position";
 import { isNilOrEmpty, safeArray } from "helpers/safe-navigation";
 import { useRepositionOnScroll } from "hooks";
 import React, {
   JSX,
   memo,
   useCallback,
+  useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 import { createPortal } from "react-dom";
 import { styled } from "styled-components";
@@ -44,9 +52,6 @@ type OptionMultiLevelExpandedProps<T> = {
 type FixedPos = { top: number; left: number; maxHeight: number };
 
 const PortalMenuFrame = styled.div<{
-  $top: number;
-  $left: number;
-  $maxHeight: number;
   $width?: number;
 }>`
   border: 1px solid ${Borders.Default.Muted};
@@ -54,12 +59,7 @@ const PortalMenuFrame = styled.div<{
   padding-bottom: ${Padding.xxs};
   box-sizing: border-box;
   background-color: ${Surface.Default.Default};
-  position: fixed;
-  z-index: ${ZIndex.menu};
   overflow-y: auto;
-  top: ${({ $top }) => $top}px;
-  left: ${({ $left }) => $left}px;
-  max-height: ${({ $maxHeight }) => $maxHeight}px;
   width: ${({ $width }) => ($width ? `${$width}px` : "auto")};
 `;
 
@@ -124,15 +124,95 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
 
   const isExpanded = expandedKeys.has(optionKey);
   const anchorRef = useRef<HTMLDivElement | null>(null);
-  const [pos, setPos] = useState<FixedPos>({
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const anchorNameTargetRef = useRef<HTMLElement | null>(null);
+  const anchorName = `--mf-submenu-${useId().replace(/[^A-Za-z0-9_-]/g, "")}`;
+  const cssAnchorEnabled = isExpanded && supportsCssAnchorPositioning();
+  const posRef = useRef<FixedPos>({
     top: 0,
     left: 0,
     maxHeight: 300,
   });
 
+  const applyPos = useCallback((pos: FixedPos) => {
+    posRef.current = pos;
+    const frameEl = frameRef.current;
+    if (frameEl) {
+      frameEl.style.transform = `translate3d(${pos.left}px, ${pos.top}px, 0)`;
+      frameEl.style.maxHeight = `${pos.maxHeight}px`;
+    }
+  }, []);
+
+  const setFrameRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      frameRef.current = node;
+      if (node) {
+        applyPos(posRef.current);
+      }
+    },
+    [applyPos],
+  );
+
+  // CSS anchor positioning: the fixed wrapper follows the row natively
+  // during scroll (no JS lag); only maxHeight remains JS-computed because
+  // anchor() is not usable inside max-height. Falls back to the imperative
+  // transform path where unsupported.
+  const syncCssSubmenu = useCallback(() => {
+    if (!cssAnchorEnabled) {
+      return;
+    }
+    const wrapperEl = wrapperRef.current;
+    const anchorEl = anchorRef.current;
+    const frameEl = frameRef.current;
+    if (!wrapperEl || !anchorEl || !frameEl) {
+      return;
+    }
+
+    ensureAnchorTryStyles();
+
+    if (anchorNameTargetRef.current !== anchorEl) {
+      if (anchorNameTargetRef.current) {
+        removeAnchorName(anchorNameTargetRef.current, anchorName);
+      }
+      addAnchorName(anchorEl, anchorName);
+      anchorNameTargetRef.current = anchorEl;
+    }
+
+    const cssPlacement = getCssAnchorPlacement("right-start", false);
+    const style = wrapperEl.style;
+    style.setProperty("--mf-offset", "8px");
+    style.setProperty("position-anchor", anchorName);
+    style.setProperty(
+      "position-try-fallbacks",
+      cssPlacement.fallbacks.join(", "),
+    );
+    style.setProperty("top", cssPlacement.insets.top);
+    style.setProperty("right", cssPlacement.insets.right);
+    style.setProperty("bottom", cssPlacement.insets.bottom);
+    style.setProperty("left", cssPlacement.insets.left);
+    style.setProperty("margin-top", "0px");
+    style.setProperty("margin-right", "0px");
+    style.setProperty("margin-bottom", "0px");
+    style.setProperty("margin-left", "8px");
+    style.setProperty("translate", cssPlacement.translate);
+
+    frameEl.style.transform = "";
+    const anchorRect = anchorEl.getBoundingClientRect();
+    frameEl.style.maxHeight = `${Math.max(
+      ROW_HEIGHT,
+      window.innerHeight - anchorRect.top,
+    )}px`;
+  }, [anchorName, cssAnchorEnabled]);
+
   const hasChildren = !isNilOrEmpty(option?.options);
 
   const updatePosition = useCallback(() => {
+    if (cssAnchorEnabled) {
+      syncCssSubmenu();
+      return;
+    }
+
     const anchorEl = anchorRef.current;
     if (!anchorEl) {
       return;
@@ -141,7 +221,7 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
     const menuWidth =
       width ?? anchorRef.current?.getBoundingClientRect().width ?? 250;
 
-    setPos(
+    applyPos(
       computeSubmenuPosition({
         anchorEl,
         containerEl: containerRef.current,
@@ -149,7 +229,7 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
         offset: 8,
       }),
     );
-  }, [containerRef, width]);
+  }, [applyPos, containerRef, width, cssAnchorEnabled, syncCssSubmenu]);
 
   useLayoutEffect(() => {
     if (!isExpanded) {
@@ -157,6 +237,23 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
     }
     updatePosition();
   }, [isExpanded, updatePosition]);
+
+  // Row DOM nodes can swap (virtualized list recycling) without other
+  // identities changing; reconcile the anchor name after every commit.
+  useLayoutEffect(() => {
+    if (cssAnchorEnabled) {
+      syncCssSubmenu();
+    }
+  });
+
+  useEffect(() => {
+    const target = anchorNameTargetRef.current;
+    return () => {
+      if (target) {
+        removeAnchorName(target, anchorName);
+      }
+    };
+  }, [anchorName, cssAnchorEnabled]);
 
   useRepositionOnScroll({
     enabled: isExpanded,
@@ -200,30 +297,33 @@ const OptionMultiLevelExpandedComponentImpl = <T,>({
           mountOnEnter
           unmountOnExit
         >
-          <PortalMenuFrame
-            role="menu"
-            $top={pos.top}
-            $left={pos.left}
-            $width={width}
-            $maxHeight={pos.maxHeight}
+          {/* The fixed wrapper is the element Slide clones/animates; the
+              frame inside carries the imperative positioning transform.
+              They must be separate nodes: Slide merges its own transform
+              into its child, which would clobber the positioning. */}
+          <div
+            ref={wrapperRef}
+            style={{ position: "fixed", top: 0, left: 0, zIndex: ZIndex.menu }}
           >
-            {safeArray(option?.options).map((subOption) => (
-              <OptionMultiLevelExpandedComponent<T>
-                key={getOptionKey(subOption.value)}
-                option={subOption}
-                labelComponent={CustomLabel}
-                height={height}
-                width={width}
-                selectedValues={selectedValues}
-                onSelect={onSelect}
-                onExpand={onExpand}
-                onReturn={onReturn}
-                getOptionKey={getOptionKey}
-                expandedKeys={expandedKeys}
-                containerRef={containerRef}
-              />
-            ))}
-          </PortalMenuFrame>
+            <PortalMenuFrame role="menu" ref={setFrameRef} $width={width}>
+              {safeArray(option?.options).map((subOption) => (
+                <OptionMultiLevelExpandedComponent<T>
+                  key={getOptionKey(subOption.value)}
+                  option={subOption}
+                  labelComponent={CustomLabel}
+                  height={height}
+                  width={width}
+                  selectedValues={selectedValues}
+                  onSelect={onSelect}
+                  onExpand={onExpand}
+                  onReturn={onReturn}
+                  getOptionKey={getOptionKey}
+                  expandedKeys={expandedKeys}
+                  containerRef={containerRef}
+                />
+              ))}
+            </PortalMenuFrame>
+          </div>
         </Slide>,
         document.body,
       )}

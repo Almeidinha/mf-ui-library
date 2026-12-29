@@ -83,6 +83,9 @@ Items support shortcuts, disabled state and separators.
   argTypes: {
     menus: { control: "object" },
   },
+  render: function Render(args) {
+    return <Menubar aria-label={args["aria-label"]} menus={args.menus} />;
+  },
 } satisfies Meta<MenubarProps>;
 
 export default meta;

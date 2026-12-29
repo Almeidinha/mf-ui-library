@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 export function useWindowEvent<K extends keyof WindowEventMap>(
   eventName: K,
@@ -8,9 +8,12 @@ export function useWindowEvent<K extends keyof WindowEventMap>(
 ) {
   const handlerRef = useRef(handler);
 
-  useEffect(() => {
+  // Layout effect (not passive): the latest handler is in place before the
+  // browser can dispatch the next event after this commit, so handlers
+  // never fire stale by one commit.
+  useLayoutEffect(() => {
     handlerRef.current = handler;
-  }, [handler]);
+  });
 
   // Depend on the primitive flags, not the options object identity, so
   // inline option literals don't resubscribe on every render.
