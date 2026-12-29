@@ -1,6 +1,5 @@
 import { ErrorMessage } from "components/molecules/error-message";
 import { labelPositionType } from "components/select/types";
-import { Label } from "components/typography";
 import { Borders, Focus, Surface } from "foundation/colors";
 import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
@@ -20,8 +19,6 @@ const InputBorder = styled(Flex).attrs({ justify: "space-between" })<{
   $invalid?: boolean;
   $disabled?: boolean;
 }>`
-  background: ${({ $invalid }) =>
-    is($invalid) ? Surface.Critical.Muted : Surface.Default.Default};
   border: 1px solid
     ${({ $invalid }) =>
       is($invalid) ? Borders.Critical.Default : Borders.Default.Default};
@@ -40,14 +37,31 @@ const InputBorder = styled(Flex).attrs({ justify: "space-between" })<{
       ${({ $invalid }) => (is($invalid) ? Focus.Critical : Focus.Default)};
   }
   ${({ $invalid, $disabled }) => {
-    if (is($disabled)) {
-      return `
-        background: ${is($invalid) ? Surface.Critical.Muted : Surface.Neutral.Muted};
+    const background = is($invalid)
+      ? Surface.Critical.Muted
+      : is($disabled)
+        ? Surface.Neutral.Muted
+        : Surface.Default.Default;
+
+    return css`
+      background: ${background};
+
+      /* Keep the field's intended background when the browser autofills:
+         without this, Chrome/Safari paint their own grey/yellow fill over
+         the transparent input. The inset shadow matches the border box. */
+      & input:-webkit-autofill,
+      & input:-webkit-autofill:hover,
+      & input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0 1000px ${background} inset;
+        -webkit-text-fill-color: inherit;
+      }
+
+      ${is($disabled) &&
+      css`
         cursor: default;
         opacity: 0.75;
-      `;
-    }
-    return "";
+      `}
+    `;
   }}
 `;
 
@@ -91,12 +105,16 @@ export const HTMLInput = styled.input.withConfig({
   }
 `;
 
-const PrefixFrame = styled(Label)`
+// Spans, not the typography Label (which renders a <label>): these sit
+// inside the InputFrame <label>, and nested labels are invalid/ambiguous.
+const PrefixFrame = styled.span<{ subtle?: boolean; muted?: boolean }>`
+  ${TypographyStyles.Label};
   margin-inline-end: ${Margin.xs};
   align-self: center;
 `;
 
-const SuffixFrame = styled(Label)`
+const SuffixFrame = styled.span<{ subtle?: boolean; muted?: boolean }>`
+  ${TypographyStyles.Label};
   margin-inline-start: ${Margin.xs};
   align-self: center;
 `;
@@ -155,7 +173,12 @@ const ControlsFrame = styled(Flex).attrs({ align: "center" })`
   margin-inline-start: ${Margin.s};
 `;
 
-const InputLabel = styled(Label)<{ $labelPosition?: string }>`
+const InputLabel = styled.span<{
+  $labelPosition?: string;
+  subtle?: boolean;
+  muted?: boolean;
+}>`
+  ${TypographyStyles.Label};
   ${({ $labelPosition }) =>
     $labelPosition === labelPositionType.SIDE &&
     css`
@@ -218,7 +241,7 @@ export const InputField = forwardRef<
           </If>
           <InputLayout>
             <If is={prefix}>
-              <PrefixFrame subtle muted>
+              <PrefixFrame subtle muted aria-hidden="true">
                 {prefix}
               </PrefixFrame>
             </If>
@@ -234,7 +257,7 @@ export const InputField = forwardRef<
               }
             />
             <If is={suffix}>
-              <SuffixFrame subtle muted>
+              <SuffixFrame subtle muted aria-hidden="true">
                 {suffix}
               </SuffixFrame>
             </If>

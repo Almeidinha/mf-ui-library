@@ -3,7 +3,7 @@ import { IconMinor } from "components/icon";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules";
 import { BodyLarge } from "components/typography";
-import { Gap, Padding } from "foundation/spacing";
+import { Gap } from "foundation/spacing";
 import { isDefined } from "helpers/safe-navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -47,6 +47,7 @@ and slots: \`InputField.Icon\`, \`InputField.Controls\` and \`InputField.Label\`
     label: "Input Label",
     labelPosition: "top",
     required: false,
+    errorText: "",
   },
   argTypes: {
     invalid: {
@@ -62,7 +63,7 @@ and slots: \`InputField.Icon\`, \`InputField.Controls\` and \`InputField.Label\`
       control: { type: "text" },
       table: {
         category: "State",
-        defaultValue: { summary: "undefined" },
+        defaultValue: { summary: "" },
       },
     },
     disabled: {
@@ -112,14 +113,15 @@ and slots: \`InputField.Icon\`, \`InputField.Controls\` and \`InputField.Label\`
       },
     },
   },
+  render: function Render(args) {
+    return <InputField {...args} />;
+  },
 } satisfies Meta<typeof InputField>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
-  args: { name: "InputField" },
-};
+export const Default = {} satisfies Story;
 
 export const ReactFormHookExample: Story = {
   parameters: {
@@ -231,43 +233,12 @@ export const SlotsExample: Story = {
     controls: { disable: true },
   },
   render: function Render() {
-    const [likes, setLikes] = useState(0);
-
     return (
-      <Flex column gap={Gap.m} style={{ maxWidth: "720px" }}>
+      <Flex column gap={Gap.m}>
         <InputField label="Icon slot" type="text" prefix="🍺">
           <InputField.Icon>
             <IconMinor.FolderOpen />
           </InputField.Icon>
-        </InputField>
-
-        <InputField
-          label="Controls slot"
-          value={likes}
-          onChange={() => undefined}
-          type="number"
-        >
-          <InputField.Controls>
-            <Flex justify="space-between" style={{ width: Padding.xll }}>
-              <button
-                type="button"
-                style={{ minHeight: 32 }}
-                onClick={() => setLikes(likes + 1)}
-                aria-label="Like"
-              >
-                👍
-              </button>
-              <div>/</div>
-              <button
-                type="button"
-                style={{ minHeight: 32 }}
-                onClick={() => setLikes(Math.max(likes - 1, 0))}
-                aria-label="Dislike"
-              >
-                👎
-              </button>
-            </Flex>
-          </InputField.Controls>
         </InputField>
 
         <InputField.Label
@@ -277,7 +248,6 @@ export const SlotsExample: Story = {
         >
           <InputField
             type="number"
-            label="Price"
             prefix="$"
             suffix="AUD"
             step={0.01}

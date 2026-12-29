@@ -20,8 +20,10 @@ A checkbox with a visible label, wrapping the Checkbox component. Use
   args: {
     label: "Checkbox label",
     error: false,
+    errorText: "",
     disabled: false,
     indeterminate: false,
+    fullWidth: true,
   },
   argTypes: {
     label: {
@@ -48,6 +50,27 @@ A checkbox with a visible label, wrapping the Checkbox component. Use
         category: "State",
         defaultValue: {
           summary: "false",
+        },
+      },
+    },
+    errorText: {
+      description:
+        "Validation message rendered below the checkbox. Implies the error state.",
+      control: "text",
+      table: {
+        category: "State",
+        defaultValue: {
+          summary: "",
+        },
+      },
+    },
+    fullWidth: {
+      description: "Stretches the checkbox row to the container width.",
+      control: "boolean",
+      table: {
+        category: "Layout",
+        defaultValue: {
+          summary: "true",
         },
       },
     },
@@ -79,15 +102,8 @@ A checkbox with a visible label, wrapping the Checkbox component. Use
       },
     },
   },
-} satisfies Meta<typeof InputCheckbox>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {
   render: function Render(args) {
     const [{ checked }, updateArgs] = useArgs<InputCheckboxProps>();
-
     return (
       <InputCheckbox
         onChange={(val: boolean | undefined) => updateArgs({ checked: val })}
@@ -96,4 +112,9 @@ export const Primary: Story = {
       />
     );
   },
-};
+} satisfies Meta<typeof InputCheckbox>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;

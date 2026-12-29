@@ -18,6 +18,7 @@ interface IInputNumberProps extends Omit<
   prefix?: string;
   suffix?: string;
   required?: boolean;
+  labelPosition?: "top" | "side";
 }
 
 type IInputNumberSlots = InputFieldSlots & {

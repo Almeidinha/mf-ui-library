@@ -24,4 +24,30 @@ describe("InputCheckbox Tests", () => {
 
     expect(container).toBeEmptyDOMElement();
   });
+  it("renders errorText below the row and wires aria attributes", () => {
+    render(<InputCheckbox label="My Checkbox" errorText="You must accept" />);
+
+    const checkbox = screen.getByRole("checkbox");
+    const errorId = checkbox.getAttribute("aria-errormessage");
+
+    expect(screen.getByText("You must accept")).toBeInTheDocument();
+    expect(checkbox).toHaveAttribute("aria-invalid", "true");
+    expect(checkbox.getAttribute("aria-describedby")).toContain(errorId);
+    expect(document.getElementById(errorId ?? "")).toHaveTextContent(
+      "You must accept",
+    );
+  });
+  it("renders a single label element and toggles from the label text", async () => {
+    const spyOnChange = vi.fn();
+    const user = userEvent.setup();
+    const { container } = render(
+      <InputCheckbox label="My Checkbox" onChange={spyOnChange} />,
+    );
+
+    expect(container.querySelectorAll("label")).toHaveLength(1);
+
+    await user.click(screen.getByText("My Checkbox"));
+
+    expect(spyOnChange).toHaveBeenCalledTimes(1);
+  });
 });

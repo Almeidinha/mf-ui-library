@@ -14,6 +14,7 @@ interface IInputTextProps extends Omit<
   errorText?: string;
   prefix?: string;
   suffix?: string;
+  labelPosition?: "top" | "side";
 }
 
 export const InputText: FC<IInputTextProps, InputFieldSlots> = ({

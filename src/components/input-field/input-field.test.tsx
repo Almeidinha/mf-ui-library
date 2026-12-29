@@ -59,6 +59,41 @@ describe("InputField", () => {
       const input = screen.getByLabelText<HTMLInputElement>("Label");
       expect(input.labels).toHaveLength(1);
     });
+
+    it("renders a single label element with label, prefix and suffix", () => {
+      const { container } = render(
+        <InputField label="Label" prefix="$" suffix="AUD" />,
+      );
+
+      expect(container.querySelectorAll("label")).toHaveLength(1);
+      expect(screen.getByRole<HTMLInputElement>("textbox").labels).toHaveLength(
+        1,
+      );
+    });
+
+    it("does not add a label when Label slot has no label text", () => {
+      render(
+        <InputField.Label helpText="Hint">
+          <InputField label="Age" />
+        </InputField.Label>,
+      );
+
+      expect(
+        screen.getByLabelText<HTMLInputElement>("Age").labels,
+      ).toHaveLength(1);
+    });
+
+    it("labels the inner field when Label slot provides the text", () => {
+      render(
+        <InputField.Label label="Age">
+          <InputField />
+        </InputField.Label>,
+      );
+
+      expect(
+        screen.getByLabelText<HTMLInputElement>("Age").labels,
+      ).toHaveLength(1);
+    });
   });
 
   describe("ErrorText", () => {
@@ -96,6 +131,19 @@ describe("InputField", () => {
       expect(input).not.toHaveAttribute("aria-invalid");
       expect(input).not.toHaveAttribute("aria-errormessage");
       expect(screen.queryByText("Email is required")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("Autofill", () => {
+    it("emits a -webkit-autofill override matching the field background", () => {
+      render(<InputField label="Email" />);
+
+      const cssText = [...document.querySelectorAll("style")]
+        .map((style) => style.textContent)
+        .join("\n");
+
+      expect(cssText).toContain("-webkit-autofill");
+      expect(cssText).toContain("-webkit-box-shadow");
     });
   });
 
