@@ -142,6 +142,7 @@ export function ModalBase({
   scroll = "paper",
   "aria-labelledby": ariaLabelledby,
   "aria-label": ariaLabel,
+  onClick: consumerOnClick,
   ...rest
 }: ModalBaseProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -195,7 +196,12 @@ export function ModalBase({
         data-scroll={scroll}
         data-fullscreen={fullScreen ? "true" : "false"}
         tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          consumerOnClick?.(e);
+          if (!e.defaultPrevented) {
+            e.stopPropagation();
+          }
+        }}
         $resolvedMaxWidth={resolvedMaxWidth}
         $fullWidth={fullWidth}
         $fullScreen={fullScreen}

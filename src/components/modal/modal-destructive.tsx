@@ -2,6 +2,7 @@ import { Button } from "components/molecules/button";
 import { Gap, Padding } from "foundation/spacing";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
+import { memo } from "react";
 import { styled } from "styled-components";
 
 import { ModalBase, ModalBaseProps } from "./modal-base";
@@ -42,7 +43,7 @@ export interface ModalDestructiveProps extends ModalBaseProps {
   onPrimaryAction: () => void;
 }
 
-export function ModalDestructive({
+const ModalDestructiveImpl = function ModalDestructive({
   children,
   primaryButtonLabel,
   closeButtonLabel,
@@ -70,4 +71,8 @@ export function ModalDestructive({
       </ModalFooter>
     </ModalBase>
   );
-}
+};
+
+export const ModalDestructive = memo(ModalDestructiveImpl);
+
+ModalDestructive.displayName = "ModalDestructive";

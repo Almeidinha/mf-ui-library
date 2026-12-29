@@ -5,7 +5,7 @@ const FOCUSABLE_SELECTOR = [
   "input",
   "select",
   "[tabindex]",
-  '[contenteditable="true"]',
+  '[contenteditable]:not([contenteditable="false"])',
 ].join(",");
 
 function getFocusableElements(surface: HTMLElement) {
@@ -67,52 +67,76 @@ function createManager(document: Document) {
       initial && entry.surface.contains(initial) ? initial : entry.surface;
     target.focus();
   };
-  const restoreInert = () => {
+  const updateInert = () => {
+    const entry = top();
+    const desired = new Set<Element>();
+    if (entry) {
+      // Preserve the overlay/backdrop and popups owned by this dialog, even
+      // when those popups are portalled elsewhere in the document.
+      const roots = [
+        entry.surface.parentElement ?? entry.surface,
+        ...getPortals(entry),
+      ];
+      const keep = new Set<Element>();
+      const parents = new Set<Element>();
+      for (const root of roots) {
+        for (let node: Element | null = root; node; node = node.parentElement) {
+          keep.add(node);
+          if (node.parentElement) {
+            parents.add(node.parentElement);
+          }
+          if (node === document.body) {
+            break;
+          }
+        }
+      }
+      for (const parent of parents) {
+        if (roots.some((root) => root.contains(parent))) {
+          continue;
+        }
+        for (const sibling of parent.children) {
+          if (!keep.has(sibling)) {
+            desired.add(sibling);
+          }
+        }
+      }
+    }
+    // Apply only the delta: rewriting inert on every background element on
+    // every DOM mutation caused thousands of attribute writes (and style
+    // invalidations) while a dialog was open over a changing page.
     inertElements.forEach((value, element) => {
-      if (value === null) {
-        element.removeAttribute("inert");
-      } else {
-        element.setAttribute("inert", value);
+      if (!desired.has(element)) {
+        if (value === null) {
+          element.removeAttribute("inert");
+        } else {
+          element.setAttribute("inert", value);
+        }
+        inertElements.delete(element);
       }
     });
-    inertElements.clear();
+    desired.forEach((element) => {
+      if (!inertElements.has(element)) {
+        inertElements.set(element, element.getAttribute("inert"));
+        element.setAttribute("inert", "");
+      }
+    });
   };
-  const updateInert = () => {
-    restoreInert();
-    const entry = top();
-    if (!entry) {
+
+  // Coalesce mutation bursts to at most one inert recomputation per frame.
+  let inertFrame: number | null = null;
+  const scheduleUpdateInert = () => {
+    const view = document.defaultView;
+    if (!view || typeof view.requestAnimationFrame !== "function") {
+      updateInert();
       return;
     }
-    // Preserve the overlay/backdrop and popups owned by this dialog, even when
-    // those popups are portalled elsewhere in the document.
-    const roots = [
-      entry.surface.parentElement ?? entry.surface,
-      ...getPortals(entry),
-    ];
-    const keep = new Set<Element>();
-    const parents = new Set<Element>();
-    for (const root of roots) {
-      for (let node: Element | null = root; node; node = node.parentElement) {
-        keep.add(node);
-        if (node.parentElement) {
-          parents.add(node.parentElement);
-        }
-        if (node === document.body) {
-          break;
-        }
-      }
+    if (inertFrame !== null) {
+      return;
     }
-    for (const parent of parents) {
-      if (roots.some((root) => root.contains(parent))) {
-        continue;
-      }
-      for (const sibling of parent.children) {
-        if (!keep.has(sibling)) {
-          inertElements.set(sibling, sibling.getAttribute("inert"));
-          sibling.setAttribute("inert", "");
-        }
-      }
-    }
+    inertFrame = view.requestAnimationFrame(() => {
+      inertFrame = null;
+      updateInert();
+    });
   };
 
   const handleFocus = (event: FocusEvent) => {
@@ -165,7 +189,9 @@ function createManager(document: Document) {
     elements[nextIndex].focus();
   };
 
-  const observer = new document.defaultView!.MutationObserver(updateInert);
+  const observer = new document.defaultView!.MutationObserver(
+    scheduleUpdateInert,
+  );
 
   return {
     add(entry: DialogFocusEntry) {
@@ -193,6 +219,10 @@ function createManager(document: Document) {
         entries.splice(entries.indexOf(entry), 1);
         updateInert();
         if (!entries.length) {
+          if (inertFrame !== null) {
+            document.defaultView?.cancelAnimationFrame(inertFrame);
+            inertFrame = null;
+          }
           observer.disconnect();
           document.removeEventListener("keydown", handleKeyDown);
           document.removeEventListener("focusin", handleFocus);

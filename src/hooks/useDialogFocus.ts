@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
 } from "react";
 
@@ -26,9 +27,11 @@ export function useDialogFocus({
   const id = useId();
   const parentId = useContext(DialogFocusContext);
   const optionsRef = useRef({ onEscape, initialFocus });
-  useEffect(() => {
+  // Layout effect: the latest callbacks are in place before the browser
+  // can dispatch the next keydown after this commit (no stale closures).
+  useLayoutEffect(() => {
     optionsRef.current = { onEscape, initialFocus };
-  }, [onEscape, initialFocus]);
+  });
   useEffect(() => {
     const surface = surfaceRef.current;
     if (!enabled || !surface) {

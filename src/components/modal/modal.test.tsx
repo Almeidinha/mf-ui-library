@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -128,5 +128,100 @@ describe("Modal tests", () => {
     expect(outside).not.toBeNull();
     await user.click(outside as HTMLElement);
     expect(handleClose).toHaveBeenCalled();
+  });
+
+  it("respects a consumer aria-label", () => {
+    render(
+      <Modal open onClose={() => undefined} aria-label="Settings">
+        <p>modal</p>
+      </Modal>,
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: "Settings" }),
+    ).toBeInTheDocument();
+  });
+
+  it("disables the secondary action while the primary action is loading", () => {
+    render(
+      <Modal
+        open
+        onClose={() => undefined}
+        primaryButtonLabel="Save"
+        secondaryButtonLabel="Docs"
+        isPrimaryActionLoading
+      >
+        <p>modal</p>
+      </Modal>,
+    );
+
+    expect(screen.getByRole("button", { name: "Docs" })).toBeDisabled();
+  });
+
+  it("calls a consumer onClick on the panel without treating it as an overlay click", async () => {
+    const handleClick = vi.fn();
+    const handleClose = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <Modal open onClose={handleClose} onClick={handleClick}>
+        <p>modal</p>
+      </Modal>,
+    );
+
+    await user.click(screen.getByText("modal"));
+    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  it("does not close when a press starts inside the modal and ends on the overlay", () => {
+    const handleClose = vi.fn();
+
+    render(
+      <Modal open onClose={handleClose}>
+        <p>modal</p>
+      </Modal>,
+    );
+
+    const outside = screen.getByRole("dialog").parentElement as HTMLElement;
+    fireEvent.mouseDown(screen.getByText("modal"));
+    fireEvent.mouseUp(outside);
+    fireEvent.click(outside);
+
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  it("does not close when a press starts on the overlay and ends inside the modal", () => {
+    const handleClose = vi.fn();
+
+    render(
+      <Modal open onClose={handleClose}>
+        <p>modal</p>
+      </Modal>,
+    );
+
+    const outside = screen.getByRole("dialog").parentElement as HTMLElement;
+    fireEvent.mouseDown(outside);
+    fireEvent.mouseUp(screen.getByText("modal"));
+    fireEvent.click(outside);
+
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  it("closes on a full press on the overlay", () => {
+    const handleClose = vi.fn();
+
+    render(
+      <Modal open onClose={handleClose}>
+        <p>modal</p>
+      </Modal>,
+    );
+
+    const outside = screen.getByRole("dialog").parentElement as HTMLElement;
+    fireEvent.mouseDown(outside);
+    fireEvent.mouseUp(outside);
+    fireEvent.click(outside);
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
   });
 });

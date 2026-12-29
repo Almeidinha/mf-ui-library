@@ -240,25 +240,21 @@ Sizing (\`maxWidth\`, \`fullWidth\`, \`fullScreen\`), scroll behavior (\`paper\`
       },
     },
   },
+  render: function Render(args) {
+    const [{ open }, updateArgs] = useArgs<ModalProps>();
+    return (
+      <div style={{ height: 350 }}>
+        <Button onClick={() => updateArgs({ open: !open })}>Open Modal</Button>
+        <Modal {...args} onClose={() => updateArgs({ open: false })} />
+      </div>
+    );
+  },
 } satisfies Meta<typeof Modal>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function ModalStoryRenderer(args: ModalProps) {
-  const [{ open }, updateArgs] = useArgs<ModalProps>();
-
-  return (
-    <div style={{ height: 350 }}>
-      <Button onClick={() => updateArgs({ open: !open })}>Open Modal</Button>
-      <Modal {...args} onClose={() => updateArgs({ open: false })} />
-    </div>
-  );
-}
-
-export const Docs: Story = {
-  render: ModalStoryRenderer,
-};
+export const Default = {} satisfies Story;
 
 export const AsyncAction: Story = {
   render: function Render(args) {

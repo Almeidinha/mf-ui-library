@@ -6,7 +6,7 @@ import { Borders } from "foundation/colors";
 import { Gap, Padding } from "foundation/spacing";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
-import { ReactNode, useId } from "react";
+import { memo, ReactNode, useId } from "react";
 import { styled } from "styled-components";
 
 import { ModalBase, ModalBaseProps } from "./modal-base";
@@ -61,7 +61,7 @@ export type ModalProps = ModalBaseProps & {
   closeAriaLabel?: string;
 };
 
-export function Modal({
+const ModalImpl = function Modal({
   title,
   children,
   primaryButtonLabel,
@@ -74,6 +74,8 @@ export function Modal({
   isPrimaryActionLoading = false,
   customFooter,
   closeAriaLabel = "Close modal",
+  "aria-label": consumerAriaLabel,
+  "aria-labelledby": consumerAriaLabelledby,
   ...baseProps
 }: ModalProps) {
   const titleId = useId();
@@ -87,8 +89,8 @@ export function Modal({
     <ModalBase
       {...baseProps}
       onClose={onClose}
-      aria-labelledby={title ? titleId : undefined}
-      aria-label={title ? undefined : "Modal"}
+      aria-labelledby={consumerAriaLabelledby ?? (title ? titleId : undefined)}
+      aria-label={consumerAriaLabel ?? (title ? undefined : "Modal")}
     >
       <If is={isDefined(title)}>
         <ModalHeader>
@@ -113,6 +115,7 @@ export function Modal({
                   subtle
                   onClick={onSecondaryAction}
                   name="modal-secondary-button"
+                  disabled={isPrimaryActionLoading}
                 >
                   {secondaryButtonLabel}
                 </Button>
@@ -145,4 +148,8 @@ export function Modal({
       </If>
     </ModalBase>
   );
-}
+};
+
+export const Modal = memo(ModalImpl);
+
+Modal.displayName = "Modal";

@@ -1,11 +1,13 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 let lockCount = 0;
 let originalOverflow = "";
 let originalPaddingRight = "";
 
 export function useLockBodyScroll(locked: boolean) {
-  useEffect(() => {
+  // Layout effect: apply the lock before paint so the disappearing
+  // scrollbar (and compensating padding) never shifts layout for a frame.
+  useLayoutEffect(() => {
     if (
       !locked ||
       typeof document === "undefined" ||

@@ -1,7 +1,7 @@
 import { Background } from "foundation/colors";
 import { ZIndex } from "foundation/z-index";
 import { useLockBodyScroll } from "hooks/useLockBodyScroll";
-import React from "react";
+import React, { useRef } from "react";
 import { css, keyframes, styled } from "styled-components";
 
 const fadeIn = keyframes`
@@ -89,13 +89,36 @@ export function Overlay({
   animated = true,
 }: OverlayProps) {
   useLockBodyScroll(open && lockBodyScroll);
+  // null = no preceding mouse event recorded (bare/synthetic click, e.g.
+  // from assistive tech), which must still count as an overlay click.
+  const pointerDownOnOverlayRef = useRef<boolean | null>(null);
+  const pointerUpOnOverlayRef = useRef<boolean | null>(null);
 
   if (!open) {
     return null;
   }
 
+  // Only treat it as an overlay click when the press both starts and
+  // ends on the overlay itself; a click after dragging from the panel
+  // onto the backdrop (or vice versa) has the overlay as its common
+  // ancestor and would otherwise spuriously close.
+  const handleMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+    pointerDownOnOverlayRef.current = event.target === event.currentTarget;
+  };
+
+  const handleMouseUp = (event: React.MouseEvent<HTMLDivElement>) => {
+    pointerUpOnOverlayRef.current = event.target === event.currentTarget;
+  };
+
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) {
+    const shouldClose =
+      event.target === event.currentTarget &&
+      pointerDownOnOverlayRef.current !== false &&
+      pointerUpOnOverlayRef.current !== false;
+    pointerDownOnOverlayRef.current = null;
+    pointerUpOnOverlayRef.current = null;
+
+    if (!shouldClose) {
       return;
     }
 
@@ -110,6 +133,8 @@ export function Overlay({
       $scroll={scroll}
       $fullScreen={fullScreen}
       $animated={animated}
+      onMouseDown={handleMouseDown}
+      onMouseUp={handleMouseUp}
       onClick={handleClick}
     >
       {children}
