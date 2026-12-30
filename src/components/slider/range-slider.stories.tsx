@@ -1,18 +1,30 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flex } from "components/layout";
-import { Body } from "components/typography";
-import { Gap } from "foundation/spacing";
 import { useArgs } from "storybook/internal/preview-api";
 
 import { RangeSlider, RangeSliderProps } from "./range-slider";
 
-// Deterministic sample data keeps stories and visual tests reproducible.
+type RangeSliderStoryArgs = RangeSliderProps & {
+  /** Story-only: show the histogram graph built from the sample data. */
+  showGraph?: boolean;
+};
+
+// Deterministic bell-shaped sample data (peak at 25, like typical prices)
+// so the histogram has varied bar heights instead of a flat line. The
+// graph aggregates occurrences per value, so pushing each value `count`
+// times is all it takes; counts come from a Gaussian weight per value.
 const prices: number[] = [];
-for (let i = 0; i < 500; i++) {
-  prices.push(((i * 37) % 50) + 1);
+for (let value = 1; value <= 50; value++) {
+  const distance = value - 25;
+  const count = Math.max(
+    2,
+    Math.round(120 * Math.exp(-(distance * distance) / (2 * 8 * 8))),
+  );
+  for (let i = 0; i < count; i++) {
+    prices.push(value);
+  }
 }
 
-const meta = {
+const meta: Meta<RangeSliderStoryArgs> = {
   title: "Components/RangeSlider",
   component: RangeSlider,
   parameters: {
@@ -20,7 +32,10 @@ const meta = {
       description: {
         component: `
  The Graph is built on top of the \`recharts\` library, which provides a solid
- foundation for building charts with complex interactions.
+ foundation for building charts with complex interactions. When \`data\` is
+ provided, the component builds a bar graph on top of the slider and uses
+ the data's minimum and maximum values as the slider range; toggle the
+ \`showGraph\` story control to preview with and without it.
 ---
 
 ## How to use
@@ -42,7 +57,7 @@ import { RangeSlider } from './index'
   args: {
     min: 0,
     max: 100,
-    values: [0, 100],
+    values: [10, 35],
     prefix: "",
     graphHeight: 100,
     editable: false,
@@ -51,6 +66,7 @@ import { RangeSlider } from './index'
     minLabel: "Min",
     onChange: undefined,
     onKeyUp: undefined,
+    showGraph: true,
   },
   argTypes: {
     min: {
@@ -68,7 +84,7 @@ import { RangeSlider } from './index'
     values: {
       description: "Controlled lower and upper values for the selected range.",
       table: {
-        defaultValue: { summary: "[0, 100]" },
+        defaultValue: { summary: "[10, 35]" },
       },
     },
     prefix: {
@@ -104,10 +120,21 @@ import { RangeSlider } from './index'
     data: {
       description:
         "readonly number[] - An array of numbers representing the data points for the graph. " +
-        "The graph will use the minimum and maximum values of this array as the range for the slider.",
+        "The graph will use the minimum and maximum values of this array as the range for the slider. " +
+        "In this story the data is driven by the showGraph control.",
+      control: false,
       table: {
         type: { summary: "readonly number[]" },
         defaultValue: { summary: "undefined" },
+      },
+    },
+    showGraph: {
+      description:
+        "Story-only: render the histogram graph from the sample data and adopt its domain (1–50) as the slider range.",
+      control: "boolean",
+      table: {
+        category: "Story controls",
+        defaultValue: { summary: "true" },
       },
     },
     onChange: {
@@ -125,40 +152,21 @@ import { RangeSlider } from './index'
       },
     },
   },
-} satisfies Meta<typeof RangeSlider>;
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<RangeSliderStoryArgs>();
+    const { showGraph, ...rest } = args;
+
+    return (
+      <RangeSlider
+        {...rest}
+        data={showGraph ? prices : undefined}
+        onChange={(values) => updateArgs({ values })}
+      />
+    );
+  },
+};
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<RangeSliderProps>();
-
-    return (
-      <RangeSlider {...args} onChange={(values) => updateArgs({ values })} />
-    );
-  },
-};
-
-export const WithGraph: Story = {
-  render: function Render(args) {
-    const [, updateArgs] = useArgs<RangeSliderProps>();
-
-    return (
-      <Flex column gap={Gap.l}>
-        <Body style={{ whiteSpace: "pre-line" }}>
-          <p>
-            If you provide a data property, the component will build Bar graph
-            on top of the slider and use it`s minimum and maximum values as a
-            range
-          </p>
-        </Body>
-        <RangeSlider
-          {...args}
-          data={prices}
-          onChange={(values) => updateArgs({ values })}
-        />
-      </Flex>
-    );
-  },
-};
+export const Default = {} satisfies Story;

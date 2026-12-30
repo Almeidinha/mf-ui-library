@@ -38,10 +38,18 @@ const HandleContainer = styled.div<{ $left: number; $thumbHeight: number }>`
     background-color: ${Actions.Primary.Default};
   }
 
-  &:focus-visible {
+  &:hover::before {
+    background-color: ${Actions.Primary.Hover};
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  /* Ring follows the thumb circle itself, not the 32px hit box. */
+  &:focus-visible::before {
     outline: 2px solid ${Actions.Primary.Default};
     outline-offset: 2px;
-    border-radius: ${Radii.circle};
   }
 `;
 

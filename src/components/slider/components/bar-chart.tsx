@@ -1,6 +1,6 @@
 import { Surface } from "foundation/colors";
 import { FC } from "helpers/generic-types";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { Bar, BarChart, ResponsiveContainer } from "recharts";
 
 interface IProps {
@@ -26,7 +26,7 @@ const getBaseChartData = (data: readonly number[]): BaseChartDatum[] => {
     .sort((a, b) => a.value - b.value);
 };
 
-export const BarChartComponent: FC<IProps> = ({ data, highlight }) => {
+const BarChartComponentImpl: FC<IProps> = ({ data, highlight }) => {
   const baseData = useMemo(() => {
     return getBaseChartData(data);
   }, [data]);
@@ -57,3 +57,7 @@ export const BarChartComponent: FC<IProps> = ({ data, highlight }) => {
     </ResponsiveContainer>
   );
 };
+
+export const BarChartComponent = memo(BarChartComponentImpl);
+
+BarChartComponent.displayName = "BarChartComponent";

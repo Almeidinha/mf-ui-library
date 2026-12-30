@@ -1,14 +1,7 @@
 import { InputField } from "components/input-field";
 import { Padding } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
-import {
-  FocusEvent,
-  KeyboardEvent,
-  memo,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { FocusEvent, KeyboardEvent, memo, useCallback, useState } from "react";
 import { styled } from "styled-components";
 
 import { FieldContainer, SliderType, ValueType } from "../types";
@@ -39,9 +32,11 @@ const clamp = (value: number, min: number, max: number): number => {
 const getNextCommittedValue = (
   rawValue: string,
   valueType: ValueType,
-  props: ISliderInputs,
+  type: SliderType,
+  range: readonly [number, number],
+  minValue: number,
+  maxValue: number,
 ): number => {
-  const { type, range, minValue, maxValue } = props;
   const parsedValue = Number(rawValue);
 
   if (!Number.isFinite(parsedValue)) {
@@ -59,29 +54,28 @@ const getNextCommittedValue = (
   return clamp(parsedValue, minValue, range[1]);
 };
 
-const SliderInputsBase: FC<ISliderInputs> = (props) => {
-  const {
-    type,
-    minValue,
-    maxValue,
-    prefix = "",
-    maxLabel = "Max",
-    minLabel = "Min",
-    onChange,
-    onKeyUp,
-    range,
-  } = props;
-
+const SliderInputsBase: FC<ISliderInputs> = ({
+  type,
+  minValue,
+  maxValue,
+  prefix = "",
+  maxLabel = "Max",
+  minLabel = "Min",
+  onChange,
+  onKeyUp,
+  range,
+}) => {
   const [minDraft, setMinDraft] = useState<string>(String(minValue));
   const [maxDraft, setMaxDraft] = useState<string>(String(maxValue));
+  // A field is "dirty" once typed into, until its value commits (blur/
+  // Enter). Display shows the draft while dirty, otherwise mirrors the
+  // prop value — so slider drags update the inputs on the same commit
+  // (no effect lag) without clobbering an in-progress edit.
+  const [dirtyMin, setDirtyMin] = useState(false);
+  const [dirtyMax, setDirtyMax] = useState(false);
 
-  useEffect(() => {
-    setMinDraft(String(minValue));
-  }, [minValue]);
-
-  useEffect(() => {
-    setMaxDraft(String(maxValue));
-  }, [maxValue]);
+  const minDisplay = dirtyMin ? minDraft : String(minValue);
+  const maxDisplay = dirtyMax ? maxDraft : String(maxValue);
 
   const notifyKeyUp = useCallback(
     (event: KeyboardEvent<HTMLInputElement>) => {
@@ -95,8 +89,18 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
 
   const commitValue = useCallback(
     (valueType: ValueType) => {
+      setDirtyMin(false);
+      setDirtyMax(false);
+
       if (type === SliderType.Single) {
-        const nextValue = getNextCommittedValue(maxDraft, ValueType.MAX, props);
+        const nextValue = getNextCommittedValue(
+          maxDraft,
+          ValueType.MAX,
+          type,
+          range,
+          minValue,
+          maxValue,
+        );
         setMaxDraft(String(nextValue));
 
         if (nextValue !== maxValue) {
@@ -107,7 +111,14 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
       }
 
       if (valueType === ValueType.MIN) {
-        const nextMin = getNextCommittedValue(minDraft, ValueType.MIN, props);
+        const nextMin = getNextCommittedValue(
+          minDraft,
+          ValueType.MIN,
+          type,
+          range,
+          minValue,
+          maxValue,
+        );
         const nextRange: [number, number] = [
           nextMin,
           Math.max(nextMin, maxValue),
@@ -123,7 +134,14 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
         return;
       }
 
-      const nextMax = getNextCommittedValue(maxDraft, ValueType.MAX, props);
+      const nextMax = getNextCommittedValue(
+        maxDraft,
+        ValueType.MAX,
+        type,
+        range,
+        minValue,
+        maxValue,
+      );
       const nextRange: [number, number] = [
         Math.min(minValue, nextMax),
         nextMax,
@@ -136,13 +154,21 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
         onChange(nextRange);
       }
     },
-    [maxDraft, maxValue, minDraft, minValue, onChange, props, type],
+    [maxDraft, maxValue, minDraft, minValue, onChange, range, type],
   );
+
+  const handleFocus = (valueType: ValueType) => (): void => {
+    // Start each edit session from the current prop value.
+    if (valueType === ValueType.MIN) {
+      setMinDraft(String(minValue));
+    } else {
+      setMaxDraft(String(maxValue));
+    }
+  };
 
   const handleBlur =
     (valueType: ValueType) =>
-    (event: FocusEvent<HTMLInputElement>): void => {
-      event.currentTarget.blur();
+    (_event: FocusEvent<HTMLInputElement>): void => {
       commitValue(valueType);
     };
 
@@ -150,6 +176,8 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
     (valueType: ValueType) =>
     (event: KeyboardEvent<HTMLInputElement>): void => {
       if (event.key === "Enter") {
+        // Prevent implicit form submission when editing inside a form.
+        event.preventDefault();
         commitValue(valueType);
       }
     };
@@ -167,10 +195,12 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
             min={range[0]}
             max={range[1]}
             step={1}
-            value={minDraft}
+            value={minDisplay}
             onChange={(event) => {
               setMinDraft(event.currentTarget.value);
+              setDirtyMin(true);
             }}
+            onFocus={handleFocus(ValueType.MIN)}
             onBlur={handleBlur(ValueType.MIN)}
             onKeyDown={handleKeyDown(ValueType.MIN)}
             onKeyUp={notifyKeyUp}
@@ -187,10 +217,12 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
             min={range[0]}
             max={range[1]}
             step={1}
-            value={maxDraft}
+            value={maxDisplay}
             onChange={(event) => {
               setMaxDraft(event.currentTarget.value);
+              setDirtyMax(true);
             }}
+            onFocus={handleFocus(ValueType.MAX)}
             onBlur={handleBlur(ValueType.MAX)}
             onKeyDown={handleKeyDown(ValueType.MAX)}
             onKeyUp={notifyKeyUp}
@@ -208,10 +240,12 @@ const SliderInputsBase: FC<ISliderInputs> = (props) => {
       min={range[0]}
       max={range[1]}
       step={1}
-      value={maxDraft}
+      value={maxDisplay}
       onChange={(event) => {
         setMaxDraft(event.currentTarget.value);
+        setDirtyMax(true);
       }}
+      onFocus={handleFocus(ValueType.MAX)}
       onBlur={handleBlur(ValueType.MAX)}
       onKeyDown={handleKeyDown(ValueType.MAX)}
       onKeyUp={notifyKeyUp}

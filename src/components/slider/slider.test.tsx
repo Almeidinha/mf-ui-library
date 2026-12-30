@@ -62,4 +62,13 @@ describe("Slider / RangeSlider Tests", () => {
     expect(handleChange).toHaveBeenCalledWith(30);
     expect(slider).toBeInTheDocument();
   });
+
+  it("clamps non-finite values into the domain", () => {
+    const { rerender } = render(<Slider max={50} value={Number.NaN} />);
+
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "0");
+
+    rerender(<Slider max={50} value={Number.POSITIVE_INFINITY} />);
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "50");
+  });
 });

@@ -2,7 +2,15 @@ import { Flex } from "components/layout";
 import { Label } from "components/typography";
 import { Margin, Padding } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { styled } from "styled-components";
 
 import { BarChartComponent } from "./components/bar-chart";
@@ -69,11 +77,14 @@ const clamp = (value: number, min: number, max: number): number => {
 };
 
 const getDomainFromData = (data: number[]): readonly [number, number] => {
-  let currentMin = data[0];
-  let currentMax = data[0];
+  let currentMin = Infinity;
+  let currentMax = -Infinity;
 
-  for (let i = 1; i < data.length; i += 1) {
-    const value = data[i];
+  for (const value of data) {
+    // Non-finite samples would poison the domain (NaN propagates).
+    if (!Number.isFinite(value)) {
+      continue;
+    }
     if (value < currentMin) {
       currentMin = value;
     }
@@ -82,7 +93,7 @@ const getDomainFromData = (data: number[]): readonly [number, number] => {
     }
   }
 
-  return [currentMin, currentMax];
+  return Number.isFinite(currentMin) ? [currentMin, currentMax] : [0, 100];
 };
 
 const normalizeRangeValues = (
@@ -92,9 +103,12 @@ const normalizeRangeValues = (
   const [rangeMin, rangeMax] = range;
   const rawMin = values[0] ?? rangeMin;
   const rawMax = values[1] ?? rangeMax;
+  // NaN falls back to the bound; +/-Infinity clamp naturally below.
+  const safeRawMin = Number.isNaN(rawMin) ? rangeMin : rawMin;
+  const safeRawMax = Number.isNaN(rawMax) ? rangeMax : rawMax;
 
-  const nextMin = clamp(Math.min(rawMin, rawMax), rangeMin, rangeMax);
-  const nextMax = clamp(Math.max(rawMin, rawMax), rangeMin, rangeMax);
+  const nextMin = clamp(Math.min(safeRawMin, safeRawMax), rangeMin, rangeMax);
+  const nextMax = clamp(Math.max(safeRawMin, safeRawMax), rangeMin, rangeMax);
 
   return [nextMin, nextMax];
 };
@@ -168,7 +182,15 @@ const RangeValues = memo((props: RangeValuesProps) => {
 
 RangeValues.displayName = "RangeValues";
 
-export const RangeSlider: FC<RangeSliderProps> = ({
+const getRangeHandleAriaLabel = (index: number): string =>
+  index === 0 ? "Minimum value" : "Maximum value";
+
+type PreviewState = {
+  values: readonly [number, number];
+  range: readonly [number, number];
+};
+
+const RangeSliderImpl: FC<RangeSliderProps> = ({
   min = 0,
   max = 100,
   values,
@@ -184,25 +206,26 @@ export const RangeSlider: FC<RangeSliderProps> = ({
   const hasData = Array.isArray(data) && data.length > 0;
 
   const range = useMemo<readonly [number, number]>(() => {
-    if (hasData && data) {
-      return getDomainFromData(data);
-    }
+    const [rawMin, rawMax] =
+      hasData && data ? getDomainFromData(data) : [min, max];
+    const lo = Math.min(rawMin, rawMax);
+    const hi = Math.max(rawMin, rawMax);
 
-    return [min, max];
+    // A collapsed domain (min === max) breaks percent math downstream.
+    return hi > lo ? [lo, hi] : [lo, lo + 1];
   }, [data, hasData, min, max]);
 
   const safeValues = useMemo(() => {
     return normalizeRangeValues(values, range);
   }, [values, range]);
 
-  const [previewValues, setPreviewValues] = useState<
-    readonly [number, number] | null
-  >(null);
+  // Preview highlights are tagged with the range they were computed for;
+  // a stale preview from a previous domain is ignored by construction.
+  const [preview, setPreview] = useState<PreviewState | null>(null);
 
   const rafIdRef = useRef<number | null>(null);
-  const pendingPreviewValuesRef = useRef<readonly [number, number] | null>(
-    null,
-  );
+  const pendingPreviewRef = useRef<PreviewState | null>(null);
+  const latestRangeRef = useRef(range);
 
   useEffect(() => {
     return () => {
@@ -212,9 +235,13 @@ export const RangeSlider: FC<RangeSliderProps> = ({
     };
   }, []);
 
+  useLayoutEffect(() => {
+    latestRangeRef.current = range;
+  });
+
   const highlight = useMemo<readonly number[]>(() => {
-    return previewValues ?? safeValues;
-  }, [previewValues, safeValues]);
+    return preview && preview.range === range ? preview.values : safeValues;
+  }, [preview, range, safeValues]);
 
   const schedulePreviewUpdate = useCallback(
     (nextValues: readonly [number, number]): void => {
@@ -222,7 +249,10 @@ export const RangeSlider: FC<RangeSliderProps> = ({
         return;
       }
 
-      pendingPreviewValuesRef.current = nextValues;
+      pendingPreviewRef.current = {
+        values: nextValues,
+        range: latestRangeRef.current,
+      };
 
       if (rafIdRef.current !== null) {
         return;
@@ -230,10 +260,10 @@ export const RangeSlider: FC<RangeSliderProps> = ({
 
       rafIdRef.current = requestAnimationFrame(() => {
         rafIdRef.current = null;
-        const pending = pendingPreviewValuesRef.current;
-        pendingPreviewValuesRef.current = null;
-        if (pending) {
-          setPreviewValues(pending);
+        const pending = pendingPreviewRef.current;
+        pendingPreviewRef.current = null;
+        if (pending && pending.range === latestRangeRef.current) {
+          setPreview(pending);
         }
       });
     },
@@ -243,10 +273,17 @@ export const RangeSlider: FC<RangeSliderProps> = ({
   const handleChange = useCallback(
     (newValues: readonly number[]): void => {
       const nextValues = normalizeUpdateValues(newValues, range);
-      setPreviewValues(null);
+      pendingPreviewRef.current = null;
+      setPreview(null);
       onChange?.([nextValues[0], nextValues[1]]);
     },
     [onChange, range],
+  );
+
+  const getHandleAriaValueText = useCallback(
+    (currentValue: number): string =>
+      prefix ? `${prefix} ${currentValue}` : `${currentValue}`,
+    [prefix],
   );
 
   const handleUpdate = useCallback(
@@ -290,12 +327,8 @@ export const RangeSlider: FC<RangeSliderProps> = ({
           type={SliderType.Range}
           onChange={handleChange}
           onUpdate={hasData ? handleUpdate : undefined}
-          getHandleAriaLabel={(index) =>
-            index === 0 ? "Minimum value" : "Maximum value"
-          }
-          getHandleAriaValueText={(currentValue) =>
-            prefix ? `${prefix} ${currentValue}` : `${currentValue}`
-          }
+          getHandleAriaLabel={getRangeHandleAriaLabel}
+          getHandleAriaValueText={getHandleAriaValueText}
         />
 
         <RangeValues
@@ -312,3 +345,7 @@ export const RangeSlider: FC<RangeSliderProps> = ({
     </ComponentWrapper>
   );
 };
+
+export const RangeSlider = memo(RangeSliderImpl);
+
+RangeSlider.displayName = "RangeSlider";

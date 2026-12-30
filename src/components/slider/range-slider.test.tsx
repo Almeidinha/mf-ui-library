@@ -187,6 +187,45 @@ describe("Slider / RangeSlider Tests", () => {
     expect(handleChange).toHaveBeenCalledTimes(4);
   });
 
+  it("commits the typed value on Enter without submitting a surrounding form", () => {
+    const handleChange = vi.fn();
+
+    render(
+      <ControlledRangeSlider
+        editable
+        max={50}
+        initialValues={[10, 50]}
+        onChange={handleChange}
+      />,
+    );
+
+    const maxInput: HTMLInputElement = screen.getByRole("spinbutton", {
+      name: "Maximum value",
+    });
+    fireEvent.change(maxInput, { target: { value: "30" } });
+    const notPrevented = fireEvent.keyDown(maxInput, { key: "Enter" });
+
+    expect(notPrevented).toBe(false);
+    expect(handleChange).toHaveBeenCalledWith([10, 30]);
+  });
+
+  it("sanitizes non-finite values and collapsed domains", () => {
+    render(<RangeSlider max={50} values={[Number.NaN, 50]} />);
+
+    const [first] = screen.getAllByRole("slider");
+    expect(first).toHaveAttribute("aria-valuenow", "0");
+  });
+
+  it("expands a collapsed data domain instead of rendering a broken slider", () => {
+    render(<RangeSlider values={[5, 5]} data={[5, 5, 5]} />);
+
+    const sliders = screen.getAllByRole("slider");
+    expect(sliders).toHaveLength(2);
+    expect(sliders[0]).toHaveAttribute("aria-valuemin", "5");
+    expect(sliders[0]).toHaveAttribute("aria-valuemax", "6");
+    expect(sliders[0]).toHaveAttribute("aria-valuenow", "5");
+  });
+
   it("Should Render the Graph", () => {
     render(<RangeSlider values={[10, 50]} data={data} />);
 

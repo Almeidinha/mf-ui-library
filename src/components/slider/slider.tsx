@@ -2,7 +2,7 @@ import { Flex } from "components/layout";
 import { Label } from "components/typography";
 import { Padding } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
-import { useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { styled } from "styled-components";
 
 import { SliderComponent } from "./components/slider-component";
@@ -46,7 +46,9 @@ const clamp = (value: number, min: number, max: number): number => {
   return Math.min(Math.max(value, min), max);
 };
 
-export const Slider: FC<SliderProps> = ({
+const getSliderHandleAriaLabel = (): string => "Value";
+
+const SliderImpl: FC<SliderProps> = ({
   min = 0,
   max,
   value,
@@ -56,12 +58,29 @@ export const Slider: FC<SliderProps> = ({
   onKeyUp,
 }) => {
   const domain = useMemo<readonly [number, number]>(() => {
-    return [min, max];
+    const lo = Number.isFinite(min) ? min : 0;
+    const rawHi = Number.isFinite(max) ? max : lo + 100;
+    const hi = Math.max(rawHi, lo);
+
+    // A collapsed domain (min === max) breaks percent math downstream.
+    return hi > lo ? [lo, hi] : [lo, lo + 1];
   }, [min, max]);
 
   const safeValue = useMemo(() => {
-    return clamp(value, min, max);
-  }, [value, min, max]);
+    // NaN falls back to the minimum; +/-Infinity clamp to the extremes.
+    return Number.isNaN(value) ? domain[0] : clamp(value, domain[0], domain[1]);
+  }, [value, domain]);
+
+  const sliderValues = useMemo<readonly [number]>(
+    () => [safeValue],
+    [safeValue],
+  );
+
+  const getHandleAriaValueText = useCallback(
+    (currentValue: number): string =>
+      prefix ? `${prefix} ${currentValue}` : `${currentValue}`,
+    [prefix],
+  );
 
   const handleChange = useCallback(
     (newValues: readonly number[]): void => {
@@ -90,20 +109,18 @@ export const Slider: FC<SliderProps> = ({
       <SlideWrapper>
         <SliderComponent
           domain={domain}
-          values={[safeValue]}
+          values={sliderValues}
           type={SliderType.Single}
           onChange={handleChange}
-          getHandleAriaLabel={() => "Value"}
-          getHandleAriaValueText={(currentValue) =>
-            prefix ? `${prefix} ${currentValue}` : `${currentValue}`
-          }
+          getHandleAriaLabel={getSliderHandleAriaLabel}
+          getHandleAriaValueText={getHandleAriaValueText}
         />
 
         {editable ? (
           <SliderInputs
             type={SliderType.Single}
             range={domain}
-            minValue={min}
+            minValue={domain[0]}
             maxValue={safeValue}
             onChange={handleInputsChange}
             onKeyUp={onKeyUp}
@@ -115,3 +132,7 @@ export const Slider: FC<SliderProps> = ({
     </ComponentWrapper>
   );
 };
+
+export const Slider = memo(SliderImpl);
+
+Slider.displayName = "Slider";

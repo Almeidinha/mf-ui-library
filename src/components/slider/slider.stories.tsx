@@ -86,15 +86,14 @@ import { Slider } from './index'
       },
     },
   },
-} satisfies Meta<typeof Slider>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {
   render: function Render(args) {
     const [, updateArgs] = useArgs<SliderProps>();
 
     return <Slider {...args} onChange={(value) => updateArgs({ value })} />;
   },
-};
+} satisfies Meta<typeof Slider>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
