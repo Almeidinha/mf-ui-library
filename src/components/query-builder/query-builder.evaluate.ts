@@ -66,7 +66,10 @@ function normalize(value: unknown, field?: QueryField): unknown {
     case "date":
       return toTimestamp(value);
     case "boolean":
-      return Boolean(value);
+      // String booleans from APIs ("false") must not coerce to true.
+      return typeof value === "string"
+        ? value.trim().toLowerCase() === "true"
+        : Boolean(value);
     default:
       return typeof value === "string" ? value.toLowerCase() : value;
   }
@@ -158,9 +161,9 @@ export function matchesCondition(
     case "isNotEmpty":
       return !isEmptyValue(raw);
     case "isTrue":
-      return Boolean(raw);
+      return normalize(raw, field) === true;
     case "isFalse":
-      return !raw;
+      return normalize(raw, field) !== true;
     default:
       break;
   }

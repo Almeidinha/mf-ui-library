@@ -7,7 +7,16 @@ import { Radii } from "foundation/radii";
 import { Gap, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { FC } from "helpers/generic-types";
-import { Fragment, ReactElement, useCallback, useMemo, useState } from "react";
+import {
+  Fragment,
+  memo,
+  ReactElement,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { css, styled } from "styled-components";
 
 import {
@@ -187,7 +196,7 @@ type ValueEditorProps = {
   onChange: (value: unknown) => void;
 };
 
-function ValueEditor({
+const ValueEditorImpl = function ValueEditor({
   field,
   operator,
   value,
@@ -271,7 +280,30 @@ function ValueEditor({
   }
 
   if (field?.type === "boolean") {
-    return null;
+    const booleanValue =
+      typeof value === "boolean"
+        ? String(value)
+        : value === "true" || value === "false"
+          ? value
+          : undefined;
+
+    return (
+      <ValueCell>
+        <StringSelect
+          options={[
+            { value: "true", label: "True" },
+            { value: "false", label: "False" },
+          ]}
+          value={booleanValue}
+          disabled={disabled}
+          ariaLabel={`Value for condition ${position}`}
+          placeholder="Select a value"
+          menuHeight={220}
+          rowHeight={36}
+          onChange={(next) => onChange(next === "true")}
+        />
+      </ValueCell>
+    );
   }
 
   return (
@@ -287,30 +319,30 @@ function ValueEditor({
       />
     </ValueCell>
   );
-}
+};
+
+const ValueEditor = memo(ValueEditorImpl);
 
 type ConditionEditorProps = {
   condition: QueryCondition;
   position: number;
   fields: QueryField[];
+  fieldOptions: { value: string; label: string }[];
   disabled?: boolean;
   actions: QueryActions;
 };
 
-function ConditionEditor({
+const ConditionEditorImpl = function ConditionEditor({
   condition,
   position,
   fields,
+  fieldOptions,
   disabled,
   actions,
 }: ConditionEditorProps) {
   const field = fields.find((item) => item.id === condition.field);
-  const operators = getOperatorsForField(field);
+  const operators = useMemo(() => getOperatorsForField(field), [field]);
 
-  const fieldOptions = useMemo(
-    () => fields.map((item) => ({ value: item.id, label: item.label })),
-    [fields],
-  );
   const operatorOptions = useMemo(
     () =>
       operators.map((operator) => ({
@@ -318,6 +350,11 @@ function ConditionEditor({
         label: QUERY_OPERATOR_LABELS[operator],
       })),
     [operators],
+  );
+
+  const handleValueChange = useCallback(
+    (value: unknown) => actions.updateCondition(condition.id, { value }),
+    [actions, condition.id],
   );
 
   const handleFieldChange = (fieldId: string | undefined) => {
@@ -377,7 +414,7 @@ function ConditionEditor({
         value={condition.value}
         disabled={disabled}
         position={position}
-        onChange={(value) => actions.updateCondition(condition.id, { value })}
+        onChange={handleValueChange}
       />
 
       <RemoveCell>
@@ -392,23 +429,27 @@ function ConditionEditor({
       </RemoveCell>
     </ConditionRow>
   );
-}
+};
+
+const ConditionEditor = memo(ConditionEditorImpl);
 
 type GroupEditorProps = {
   group: QueryGroup;
   depth: number;
   maxDepth: number;
   fields: QueryField[];
+  fieldOptions: { value: string; label: string }[];
   disabled?: boolean;
   actions: QueryActions;
   "aria-label"?: string;
 };
 
-function GroupEditor({
+const GroupEditorImpl = function GroupEditor({
   group,
   depth,
   maxDepth,
   fields,
+  fieldOptions,
   disabled,
   actions,
   "aria-label": ariaLabel,
@@ -442,6 +483,7 @@ function GroupEditor({
             size="small"
             variant={group.conjunction === "and" ? "primary" : "basic"}
             aria-pressed={group.conjunction === "and"}
+            disabled={disabled}
             onClick={() => setConjunction("and")}
           >
             AND
@@ -450,6 +492,7 @@ function GroupEditor({
             size="small"
             variant={group.conjunction === "or" ? "primary" : "basic"}
             aria-pressed={group.conjunction === "or"}
+            disabled={disabled}
             onClick={() => setConjunction("or")}
           >
             OR
@@ -510,6 +553,7 @@ function GroupEditor({
                   depth={depth + 1}
                   maxDepth={maxDepth}
                   fields={fields}
+                  fieldOptions={fieldOptions}
                   disabled={disabled}
                   actions={actions}
                 />
@@ -518,6 +562,7 @@ function GroupEditor({
                   condition={child}
                   position={index + 1}
                   fields={fields}
+                  fieldOptions={fieldOptions}
                   disabled={disabled}
                   actions={actions}
                 />
@@ -528,9 +573,11 @@ function GroupEditor({
       )}
     </GroupPanel>
   );
-}
+};
 
-export const QueryBuilder: FC<QueryBuilderProps> = ({
+const GroupEditor = memo(GroupEditorImpl);
+
+const QueryBuilderImpl: FC<QueryBuilderProps> = ({
   fields,
   value,
   defaultValue,
@@ -557,32 +604,49 @@ export const QueryBuilder: FC<QueryBuilderProps> = ({
     [onChange, value],
   );
 
+  // Stable actions identity: handlers read the latest value/fields/commit
+  // from a ref (updated every commit), so memoized editors don't re-render
+  // just because an ancestor edited a sibling subtree.
+  const latestRef = useRef({ currentValue, fields, commit });
+  useLayoutEffect(() => {
+    latestRef.current = { currentValue, fields, commit };
+  });
+
   const actions = useMemo<QueryActions>(
     () => ({
       updateGroup: (groupId, updater) => {
-        commit(
-          updateNode(currentValue, groupId, (node) =>
+        const { currentValue: current, commit: commitLatest } =
+          latestRef.current;
+        commitLatest(
+          updateNode(current, groupId, (node) =>
             node.kind === "group" ? updater(node) : node,
           ),
         );
       },
       updateCondition: (conditionId, patch) => {
-        commit(
-          updateNode(currentValue, conditionId, (node) =>
+        const { currentValue: current, commit: commitLatest } =
+          latestRef.current;
+        commitLatest(
+          updateNode(current, conditionId, (node) =>
             node.kind === "condition" ? { ...node, ...patch } : node,
           ),
         );
       },
       addCondition: (groupId) => {
-        const field = fields[0];
+        const {
+          currentValue: current,
+          fields: currentFields,
+          commit: commitLatest,
+        } = latestRef.current;
+        const field = currentFields[0];
 
         if (!field) {
           return;
         }
 
-        commit(
+        commitLatest(
           addNode(
-            currentValue,
+            current,
             groupId,
             createCondition(
               field.id,
@@ -592,7 +656,12 @@ export const QueryBuilder: FC<QueryBuilderProps> = ({
         );
       },
       addGroup: (groupId) => {
-        const field = fields[0];
+        const {
+          currentValue: current,
+          fields: currentFields,
+          commit: commitLatest,
+        } = latestRef.current;
+        const field = currentFields[0];
         const children = field
           ? [
               createCondition(
@@ -602,13 +671,20 @@ export const QueryBuilder: FC<QueryBuilderProps> = ({
             ]
           : [];
 
-        commit(addNode(currentValue, groupId, createGroup("and", children)));
+        commitLatest(addNode(current, groupId, createGroup("and", children)));
       },
       removeNode: (nodeId) => {
-        commit(removeNode(currentValue, nodeId));
+        const { currentValue: current, commit: commitLatest } =
+          latestRef.current;
+        commitLatest(removeNode(current, nodeId));
       },
     }),
-    [commit, currentValue, fields],
+    [],
+  );
+
+  const fieldOptions = useMemo(
+    () => fields.map((item) => ({ value: item.id, label: item.label })),
+    [fields],
   );
 
   return (
@@ -618,6 +694,7 @@ export const QueryBuilder: FC<QueryBuilderProps> = ({
         depth={0}
         maxDepth={maxDepth}
         fields={fields}
+        fieldOptions={fieldOptions}
         disabled={disabled}
         actions={actions}
         aria-label={ariaLabel}
@@ -625,3 +702,7 @@ export const QueryBuilder: FC<QueryBuilderProps> = ({
     </RootFrame>
   );
 };
+
+export const QueryBuilder = memo(QueryBuilderImpl);
+
+QueryBuilder.displayName = "QueryBuilder";

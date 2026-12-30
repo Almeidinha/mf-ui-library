@@ -517,8 +517,10 @@ const ValueImpl = <T,>({
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-controls={listboxId}
-        aria-activedescendant={activeOptionId}
+        // The listbox only exists while open; referencing its id while
+        // closed leaves a dangling aria-controls/activedescendant.
+        aria-controls={is(open) ? listboxId : undefined}
+        aria-activedescendant={is(open) ? activeOptionId : undefined}
         aria-disabled={disabled}
         aria-busy={loading || undefined}
         aria-label={

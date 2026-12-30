@@ -174,7 +174,8 @@ export function createDefaultQuery(fields: QueryField[]): QueryGroup {
   );
 }
 
-/** Immutably replaces the node with the given id. */
+/** Immutably replaces the node with the given id. Untouched subtrees keep
+ * their identity so memoized editors can skip re-rendering them. */
 export function updateNode(
   group: QueryGroup,
   id: string,
@@ -186,30 +187,49 @@ export function updateNode(
     return updated.kind === "group" ? updated : group;
   }
 
-  return {
-    ...group,
-    children: group.children.map((child) => {
-      if (child.id === id) {
-        return updater(child);
-      }
+  let changed = false;
+  const children = group.children.map((child) => {
+    if (child.id === id) {
+      changed = true;
+      return updater(child);
+    }
 
-      if (child.kind === "group") {
-        return updateNode(child, id, updater);
+    if (child.kind === "group") {
+      const next = updateNode(child, id, updater);
+      if (next !== child) {
+        changed = true;
       }
+      return next;
+    }
 
-      return child;
-    }),
-  };
+    return child;
+  });
+
+  return changed ? { ...group, children } : group;
 }
 
 /** Immutably removes the node with the given id from any depth. */
 export function removeNode(group: QueryGroup, id: string): QueryGroup {
-  return {
-    ...group,
-    children: group.children
-      .filter((child) => child.id !== id)
-      .map((child) => (child.kind === "group" ? removeNode(child, id) : child)),
-  };
+  let changed = false;
+  const children: QueryNode[] = [];
+
+  for (const child of group.children) {
+    if (child.id === id) {
+      changed = true;
+      continue;
+    }
+    if (child.kind === "group") {
+      const next = removeNode(child, id);
+      if (next !== child) {
+        changed = true;
+      }
+      children.push(next);
+    } else {
+      children.push(child);
+    }
+  }
+
+  return changed ? { ...group, children } : group;
 }
 
 /** Immutably appends a node to the group with the given id. */
@@ -222,12 +242,19 @@ export function addNode(
     return { ...group, children: [...group.children, node] };
   }
 
-  return {
-    ...group,
-    children: group.children.map((child) =>
-      child.kind === "group" ? addNode(child, groupId, node) : child,
-    ),
-  };
+  let changed = false;
+  const children = group.children.map((child) => {
+    if (child.kind !== "group") {
+      return child;
+    }
+    const next = addNode(child, groupId, node);
+    if (next !== child) {
+      changed = true;
+    }
+    return next;
+  });
+
+  return changed ? { ...group, children } : group;
 }
 
 export function countConditions(group: QueryGroup): number {

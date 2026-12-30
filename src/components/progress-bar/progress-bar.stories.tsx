@@ -56,11 +56,12 @@ nearby.
       },
     },
   },
+  render: function Render(args) {
+    return <ProgressBar {...args} />;
+  },
 } satisfies Meta<typeof ProgressBar>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: (args) => <ProgressBar {...args} />,
-};
+export const Default = {} satisfies Story;

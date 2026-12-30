@@ -46,4 +46,30 @@ describe("ProgressBar", () => {
     expect(fill).not.toBeNull();
     expect(fill as HTMLElement).toHaveStyle("width: 100%");
   });
+
+  it("clamps negative and non-finite progress values", () => {
+    const { rerender } = render(
+      <ProgressBar progress={-20} aria-label="Progress" />,
+    );
+    const track = screen.getByRole("progressbar", { name: "Progress" });
+
+    expect(track).toHaveAttribute("aria-valuenow", "0");
+    rerender(<ProgressBar progress={Number.NaN} aria-label="Progress" />);
+    expect(track).toHaveAttribute("aria-valuenow", "0");
+
+    rerender(
+      <ProgressBar progress={Number.POSITIVE_INFINITY} aria-label="Progress" />,
+    );
+    expect(track).toHaveAttribute("aria-valuenow", "100");
+    expect(track.firstElementChild as HTMLElement).toHaveStyle("width: 100%");
+  });
+
+  it("rounds fractional progress for aria values but keeps the exact fill width", () => {
+    render(<ProgressBar progress={33.6} aria-label="Progress" />);
+
+    const track = screen.getByRole("progressbar", { name: "Progress" });
+    expect(track).toHaveAttribute("aria-valuenow", "34");
+    expect(track).toHaveAttribute("aria-valuetext", "34%");
+    expect(track.firstElementChild as HTMLElement).toHaveStyle("width: 33.6%");
+  });
 });

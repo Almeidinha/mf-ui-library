@@ -57,12 +57,15 @@ uncontrolled values and a \`maxDepth\`.
     defaultValue: { control: false },
     onChange: { control: false },
   },
+  render: function Render(args) {
+    return <QueryBuilder {...args} />;
+  },
 } satisfies Meta<QueryBuilderProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {};
+export const Default = {} satisfies Story;
 
 export const Controlled: Story = {
   render: function Render(args) {

@@ -1,8 +1,8 @@
 import { Actions, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
-import { clamp } from "helpers/numbers";
 import { is } from "helpers/safe-navigation";
+import { memo } from "react";
 import { css, keyframes, styled } from "styled-components";
 
 const shimmer = keyframes`
@@ -68,7 +68,7 @@ export type ProgressBarProps = {
   "aria-labelledby"?: string;
 };
 
-export const ProgressBar: FC<ProgressBarProps> = ({
+const ProgressBarImpl: FC<ProgressBarProps> = ({
   progress,
   size = "medium",
   "aria-label": ariaLabel,
@@ -76,21 +76,30 @@ export const ProgressBar: FC<ProgressBarProps> = ({
   pulse = false,
   ...rest
 }) => {
-  const safeProgress = clamp(progress, 0, 100);
+  // NaN renders empty; +/-Infinity clamp to the extremes (the shared
+  // clamp helper maps every non-finite value to its minimum).
+  const safeProgress = Number.isNaN(progress)
+    ? 0
+    : Math.min(100, Math.max(0, progress));
+  const roundedProgress = Math.round(safeProgress);
 
   return (
     <Track
-      $size={SIZE_MAP[size]}
+      $size={SIZE_MAP[size] ?? SIZE_MAP.medium}
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={safeProgress}
+      aria-valuenow={roundedProgress}
       aria-label={ariaLabel ?? "Progress"}
       aria-labelledby={ariaLabelledBy}
-      aria-valuetext={`${safeProgress}%`}
+      aria-valuetext={`${roundedProgress}%`}
       {...rest}
     >
       <Fill $progress={safeProgress} $pulse={is(pulse && safeProgress < 100)} />
     </Track>
   );
 };
+
+export const ProgressBar = memo(ProgressBarImpl);
+
+ProgressBar.displayName = "ProgressBar";

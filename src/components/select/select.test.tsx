@@ -80,6 +80,9 @@ describe("Select Tests", () => {
     const combobox = screen.getByRole("combobox", { name: "Country" });
     expect(combobox).toHaveAttribute("aria-haspopup", "listbox");
     expect(combobox).toHaveAttribute("aria-expanded", "false");
+    // No listbox in the DOM while closed, so no dangling references.
+    expect(combobox).not.toHaveAttribute("aria-controls");
+    expect(combobox).not.toHaveAttribute("aria-activedescendant");
 
     await user.click(combobox);
 

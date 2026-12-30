@@ -438,7 +438,7 @@ export function Combobox<T>({
         errorText={isOpen ? undefined : errorText}
         role="combobox"
         aria-expanded={isOpen}
-        aria-controls={listboxId}
+        aria-controls={isOpen ? listboxId : undefined}
         aria-activedescendant={activeOptionId}
         aria-autocomplete="list"
         aria-label={label ? undefined : (ariaLabel ?? "Search")}

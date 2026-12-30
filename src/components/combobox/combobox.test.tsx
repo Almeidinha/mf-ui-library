@@ -30,11 +30,13 @@ describe("Combobox Tests", () => {
 
     const combobox = screen.getByRole("combobox", { name: "Fruit" });
     expect(combobox).toHaveAttribute("aria-expanded", "false");
+    expect(combobox).not.toHaveAttribute("aria-controls");
 
     await user.click(combobox);
 
     const listbox = await screen.findByRole("listbox");
     expect(listbox).toHaveAccessibleName("Fruit");
+    expect(combobox).toHaveAttribute("aria-controls", listbox.id);
     expect(combobox).toHaveAttribute("aria-expanded", "true");
     expect(screen.getAllByRole("option")).toHaveLength(4);
   });

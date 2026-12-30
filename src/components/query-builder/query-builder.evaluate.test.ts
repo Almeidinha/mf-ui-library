@@ -115,6 +115,30 @@ describe("matchesCondition", () => {
     ).toBe(false);
   });
 
+  it("treats string booleans by value, not truthiness", () => {
+    const stringRow = { ...row, active: "false" };
+
+    expect(
+      matchesCondition(
+        stringRow,
+        condition({ field: "active", operator: "isTrue" }),
+      ),
+    ).toBe(false);
+    expect(
+      matchesCondition(
+        stringRow,
+        condition({ field: "active", operator: "isFalse" }),
+      ),
+    ).toBe(true);
+    expect(
+      matchesCondition(
+        stringRow,
+        condition({ field: "active", operator: "equals", value: false }),
+        fields[2],
+      ),
+    ).toBe(true);
+  });
+
   it("supports in and notIn", () => {
     expect(
       matchesCondition(

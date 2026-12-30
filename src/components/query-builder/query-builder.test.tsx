@@ -4,10 +4,13 @@ import { vi } from "vitest";
 
 import { QueryBuilder } from "./index";
 import {
+  addNode,
   createCondition,
   createGroup,
   QueryField,
   QueryGroup,
+  removeNode,
+  updateNode,
 } from "./query-builder.shared";
 
 const fields: QueryField[] = [
@@ -169,5 +172,67 @@ describe("QueryBuilder Tests", () => {
     expect(
       within(root).getByLabelText("Range end for condition 1"),
     ).toBeInTheDocument();
+  });
+
+  it("disables the conjunction toggle when disabled", () => {
+    render(<QueryBuilder fields={fields} disabled />);
+
+    expect(screen.getByRole("button", { name: "AND" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "OR" })).toBeDisabled();
+  });
+
+  it("edits boolean equals values with a True/False select", async () => {
+    const user = userEvent.setup();
+    const handleChange = vi.fn();
+    const boolFields: QueryField[] = [
+      { id: "active", label: "Active", type: "boolean", operators: ["equals"] },
+    ];
+    const condition = {
+      ...createCondition("active", "equals"),
+      value: undefined,
+    };
+
+    render(
+      <QueryBuilder
+        fields={boolFields}
+        defaultValue={createGroup("and", [condition])}
+        onChange={handleChange}
+      />,
+    );
+
+    const root = getRootGroup();
+    const valueSelect = within(root).getByRole("combobox", {
+      name: "Value for condition 1",
+    });
+    expect(valueSelect).toHaveTextContent("Select a value");
+
+    await user.click(valueSelect);
+    fireEvent.click(await screen.findByText("True"));
+
+    const lastQuery = handleChange.mock.calls.at(-1)?.[0] as QueryGroup;
+    expect(lastQuery.children[0]).toMatchObject({ value: true });
+  });
+
+  it("preserves untouched subtree identity in tree updates", () => {
+    const conditionA = createCondition("name");
+    const conditionB = createCondition("amount");
+    const groupA = createGroup("and", [conditionA]);
+    const groupB = createGroup("or", [conditionB]);
+    const root = createGroup("and", [groupA, groupB]);
+
+    const updated = updateNode(root, conditionB.id, (node) =>
+      node.kind === "condition" ? { ...node, value: "42" } : node,
+    );
+    expect(updated).not.toBe(root);
+    expect(updated.children[0]).toBe(groupA);
+    expect(updated.children[1]).not.toBe(groupB);
+
+    const removed = removeNode(updated, conditionA.id);
+    expect(removed.children[0]).toEqual({ ...groupA, children: [] });
+    expect(removed.children[1]).toBe(updated.children[1]);
+
+    const added = addNode(removed, groupA.id, createCondition("status"));
+    expect(added.children[1]).toBe(removed.children[1]);
+    expect(added.children[0]).not.toBe(removed.children[0]);
   });
 });
