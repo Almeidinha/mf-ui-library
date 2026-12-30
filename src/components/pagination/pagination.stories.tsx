@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flex } from "components/layout";
 import { useArgs } from "storybook/internal/preview-api";
 
 import { IPaginationProps, Pagination } from "./pagination";
@@ -28,6 +27,7 @@ and \`onChange\`.
     pageSize: 10,
     showPageSizeSelector: false,
     pageSizeOptions: [5, 10, 20, 50, 100],
+    pageSizeMenuPosition: "top",
   },
   argTypes: {
     page: {
@@ -102,6 +102,17 @@ and \`onChange\`.
         },
       },
     },
+    pageSizeMenuPosition: {
+      description: "Direction the page-size menu opens in.",
+      control: { type: "radio" },
+      options: ["top", "bottom"],
+      table: {
+        category: "Page size",
+        defaultValue: {
+          summary: "top",
+        },
+      },
+    },
     onChange: {
       description: "Called when the current page changes.",
       table: {
@@ -121,27 +132,24 @@ and \`onChange\`.
       },
     },
   },
+  render: function Render(args) {
+    const [{ page, pageSize }, updateArgs] = useArgs<IPaginationProps>();
+
+    return (
+      <Pagination
+        {...args}
+        page={page}
+        pageSize={pageSize}
+        onChange={(newPage) => updateArgs({ page: newPage })}
+        onPageSizeChange={(newPageSize) =>
+          updateArgs({ pageSize: newPageSize })
+        }
+      />
+    );
+  },
 } satisfies Meta<typeof Pagination>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: function Render(args) {
-    const [{ page, pageSize }, updateArgs] = useArgs<IPaginationProps>();
-
-    return (
-      <Flex style={{ height: 220, alignItems: "end" }}>
-        <Pagination
-          {...args}
-          page={page}
-          pageSize={pageSize}
-          onChange={(newPage) => updateArgs({ page: newPage })}
-          onPageSizeChange={(newPageSize) =>
-            updateArgs({ pageSize: newPageSize })
-          }
-        />
-      </Flex>
-    );
-  },
-};
+export const Default = {} satisfies Story;

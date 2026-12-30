@@ -1,15 +1,27 @@
 import { Flex } from "components/layout";
 import { ErrorMessage } from "components/molecules";
 import { InputCheckbox } from "components/molecules/input-checkbox";
-import { Label } from "components/typography";
 import { Gap, Margin } from "foundation/spacing";
+import { TypographyStyles } from "foundation/typography";
 import { FC } from "helpers/generic-types";
 import { If, Nothing } from "helpers/nothing";
 import { isDefined, isEmpty } from "helpers/safe-navigation";
-import { useCallback, useMemo, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { styled } from "styled-components";
 
-const HelpMessage = styled(Label)`
+// A span, not the typography Label (which renders a <label>): this is
+// descriptive text referenced by aria-describedby, not a form label.
+const HelpMessage = styled.span<{ muted?: boolean }>`
+  ${TypographyStyles.Label};
+  display: block;
   margin-top: ${Margin.xxs};
   margin-inline-start: ${Margin.xl};
   user-select: none;
@@ -54,6 +66,59 @@ type UncontrolledProps = {
 export type MultiChoiceListProps = BaseMultiChoiceListProps &
   (ControlledProps | UncontrolledProps);
 
+type MultiChoiceRowProps = {
+  id: string;
+  value: string;
+  label: string;
+  helpMessage?: string;
+  disabled?: boolean;
+  checked: boolean;
+  name: string;
+  error: boolean;
+  describedBy?: string;
+  onToggle: (value: string) => void;
+};
+
+// Memoized with primitive props only, so toggling one option re-renders
+// just that row instead of the whole list.
+const MultiChoiceRow = memo(function MultiChoiceRow({
+  id,
+  value,
+  label,
+  helpMessage,
+  disabled,
+  checked,
+  name,
+  error,
+  describedBy,
+  onToggle,
+}: MultiChoiceRowProps) {
+  const helpId = helpMessage ? `${id}-help` : undefined;
+  const rowDescribedBy =
+    [helpId, describedBy].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <div>
+      <InputCheckbox
+        id={id}
+        label={label}
+        checked={checked}
+        disabled={disabled}
+        error={error || undefined}
+        aria-describedby={rowDescribedBy}
+        name={name}
+        value={value}
+        onChange={() => onToggle(value)}
+      />
+      <If is={helpMessage}>
+        <HelpMessage muted id={helpId}>
+          {helpMessage}
+        </HelpMessage>
+      </If>
+    </div>
+  );
+});
+
 export const MultiChoiceList: FC<MultiChoiceListProps> = ({
   options,
   className = "",
@@ -70,53 +135,69 @@ export const MultiChoiceList: FC<MultiChoiceListProps> = ({
   const selected = value ?? internal;
   const selectedSet = useMemo(() => new Set(selected), [selected]);
 
-  const toggleValue = useCallback(
-    (optValue: string) => {
-      const next = selectedSet.has(optValue)
-        ? selected.filter((v) => v !== optValue)
-        : [...selected, optValue];
+  // Latest selection/control state for the stable toggle handler, so row
+  // memoization is not defeated by a new closure identity on every change.
+  const latestRef = useRef({ selected, selectedSet, controlled, onChange });
+  useLayoutEffect(() => {
+    latestRef.current = { selected, selectedSet, controlled, onChange };
+  });
 
-      if (!controlled) {
-        setInternal(next);
-      }
-      onChange?.(next);
-    },
-    [controlled, onChange, selected, selectedSet],
-  );
+  const toggleValue = useCallback((optValue: string) => {
+    const {
+      selected: current,
+      selectedSet: currentSet,
+      controlled: isControlled,
+      onChange: onChangeLatest,
+    } = latestRef.current;
+    const next = currentSet.has(optValue)
+      ? current.filter((v) => v !== optValue)
+      : [...current, optValue];
+
+    if (!isControlled) {
+      setInternal(next);
+    }
+    onChangeLatest?.(next);
+  }, []);
+
+  const uid = useId().replace(/[^A-Za-z0-9_-]/g, "");
+  const groupName =
+    isDefined(name) && !isEmpty(name) ? name : `multi-choice-${uid}`;
+  const hasError = isDefined(errorMessage) && !isEmpty(errorMessage);
+  const errorId = hasError ? `${uid}-error` : undefined;
 
   if (isEmpty(options)) {
-    return <Nothing />;
+    return hasError ? (
+      <ErrorMessage id={errorId} message={errorMessage} />
+    ) : (
+      <Nothing />
+    );
   }
 
   return (
     <Group role="group" className={className} {...a11y}>
-      {options.map((opt) => {
-        const id = opt.id ?? `mcl-${opt.value}`;
-        const helpId = opt.helpMessage ? `${id}-help` : undefined;
-        const checked = selectedSet.has(opt.value);
+      {options.map((opt, index) => {
+        const id =
+          opt.id ??
+          `${uid}-${index}-${opt.value.replace(/[^A-Za-z0-9_-]/g, "-")}`;
 
         return (
-          <div key={opt.value}>
-            <InputCheckbox
-              id={id}
-              label={opt.label}
-              checked={checked}
-              disabled={opt.disabled}
-              aria-describedby={helpId}
-              name={name}
-              value={opt.value}
-              onChange={() => toggleValue(opt.value)}
-            />
-            <If is={isDefined(opt.helpMessage)}>
-              <HelpMessage muted id={helpId}>
-                {opt.helpMessage}
-              </HelpMessage>
-            </If>
-          </div>
+          <MultiChoiceRow
+            key={id}
+            id={id}
+            value={opt.value}
+            label={opt.label}
+            helpMessage={opt.helpMessage || undefined}
+            disabled={opt.disabled}
+            checked={selectedSet.has(opt.value)}
+            name={groupName}
+            error={hasError}
+            describedBy={errorId}
+            onToggle={toggleValue}
+          />
         );
       })}
-      <If is={isDefined(errorMessage) && !isEmpty(errorMessage)}>
-        <ErrorMessage message={errorMessage!} />
+      <If is={hasError}>
+        <ErrorMessage id={errorId} message={errorMessage ?? ""} />
       </If>
     </Group>
   );

@@ -28,8 +28,9 @@ import { EmptyOptionItem, SelectLabel } from "./helpers";
 import { MenuContainer } from "./menu-container";
 import { MenuRow, MenuRowWithMultiLevels } from "./menu-row";
 
-const MenuPanel = styled.div`
-  position: absolute;
+const MenuPanel = styled.div<{ $disableInlinePosition?: boolean }>`
+  position: ${({ $disableInlinePosition }) =>
+    $disableInlinePosition ? "static" : "absolute"};
   width: 100%;
   inset-inline-start: 0;
 `;
@@ -339,7 +340,9 @@ export const Menu = <T,>(props: MenuComponentProps<T>) => {
           listboxId={listboxId}
           multi={isMulti}
         >
-          <MenuPanel>{renderList()}</MenuPanel>
+          <MenuPanel $disableInlinePosition={!disablePortal}>
+            {renderList()}
+          </MenuPanel>
         </MenuContainer>
       </Slide>
     </AnchoredLayer>

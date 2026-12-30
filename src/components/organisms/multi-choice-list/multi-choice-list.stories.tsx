@@ -65,7 +65,6 @@ Each option accepts the Checkbox props (\`value\`, \`label\`, \`id\`, \`disabled
   argTypes: {
     options: {
       description: "Options rendered by the multi-choice list.",
-      control: false,
       table: {
         category: "Data",
         type: {
@@ -74,7 +73,7 @@ Each option accepts the Checkbox props (\`value\`, \`label\`, \`id\`, \`disabled
             "Array of options to render, each with shape { value: string; label: string; helpMessage?: string; disabled?: boolean; id?: string }",
         },
         defaultValue: {
-          summary: "3 demo options",
+          summary: "[]",
         },
       },
     },
@@ -181,12 +180,6 @@ Each option accepts the Checkbox props (\`value\`, \`label\`, \`id\`, \`disabled
       },
     },
   },
-} satisfies Meta<typeof MultiChoiceList>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Docs: Story = {
   render: function Render(args) {
     const [{ value }, updateArgs] = useArgs<MultiChoiceListProps>();
 
@@ -199,7 +192,12 @@ export const Docs: Story = {
       />
     );
   },
-};
+} satisfies Meta<typeof MultiChoiceList>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
 
 export const Controlled: Story = {
   render: function Render(args) {

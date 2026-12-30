@@ -39,7 +39,6 @@ they don't affect each other. See the controls below.
     },
     options: {
       description: "Options rendered inside the choice list.",
-      control: false,
       table: {
         defaultValue: { summary: "3 demo options" },
       },

@@ -62,4 +62,76 @@ describe("Pagination Input Tests", () => {
     fireEvent.click(previousPage);
     expect(spyOnChange).toHaveBeenCalledTimes(1);
   });
+
+  it("commits the typed page on Enter without submitting a surrounding form", () => {
+    const spyOnChange = vi.fn();
+    render(<Pagination page={2} totalPages={10} onChange={spyOnChange} />);
+    const paginationInput = screen.getByLabelText("Current page");
+
+    fireEvent.change(paginationInput, { target: { value: "5" } });
+    const notPrevented = fireEvent.keyDown(paginationInput, {
+      key: "Enter",
+    });
+
+    expect(notPrevented).toBe(false);
+    expect(spyOnChange).toHaveBeenCalledTimes(1);
+    expect(spyOnChange).toHaveBeenCalledWith(5);
+  });
+
+  it("steps from the typed (uncommitted) page when clicking next", () => {
+    const spyOnChange = vi.fn();
+    render(<Pagination page={2} totalPages={10} onChange={spyOnChange} />);
+    const paginationInput = screen.getByLabelText("Current page");
+
+    fireEvent.change(paginationInput, { target: { value: "5" } });
+    fireEvent.click(screen.getByLabelText("Next page"));
+
+    expect(spyOnChange).toHaveBeenCalledTimes(1);
+    expect(spyOnChange).toHaveBeenCalledWith(6);
+  });
+
+  it("reflects external page changes in the input", () => {
+    const { rerender } = render(
+      <Pagination page={2} totalPages={10} onChange={() => undefined} />,
+    );
+
+    rerender(
+      <Pagination page={7} totalPages={10} onChange={() => undefined} />,
+    );
+
+    expect(screen.getByLabelText<HTMLInputElement>("Current page").value).toBe(
+      "7",
+    );
+  });
+
+  it("truncates a fractional totalPages for display", () => {
+    render(
+      <Pagination page={1} totalPages={10.9} onChange={() => undefined} />,
+    );
+
+    expect(screen.getByText("/10")).toBeInTheDocument();
+  });
+
+  it("labels the page size selector accessibly with unique ids per instance", () => {
+    const { container } = render(
+      <>
+        <Pagination
+          page={1}
+          totalPages={10}
+          showPageSizeSelector
+          onChange={() => undefined}
+        />
+        <Pagination
+          page={1}
+          totalPages={10}
+          showPageSizeSelector
+          onChange={() => undefined}
+        />
+      </>,
+    );
+
+    expect(screen.getAllByLabelText("Items per page")).toHaveLength(2);
+    const ids = [...container.querySelectorAll("[id]")].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
 });
