@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { vi } from "vitest";
 
 import { RadioButton } from "./radio-button";
@@ -40,6 +41,25 @@ describe("RadioButton Input Tests", () => {
         }),
       }),
     );
+  });
+
+  it("forwards refs to the underlying input", () => {
+    const ref = createRef<HTMLInputElement>();
+    render(<RadioButton ref={ref} label="Canada" value="CA" id="ca" />);
+
+    expect(ref.current).toBe(screen.getByRole("radio"));
+  });
+
+  it("toggles when the label text is clicked", async () => {
+    const spyOnChange = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <RadioButton onChange={spyOnChange} label="Canada" value="CA" id="ca" />,
+    );
+
+    await user.click(screen.getByText("Canada"));
+
+    expect(spyOnChange).toHaveBeenCalledTimes(1);
   });
 
   it("renders errorText below and wires aria attributes", async () => {

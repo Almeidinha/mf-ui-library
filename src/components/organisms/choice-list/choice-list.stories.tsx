@@ -14,7 +14,10 @@ const meta = {
 A radio list for choosing a single option.
 
 Options accept the RadioButton props, and \`name\` groups multiple instances so
-they don't affect each other. See the controls below.
+they don't affect each other. Validation errors belong to the group: set
+\`errorText\` for a group-level message (rendered once below the list and
+wired to every radio) instead of repeating it on each option. See the
+controls below.
         `,
       },
     },
@@ -29,6 +32,9 @@ they don't affect each other. See the controls below.
     ],
     selected: "banana",
     onChange: (value: string) => void value,
+    error: false,
+    errorText: "",
+    "aria-label": "Favorite fruit",
   },
   argTypes: {
     direction: {
@@ -59,6 +65,31 @@ they don't affect each other. See the controls below.
       description: "Called when the selected option changes.",
       table: {
         defaultValue: { summary: "undefined" },
+      },
+    },
+    error: {
+      description: "Applies error styling to every radio in the group.",
+      control: "boolean",
+      table: {
+        category: "State",
+        defaultValue: { summary: "false" },
+      },
+    },
+    errorText: {
+      description:
+        "Group-level validation message rendered below the list. Implies error styling.",
+      control: "text",
+      table: {
+        category: "State",
+        defaultValue: { summary: '""' },
+      },
+    },
+    "aria-label": {
+      description: "Accessible name for the radio group.",
+      control: "text",
+      table: {
+        category: "Accessibility",
+        defaultValue: { summary: "Favorite fruit" },
       },
     },
   },

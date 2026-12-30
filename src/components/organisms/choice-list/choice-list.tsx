@@ -1,9 +1,9 @@
 import { Flex } from "components/layout";
+import { ErrorMessage } from "components/molecules/error-message";
 import { RadioButton as RadioButtonBase } from "components/radio-button";
 import { Gap, Padding } from "foundation/spacing";
-import { FC } from "helpers/generic-types";
-import { defaultTo } from "helpers/safe-navigation";
-import React from "react";
+import { isDefined, isEmpty } from "helpers/safe-navigation";
+import React, { memo, useCallback, useId } from "react";
 import { styled } from "styled-components";
 
 export interface IRadioOption {
@@ -26,26 +26,42 @@ export interface IOptionGroup {
   options: IRadioOption[];
   onChange: (value: string) => void;
   name?: string;
+  /** Applies error styling to every radio in the group. */
+  error?: boolean;
+  /**
+   * Group-level validation message rendered below the list (not per
+   * option). Implies `error` and wires aria-invalid/aria-describedby
+   * on every radio in the group.
+   */
+  errorText?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
 }
 
 interface IRadioGroupProps {
   options: IRadioOption[];
   selected: unknown;
   name?: string;
+  idPrefix: string;
+  error?: boolean;
+  describedBy?: string;
   handleChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-const RadioGroup = ({
+const RadioGroupImpl = ({
   options,
   name,
+  idPrefix,
   selected,
+  error,
+  describedBy,
   handleChange,
 }: IRadioGroupProps) => {
   return (
     <>
       {options.map((option: IRadioOption, index: number) => {
-        const shortenedOptionLabel = defaultTo(name, "").replace(/\s+/g, "");
-        const optionId = `radio-option-${index}-${shortenedOptionLabel}`;
+        const optionId = `${idPrefix}-option-${index}`;
 
         return (
           <RadioButton
@@ -56,6 +72,8 @@ const RadioGroup = ({
             name={name}
             disabled={option.disabled}
             checked={option.value === selected}
+            error={error}
+            aria-describedby={describedBy}
             onChange={handleChange}
           />
         );
@@ -64,30 +82,64 @@ const RadioGroup = ({
   );
 };
 
-export const ChoiceList: FC<IOptionGroup> = ({
+const RadioGroup = memo(RadioGroupImpl);
+
+const ChoiceListImpl = ({
   options,
   selected,
   name,
   className,
   direction = "vertical",
   onChange,
+  error,
+  errorText,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
 }: IOptionGroup) => {
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
-  };
+  const uid = useId().replace(/[^A-Za-z0-9_-]/g, "");
+  const hasErrorText = isDefined(errorText) && !isEmpty(errorText);
+  const resolvedError = Boolean(error) || hasErrorText;
+  const errorId = `${uid}-error`;
+  const describedBy =
+    [ariaDescribedBy, hasErrorText ? errorId : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
+
+  const handleChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onChange(event.target.value);
+    },
+    [onChange],
+  );
 
   return (
-    <Container
-      gap={Gap.s}
-      column={direction === "vertical"}
-      className={className}
-    >
-      <RadioGroup
-        options={options}
-        selected={selected}
-        name={name}
-        handleChange={handleChange}
-      />
-    </Container>
+    <>
+      <Container
+        gap={Gap.s}
+        column={direction === "vertical"}
+        className={className}
+        role="group"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+      >
+        <RadioGroup
+          options={options}
+          selected={selected}
+          name={name}
+          idPrefix={uid}
+          error={resolvedError || undefined}
+          describedBy={describedBy}
+          handleChange={handleChange}
+        />
+      </Container>
+      {hasErrorText ? (
+        <ErrorMessage id={errorId} message={errorText ?? ""} />
+      ) : null}
+    </>
   );
 };
+
+export const ChoiceList = memo(ChoiceListImpl);
+
+ChoiceList.displayName = "ChoiceList";

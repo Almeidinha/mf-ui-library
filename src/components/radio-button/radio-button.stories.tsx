@@ -1,8 +1,10 @@
 import { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
+import { Label } from "components/typography";
 import { Gap } from "foundation/spacing";
+import { useArgs } from "storybook/internal/preview-api";
 
-import { RadioButton } from "./radio-button";
+import { RadioButton, RadioButtonProps } from "./radio-button";
 
 const meta = {
   title: "Components/RadioButton",
@@ -14,12 +16,27 @@ const meta = {
         component: `
 A single radio input. Give a group of radios the same \`name\`, or use
 \`ChoiceList\` for a managed group.
+
+The story renders both usage modes side by side: the uncontrolled group
+(two options sharing a \`name\` — the browser manages checked state and
+switching options when one is clicked; omit \`checked\`) and the
+controlled radio (\`checked\` held in story state and updated on change).
+Passing \`checked\` without an \`onChange\` that updates it freezes the
+radio, which is why the controlled example wires \`onChange\` back to
+the \`checked\` arg.
         `,
       },
     },
   },
   args: {
     label: "Radio Button label",
+    disabled: false,
+    error: false,
+    errorText: "",
+    checked: false,
+    readOnly: false,
+    name: "",
+    onChange: undefined,
   },
   argTypes: {
     label: {
@@ -73,7 +90,7 @@ A single radio input. Give a group of radios the same \`name\`, or use
       description: "Radio group name used to associate related radio buttons.",
       table: {
         category: "Behavior",
-        defaultValue: { summary: "undefined" },
+        defaultValue: { summary: "" },
       },
     },
     onChange: {
@@ -84,20 +101,48 @@ A single radio input. Give a group of radios the same \`name\`, or use
       },
     },
   },
+  render: function Render(args) {
+    const [{ checked }, updateArgs] = useArgs<RadioButtonProps>();
+    const {
+      checked: _checked,
+      onChange: _onChange,
+      defaultChecked: _defaultChecked,
+      name,
+      ...rest
+    } = args;
+    const uncontrolledName = name
+      ? `${name}-uncontrolled`
+      : "radio-uncontrolled";
+    const controlledName = name ? `${name}-controlled` : "radio-controlled";
+    const secondUncontrolledLabel =
+      typeof rest.label === "string" ? `${rest.label} 2` : rest.label;
+
+    return (
+      <Flex column gap={Gap.xl}>
+        <Flex column gap={Gap.xs}>
+          <Label strong>Uncontrolled</Label>
+          <RadioButton {...rest} name={uncontrolledName} />
+          <RadioButton
+            {...rest}
+            label={secondUncontrolledLabel}
+            name={uncontrolledName}
+          />
+        </Flex>
+        <Flex column gap={Gap.xs}>
+          <Label strong>Controlled</Label>
+          <RadioButton
+            {...rest}
+            name={controlledName}
+            checked={checked}
+            onChange={(event) => updateArgs({ checked: event.target.checked })}
+          />
+        </Flex>
+      </Flex>
+    );
+  },
 } satisfies Meta<typeof RadioButton>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Radios: Story = {
-  render: () => {
-    return (
-      <Flex column gap={Gap.xs}>
-        <RadioButton name="radios" label="option 1" />
-        <RadioButton name="radios" label="option 2" />
-        <RadioButton name="radios" label="option 3" disabled />
-        <RadioButton name="radios" label="option 4" readOnly />
-      </Flex>
-    );
-  },
-};
+export const Default = {} satisfies Story;

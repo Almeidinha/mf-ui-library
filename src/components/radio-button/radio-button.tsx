@@ -1,12 +1,17 @@
 import { ErrorMessage } from "components/molecules/error-message";
-import { Actions, Borders, Focus, Icons, Surface } from "foundation/colors";
+import {
+  Actions,
+  Borders,
+  Focus,
+  Interactive,
+  Surface,
+} from "foundation/colors";
 import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { Margin, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
-import { FC } from "helpers/generic-types";
 import { is } from "helpers/safe-navigation";
-import { InputHTMLAttributes, ReactNode, useId } from "react";
+import { forwardRef, InputHTMLAttributes, ReactNode, useId } from "react";
 import { styled } from "styled-components";
 
 const Radio = styled.input<{ $error?: boolean }>`
@@ -61,31 +66,35 @@ const Radio = styled.input<{ $error?: boolean }>`
       $error ? Borders.Critical.Default : Focus.Default};
   }
 
+  /* Selected: filled circle in the primary colour with a white dot,
+     mirroring Checkbox (solid Interactive blue) and the error state
+     below. The previous pale BLUE[200] border token was ~1.4:1 against
+     white and read as nearly disabled. */
   &:checked::before {
     border-color: ${({ $error }) =>
-      $error ? Actions.Critical.Default : Borders.Highlight.Default};
+      $error ? Actions.Critical.Default : Interactive.Default.Default};
     background: ${({ $error }) =>
-      $error ? Actions.Critical.Default : "transparent"};
+      $error ? Actions.Critical.Default : Interactive.Default.Default};
   }
 
   &:checked::after {
-    background-color: ${({ $error }) =>
-      $error ? Surface.Default.Default : Icons.Highlight};
+    background-color: ${Surface.Default.Default};
   }
 
   &:checked:hover::before {
     background-color: ${({ $error }) =>
-      $error ? Actions.Critical.Default : Surface.Default.Default};
+      $error ? Actions.Critical.Default : Interactive.Default.Hover};
     border-color: ${({ $error }) =>
-      $error ? Actions.Critical.Default : Icons.Highlight};
+      $error ? Actions.Critical.Default : Interactive.Default.Hover};
   }
 
   &:focus {
     outline: none;
   }
 
-  &:focus-visible {
-    outline: 2px auto ${Focus.Default};
+  &:focus-visible::before {
+    outline: 2px solid
+      ${({ $error }) => ($error ? Focus.Critical : Focus.Default)};
     outline-offset: 2px;
   }
 
@@ -118,6 +127,7 @@ const Label = styled.label<{ $disabled: boolean }>`
   align-items: center;
   width: fit-content;
   cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
+  opacity: ${(props) => (props.$disabled ? 0.6 : 1)};
 `;
 
 const LabelText = styled.span`
@@ -144,55 +154,61 @@ export type RadioButtonProps = Omit<
   errorText?: string;
 };
 
-export const RadioButton: FC<RadioButtonProps> = ({
-  className,
-  label,
-  error,
-  errorText,
-  disabled,
-  onChange,
-  checked,
-  id,
-  ...htmlProps
-}) => {
-  const generatedId = useId();
-  const radioId = id ?? generatedId;
-  const hasErrorText = errorText !== undefined && errorText !== "";
-  const resolvedError = Boolean(error) || hasErrorText;
-  const errorId = `${radioId}-error`;
-  const describedBy =
-    [htmlProps["aria-describedby"], hasErrorText ? errorId : undefined]
-      .filter(Boolean)
-      .join(" ") || undefined;
+export const RadioButton = forwardRef<HTMLInputElement, RadioButtonProps>(
+  function RadioButton(
+    {
+      className,
+      label,
+      error,
+      errorText,
+      disabled,
+      onChange,
+      checked,
+      id,
+      ...htmlProps
+    },
+    ref,
+  ) {
+    const generatedId = useId();
+    const radioId = id ?? generatedId;
+    const hasErrorText = errorText !== undefined && errorText !== "";
+    const resolvedError = Boolean(error) || hasErrorText;
+    const errorId = `${radioId}-error`;
+    const describedBy =
+      [htmlProps["aria-describedby"], hasErrorText ? errorId : undefined]
+        .filter(Boolean)
+        .join(" ") || undefined;
 
-  const control = (
-    <Label htmlFor={radioId} $disabled={is(disabled)} className={className}>
-      <Radio
-        type="radio"
-        disabled={disabled}
-        onChange={onChange}
-        checked={checked}
-        {...htmlProps}
-        id={radioId}
-        $error={resolvedError}
-        aria-invalid={resolvedError ? true : htmlProps["aria-invalid"]}
-        aria-describedby={describedBy}
-        aria-errormessage={
-          hasErrorText ? errorId : htmlProps["aria-errormessage"]
-        }
-      />
-      <LabelText>{label}</LabelText>
-    </Label>
-  );
+    const control = (
+      <Label htmlFor={radioId} $disabled={is(disabled)} className={className}>
+        <Radio
+          ref={ref}
+          type="radio"
+          disabled={disabled}
+          onChange={onChange}
+          checked={checked}
+          {...htmlProps}
+          id={radioId}
+          $error={resolvedError}
+          aria-invalid={resolvedError ? true : htmlProps["aria-invalid"]}
+          aria-describedby={describedBy}
+          aria-errormessage={
+            hasErrorText ? errorId : htmlProps["aria-errormessage"]
+          }
+        />
+        <LabelText>{label}</LabelText>
+      </Label>
+    );
 
-  if (!hasErrorText) {
-    return control;
-  }
+    if (!hasErrorText) {
+      return control;
+    }
 
-  return (
-    <ErrorWrapper>
-      {control}
-      <ErrorMessage id={errorId} message={errorText ?? ""} />
-    </ErrorWrapper>
-  );
-};
+    return (
+      <ErrorWrapper>
+        {control}
+        <ErrorMessage id={errorId} message={errorText ?? ""} />
+      </ErrorWrapper>
+    );
+  },
+);
