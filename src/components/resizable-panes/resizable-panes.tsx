@@ -6,8 +6,12 @@ import { useWindowEvent } from "hooks/useWindowEvent";
 import {
   HTMLAttributes,
   KeyboardEvent,
+  memo,
   PointerEvent,
   ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -17,18 +21,47 @@ export type ResizablePanesProps = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange"
 > & {
+  /** Content in the first pane (left in horizontal LTR, top in vertical). */
   first: ReactNode;
+  /**
+   * Content in the second pane. Always receives the remaining space
+   * (100% minus the first pane's size), so its limits are derived from
+   * the first pane's: minimum = 100 − maxSize, maximum = 100 − minSize.
+   * There are no separate second-pane size props.
+   */
   second: ReactNode;
+  /** Layout direction. `horizontal` = side by side, `vertical` = stacked. */
   direction?: "horizontal" | "vertical";
-  /** Percentage (0-100) taken by the first pane. */
+  /**
+   * Controlled percentage (0–100) taken by the first pane. When set, you
+   * must update it from `onSizeChange`. Omit for uncontrolled sizing.
+   */
   size?: number;
+  /**
+   * Initial first-pane percentage when uncontrolled (default 30). Also the
+   * double-click reset value. Clamped between minSize and maxSize.
+   */
   defaultSize?: number;
+  /** Called with the new first-pane percentage on drag, keyboard, or reset. */
   onSizeChange?: (size: number) => void;
+  /**
+   * Minimum percentage taken by the first pane (default 10). Also caps the
+   * second pane at 100 − minSize.
+   */
   minSize?: number;
+  /**
+   * Maximum percentage taken by the first pane (default 90). Also floors
+   * the second pane at 100 − maxSize.
+   */
   maxSize?: number;
-  /** Persists the size in localStorage. */
+  /**
+   * Persists the first-pane percentage in localStorage under this key,
+   * restoring it (clamped to the current bounds) on mount.
+   */
   storageKey?: string;
+  /** Accessible name for the separator handle. */
   handleLabel?: string;
+  /** Disables dragging, keyboard resizing, and double-click reset. */
   disabled?: boolean;
 };
 
@@ -121,7 +154,7 @@ function readStoredSize(storageKey?: string): number | undefined {
   return parsed !== undefined && Number.isFinite(parsed) ? parsed : undefined;
 }
 
-export const ResizablePanes: FC<ResizablePanesProps> = ({
+const ResizablePanesImpl: FC<ResizablePanesProps> = ({
   first,
   second,
   direction = "horizontal",
@@ -139,40 +172,74 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ rect: DOMRect; rtl: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
+
+  // Normalize the bounds once: non-finite values fall back to defaults,
+  // bounds are integers, sorted, and the range is never collapsed.
+  const [boundsMin, boundsMax] = useMemo<readonly [number, number]>(() => {
+    const a = Number.isFinite(minSize) ? minSize : 10;
+    const b = Number.isFinite(maxSize) ? maxSize : 90;
+    const lo = Math.trunc(Math.min(a, b));
+    const hi = Math.trunc(Math.max(a, b));
+    return hi > lo ? [lo, hi] : [lo, lo + 1];
+  }, [minSize, maxSize]);
+
+  const normalizedDefault = useMemo(() => {
+    const raw = Number.isFinite(defaultSize) ? defaultSize : 30;
+    return clamp(raw, boundsMin, boundsMax);
+  }, [defaultSize, boundsMin, boundsMax]);
+
   const [internalSize, setInternalSize] = useState(() =>
-    clamp(readStoredSize(storageKey) ?? defaultSize, minSize, maxSize),
+    clamp(
+      readStoredSize(storageKey) ?? normalizedDefault,
+      boundsMin,
+      boundsMax,
+    ),
   );
 
   const isControlled = size !== undefined;
   const currentSize = clamp(
     isControlled ? size : internalSize,
-    minSize,
-    maxSize,
+    boundsMin,
+    boundsMax,
   );
 
-  const commit = (next: number) => {
-    const clamped = clamp(next, minSize, maxSize);
+  const commit = useCallback(
+    (next: number) => {
+      const clamped = clamp(next, boundsMin, boundsMax);
 
-    if (!isControlled) {
-      setInternalSize(clamped);
-    }
-
-    if (storageKey && typeof window !== "undefined") {
-      try {
-        window.localStorage.setItem(storageKey, String(clamped));
-      } catch {
-        // Storage can be blocked; the size still works in memory.
+      if (!isControlled) {
+        setInternalSize(clamped);
       }
-    }
 
-    onSizeChange?.(clamped);
-  };
+      if (storageKey && typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem(storageKey, String(clamped));
+        } catch {
+          // Storage can be blocked; the size still works in memory.
+        }
+      }
 
-  const isRtl = () =>
-    containerRef.current !== null &&
-    window.getComputedStyle(containerRef.current).direction === "rtl";
+      onSizeChange?.(clamped);
+    },
+    [boundsMax, boundsMin, isControlled, onSizeChange, storageKey],
+  );
 
-  const handleDragMove = (event: globalThis.PointerEvent) => {
+  // Stable drag/keyboard handlers read the latest commit/direction from
+  // a ref updated every commit (layout effect), so window listeners
+  // never resubscribe mid-drag.
+  const latestRef = useRef({ commit, direction });
+  useLayoutEffect(() => {
+    latestRef.current = { commit, direction };
+  });
+
+  const isRtl = useCallback(
+    () =>
+      containerRef.current !== null &&
+      window.getComputedStyle(containerRef.current).direction === "rtl",
+    [],
+  );
+
+  const handleDragMove = useCallback((event: globalThis.PointerEvent) => {
     const drag = dragRef.current;
 
     if (!drag) {
@@ -180,84 +247,94 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
     }
 
     const { rect, rtl } = drag;
+    const { commit: commitLatest, direction: currentDirection } =
+      latestRef.current;
     const percent =
-      direction === "horizontal"
+      currentDirection === "horizontal"
         ? ((rtl ? rect.right - event.clientX : event.clientX - rect.left) /
             rect.width) *
           100
         : ((event.clientY - rect.top) / rect.height) * 100;
 
-    commit(percent);
-  };
+    commitLatest(percent);
+  }, []);
 
-  const stopDrag = () => {
+  const stopDrag = useCallback(() => {
     dragRef.current = null;
     setDragging(false);
-  };
+  }, []);
 
   useWindowEvent("pointermove", handleDragMove, dragging);
   useWindowEvent("pointerup", stopDrag, dragging);
   useWindowEvent("pointercancel", stopDrag, dragging);
 
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (disabled || !containerRef.current) {
-      return;
-    }
+  const handlePointerDown = useCallback(
+    (event: PointerEvent<HTMLDivElement>) => {
+      if (disabled || !containerRef.current) {
+        return;
+      }
 
-    event.preventDefault();
-
-    dragRef.current = {
-      rect: containerRef.current.getBoundingClientRect(),
-      rtl: isRtl(),
-    };
-    setDragging(true);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) {
-      return;
-    }
-
-    const step = event.shiftKey ? 10 : 2;
-    const rtl = isRtl();
-
-    if (event.key === "Home") {
       event.preventDefault();
-      commit(minSize);
-      return;
-    }
 
-    if (event.key === "End") {
-      event.preventDefault();
-      commit(maxSize);
-      return;
-    }
+      dragRef.current = {
+        rect: containerRef.current.getBoundingClientRect(),
+        rtl: isRtl(),
+      };
+      setDragging(true);
+    },
+    [disabled, isRtl],
+  );
 
-    let delta = 0;
-
-    if (direction === "horizontal") {
-      if (event.key === "ArrowRight") {
-        delta = rtl ? -step : step;
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (disabled) {
+        return;
       }
 
-      if (event.key === "ArrowLeft") {
-        delta = rtl ? step : -step;
-      }
-    } else {
-      if (event.key === "ArrowDown") {
-        delta = step;
+      const { commit: commitLatest, direction: currentDirection } =
+        latestRef.current;
+      const step = event.shiftKey ? 10 : 2;
+      const rtl = isRtl();
+
+      if (event.key === "Home") {
+        event.preventDefault();
+        commitLatest(boundsMin);
+        return;
       }
 
-      if (event.key === "ArrowUp") {
-        delta = -step;
+      if (event.key === "End") {
+        event.preventDefault();
+        commitLatest(boundsMax);
+        return;
       }
-    }
 
-    if (delta !== 0) {
-      event.preventDefault();
-      commit(currentSize + delta);
-    }
-  };
+      let delta = 0;
+
+      if (currentDirection === "horizontal") {
+        if (event.key === "ArrowRight") {
+          delta = rtl ? -step : step;
+        }
+
+        if (event.key === "ArrowLeft") {
+          delta = rtl ? step : -step;
+        }
+      } else {
+        if (event.key === "ArrowDown") {
+          delta = step;
+        }
+
+        if (event.key === "ArrowUp") {
+          delta = -step;
+        }
+      }
+
+      if (delta !== 0) {
+        event.preventDefault();
+        commitLatest(currentSize + delta);
+      }
+    },
+    [boundsMax, boundsMin, currentSize, disabled, isRtl],
+  );
 
   return (
     <Root
@@ -276,8 +353,9 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
         }
         aria-label={handleLabel}
         aria-valuenow={Math.round(currentSize)}
-        aria-valuemin={minSize}
-        aria-valuemax={maxSize}
+        aria-valuemin={boundsMin}
+        aria-valuemax={boundsMax}
+        aria-valuetext={`${Math.round(currentSize)}%`}
         aria-disabled={disabled || undefined}
         $direction={direction}
         $dragging={dragging}
@@ -286,7 +364,7 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
         onKeyDown={handleKeyDown}
         onDoubleClick={() => {
           if (!disabled) {
-            commit(defaultSize);
+            commit(normalizedDefault);
           }
         }}
       >
@@ -297,3 +375,7 @@ export const ResizablePanes: FC<ResizablePanesProps> = ({
     </Root>
   );
 };
+
+export const ResizablePanes = memo(ResizablePanesImpl);
+
+ResizablePanes.displayName = "ResizablePanes";

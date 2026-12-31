@@ -196,6 +196,53 @@ describe("ResizablePanes Tests", () => {
     );
   });
 
+  it("exposes the size as percentage text", () => {
+    renderPanes();
+
+    expect(screen.getByRole("separator")).toHaveAttribute(
+      "aria-valuetext",
+      "30%",
+    );
+  });
+
+  it("normalizes inverted and fractional bounds", () => {
+    renderPanes({ minSize: 80.9, maxSize: 20.2 });
+
+    const separator = screen.getByRole("separator");
+    // Sorted + truncated (and never collapsed): 20..80.
+    expect(separator).toHaveAttribute("aria-valuemin", "20");
+    expect(separator).toHaveAttribute("aria-valuemax", "80");
+  });
+
+  it("clamps a stale stored size into the current bounds", () => {
+    window.localStorage.setItem("panes-size", "95");
+
+    renderPanes({ storageKey: "panes-size" });
+
+    expect(screen.getByRole("separator")).toHaveAttribute(
+      "aria-valuenow",
+      "90",
+    );
+  });
+
+  it("resets double-click to the clamped default", async () => {
+    const user = userEvent.setup();
+    renderPanes({ defaultSize: 120 });
+
+    await user.tab();
+    await user.keyboard("{ArrowLeft}");
+    expect(screen.getByRole("separator")).toHaveAttribute(
+      "aria-valuenow",
+      "88",
+    );
+
+    fireEvent.doubleClick(screen.getByRole("separator"));
+    expect(screen.getByRole("separator")).toHaveAttribute(
+      "aria-valuenow",
+      "90",
+    );
+  });
+
   it("is not focusable or resizable when disabled", async () => {
     const user = userEvent.setup();
     const handleSizeChange = vi.fn();

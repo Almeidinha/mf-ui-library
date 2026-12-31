@@ -26,9 +26,13 @@ Two panes with a draggable separator.
 <ResizablePanes first={<Filters />} second={<Results />} defaultSize={30} />
 \`\`\`
 
-Sizes are percentages for the first pane. The separator also supports arrow
-keys (Shift for 10% steps), Home/End and double-click to reset. The root fills
-its container.
+All sizes are percentages for the **first** pane. The second pane always
+receives the remaining space, so there are no separate second-pane limits —
+its range is derived from the first pane's: minimum = \`100 − maxSize\`,
+maximum = \`100 − minSize\`. For example, \`minSize={25}\` and \`maxSize={60}\`
+allow the first pane 25–60% and the second pane 40–75%. The separator also
+supports arrow keys (Shift for 10% steps), Home/End and double-click to
+reset. The root fills its container.
         `,
       },
     },
@@ -53,17 +57,77 @@ its container.
         ))}
       </div>
     ),
-    defaultSize: 30,
-    minSize: 10,
-    maxSize: 90,
+    defaultSize: 50,
+    minSize: 30,
+    maxSize: 70,
     direction: "horizontal",
+    storageKey: "",
+    handleLabel: "Resize panes",
+    disabled: false,
   },
   argTypes: {
-    first: { control: false },
-    second: { control: false },
-    onSizeChange: { control: false },
-    size: { control: false },
-    direction: { control: "inline-radio", options: ["horizontal", "vertical"] },
+    first: {
+      description:
+        "Content rendered in the first pane. Horizontal: left pane in LTR, right pane in RTL. Vertical: top pane.",
+      control: false,
+    },
+    second: {
+      description:
+        "Content rendered in the second pane. It always receives the remaining space (100% minus the first pane's size), so its limits are derived from the first pane's: minimum = 100 − maxSize, maximum = 100 − minSize. There are no separate second-pane size props.",
+      control: false,
+    },
+    direction: {
+      description:
+        "Layout direction. horizontal places the panes side by side; vertical stacks them with the first pane on top.",
+      control: "inline-radio",
+      options: ["horizontal", "vertical"],
+      table: { defaultValue: { summary: "horizontal" } },
+    },
+    size: {
+      description:
+        "Controlled percentage (0–100) of the container taken by the first pane. When set, the component follows this value and you must update it from onSizeChange. Omit it to let the component manage the size internally (see defaultSize).",
+      control: false,
+    },
+    defaultSize: {
+      description:
+        "Initial percentage taken by the first pane when uncontrolled, clamped between minSize and maxSize. Also the value restored by double-clicking the separator. Ignored while size is controlled, and overridden by a stored size when storageKey is set.",
+      control: "number",
+      table: { defaultValue: { summary: "30" } },
+    },
+    minSize: {
+      description:
+        "Minimum percentage taken by the first pane. Because the second pane gets the remainder, this also caps the second pane at 100 − minSize. E.g. minSize=25 lets the first pane shrink to 25% and the second grow to 75%.",
+      control: "number",
+      table: { defaultValue: { summary: "10" } },
+    },
+    maxSize: {
+      description:
+        "Maximum percentage taken by the first pane. Because the second pane gets the remainder, this also floors the second pane at 100 − maxSize. E.g. maxSize=60 keeps the first pane at or below 60% and the second at or above 40%.",
+      control: "number",
+      table: { defaultValue: { summary: "90" } },
+    },
+    onSizeChange: {
+      description:
+        "Called with the new first-pane percentage whenever the separator is dragged, moved with the keyboard, or reset by double-click. The reported size always respects minSize/maxSize.",
+      control: false,
+    },
+    storageKey: {
+      description:
+        "When set, the first pane's percentage is saved to localStorage under this key on every change and restored (clamped to the current min/max) on mount, taking precedence over defaultSize. Storage failures are ignored gracefully.",
+      control: "text",
+      table: { defaultValue: { summary: "undefined" } },
+    },
+    handleLabel: {
+      description: "Accessible name for the separator handle.",
+      control: "text",
+      table: { defaultValue: { summary: "Resize panes" } },
+    },
+    disabled: {
+      description:
+        "Disables dragging, keyboard resizing, and double-click reset. The separator is removed from the tab order and dimmed.",
+      control: "boolean",
+      table: { defaultValue: { summary: "false" } },
+    },
   },
   decorators: [
     (Story) => (
@@ -74,19 +138,15 @@ its container.
       </div>
     ),
   ],
+  render: function Render(args) {
+    return <ResizablePanes {...args} />;
+  },
 } satisfies Meta<ResizablePanesProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {};
-
-export const Vertical: Story = {
-  args: {
-    direction: "vertical",
-    defaultSize: 40,
-  },
-};
 
 export const Persistent: Story = {
   args: {
