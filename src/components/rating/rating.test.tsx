@@ -69,7 +69,7 @@ describe("Rating Tests", () => {
     render(<Rating readOnly value={4} />);
 
     expect(
-      screen.getByRole("img", { name: "4 out of 5 stars" }),
+      screen.getByRole("img", { name: "Rating: 4 out of 5 stars" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
   });
@@ -85,6 +85,26 @@ describe("Rating Tests", () => {
 
     await user.click(star);
     expect(handleChange).not.toHaveBeenCalled();
+  });
+
+  it("clamps out-of-range values into the scale", () => {
+    render(<Rating value={10} />);
+
+    expect(screen.getByRole("radio", { name: "5 of 5" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+
+  it("moves focus with keyboard selection", async () => {
+    const user = userEvent.setup();
+    render(<Rating defaultValue={2} />);
+
+    await user.tab();
+    expect(screen.getByRole("radio", { name: "2 of 5" })).toHaveFocus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "3 of 5" })).toHaveFocus();
   });
 
   it("supports a custom maximum", () => {

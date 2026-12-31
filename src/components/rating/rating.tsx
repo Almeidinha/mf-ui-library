@@ -3,7 +3,7 @@ import { Focus, Surface, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Gap } from "foundation/spacing";
 import { FC } from "helpers/generic-types";
-import { KeyboardEvent, useState } from "react";
+import { KeyboardEvent, memo, useRef, useState } from "react";
 import { css, styled } from "styled-components";
 
 export type RatingSize = "small" | "medium" | "large";
@@ -27,17 +27,21 @@ const SIZE_MAP: Record<RatingSize, number> = {
   large: 28,
 };
 
-const Root = styled.div<{ $size: RatingSize }>`
-  display: inline-flex;
-  align-items: center;
-  gap: ${Gap.xxxs};
-
-  --rating-size: ${({ $size }) => SIZE_MAP[$size]}px;
+const starSizingStyles = css<{ $size: RatingSize }>`
+  --rating-size: ${({ $size }) => SIZE_MAP[$size] ?? SIZE_MAP.medium}px;
 
   i {
     width: var(--rating-size);
     height: var(--rating-size);
   }
+`;
+
+const Root = styled.div<{ $size: RatingSize }>`
+  display: inline-flex;
+  align-items: center;
+  gap: ${Gap.xxxs};
+
+  ${starSizingStyles}
 `;
 
 const StarButton = styled.button.attrs({ type: "button" })<{
@@ -53,10 +57,13 @@ const StarButton = styled.button.attrs({ type: "button" })<{
   border-radius: ${Radii.xs};
   background: transparent;
   cursor: pointer;
-  color: ${({ $filled }) => ($filled ? TextColors.Warning : TextColors.Soft)};
+  /* The icon's BoundingBox sets its own color from --icon-color, so the
+     star colour must go through the custom property, not inheritance. */
+  --icon-color: ${({ $filled }) =>
+    $filled ? TextColors.Warning : TextColors.Soft};
 
   &:hover:not(:disabled) {
-    color: ${Surface.Warning.Active};
+    --icon-color: ${Surface.Warning.Active};
   }
 
   &:focus-visible {
@@ -69,23 +76,52 @@ const StarButton = styled.button.attrs({ type: "button" })<{
     opacity: 0.6;
   }
 
+  /* The icon's own Svg styles pin fill:none on the element itself, so
+     this needs a class-level selector to win: a plain descendant svg
+     rule loses on specificity and filled stars rendered unfilled. */
   ${({ $filled }) =>
     $filled &&
     css`
-      svg {
+      svg[class] {
         fill: currentColor;
       }
     `}
 `;
 
-const ReadOnlyRoot = styled.span`
+const ReadOnlyRoot = styled.span<{ $size: RatingSize }>`
   display: inline-flex;
   align-items: center;
+  /* Same gap as the interactive row; the 32px cells on ReadOnlyStar
+     supply the rest of the pitch, mirroring the button hit-boxes. */
   gap: ${Gap.xxxs};
-  color: ${TextColors.Warning};
+
+  ${starSizingStyles}
 `;
 
-export const Rating: FC<RatingProps> = ({
+const ReadOnlyStar = styled.span<{ $filled: boolean }>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Same 32px cell the interactive buttons occupy, so toggling readOnly
+     doesn't change the component's height (32px vs the bare glyph). */
+  min-width: 32px;
+  min-height: 32px;
+  /* See StarButton: star colour goes through --icon-color. */
+  --icon-color: ${({ $filled }) =>
+    $filled ? TextColors.Warning : TextColors.Soft};
+
+  /* See StarButton: the icon Svg pins fill:none on itself, so an
+     element+class selector is needed for the filled colour to win. */
+  ${({ $filled }) =>
+    $filled &&
+    css`
+      svg[class] {
+        fill: currentColor;
+      }
+    `}
+`;
+
+const RatingImpl: FC<RatingProps> = ({
   value,
   defaultValue = 0,
   onChange,
@@ -98,9 +134,14 @@ export const Rating: FC<RatingProps> = ({
 }) => {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [hovered, setHovered] = useState<number | undefined>(undefined);
+  const starRefs = useRef(new Map<number, HTMLButtonElement | null>());
   const isControlled = value !== undefined;
-  const current = isControlled ? value : internalValue;
-  const stars = Array.from({ length: max }, (_, index) => index + 1);
+  const rawCurrent = isControlled ? value : internalValue;
+  const safeMax = Number.isFinite(max) && max >= 1 ? Math.trunc(max) : 5;
+  const current = Number.isFinite(rawCurrent)
+    ? Math.min(Math.max(Math.trunc(rawCurrent), 0), safeMax)
+    : 0;
+  const stars = Array.from({ length: safeMax }, (_, index) => index + 1);
 
   const select = (next: number) => {
     if (disabled || readOnly) {
@@ -140,25 +181,32 @@ export const Rating: FC<RatingProps> = ({
         next = 1;
         break;
       case "End":
-        next = max;
+        next = safeMax;
         break;
       default:
         return;
     }
 
     event.preventDefault();
-    select(Math.min(Math.max(next, 1), max));
+    const clampedNext = Math.min(Math.max(next, 1), safeMax);
+    select(clampedNext);
+    // APG radiogroup: focus follows the selection so the newly checked
+    // radio is the one screen readers and keyboard users land on.
+    starRefs.current.get(clampedNext)?.focus();
   };
 
   if (readOnly) {
     return (
       <ReadOnlyRoot
         className={className}
+        $size={size}
         role="img"
-        aria-label={`${current} out of ${max} stars`}
+        aria-label={`${label}: ${current} out of ${safeMax} stars`}
       >
         {stars.map((star) => (
-          <IconMinor.StarSolid key={star} />
+          <ReadOnlyStar key={star} $filled={star <= current}>
+            <IconMinor.StarSolid />
+          </ReadOnlyStar>
         ))}
       </ReadOnlyRoot>
     );
@@ -180,9 +228,16 @@ export const Rating: FC<RatingProps> = ({
         return (
           <StarButton
             key={star}
+            ref={(element) => {
+              if (element) {
+                starRefs.current.set(star, element);
+              } else {
+                starRefs.current.delete(star);
+              }
+            }}
             role="radio"
             aria-checked={star === current}
-            aria-label={`${star} of ${max}`}
+            aria-label={`${star} of ${safeMax}`}
             tabIndex={
               star === current || (current === 0 && star === 1) ? 0 : -1
             }
@@ -198,3 +253,7 @@ export const Rating: FC<RatingProps> = ({
     </Root>
   );
 };
+
+export const Rating = memo(RatingImpl);
+
+Rating.displayName = "Rating";
