@@ -5,6 +5,7 @@ import { useWindowEvent } from "hooks/useWindowEvent";
 import React, {
   type ComponentPropsWithoutRef,
   forwardRef,
+  memo,
   type UIEvent,
   useCallback,
   useEffect,
@@ -17,11 +18,13 @@ import React, {
 import { css, styled } from "styled-components";
 
 import {
+  createElasticLatch,
+  elasticResist,
   getNormalizedScrollLeft,
-  setNormalizedScrollLeft,
+  isRtlElement,
 } from "./scroll-area.shared";
 
-type ScrollAreaProps = Omit<
+export type ScrollAreaProps = Omit<
   ComponentPropsWithoutRef<"div">,
   "children" | "onScroll"
 > & {
@@ -73,11 +76,26 @@ const Viewport = styled.div<{
   $hasVerticalScrollbar: boolean;
   $hasHorizontalScrollbar: boolean;
   $scrollbarSize: number;
+  $elasticX: number;
+  $elasticY: number;
+  $elasticDragging: boolean;
 }>`
   width: 100%;
   overflow: auto;
   min-width: 0;
   min-height: 0;
+  /* Elastic overscroll: the viewport content is nudged past the end while
+     dragging and springs back on release. The transition is disabled
+     while dragging (offset tracks the pointer 1:1) and animates the
+     snap-back on release. */
+  translate: ${({ $elasticX, $elasticY }) =>
+    $elasticX !== 0 || $elasticY !== 0
+      ? `${$elasticX}px ${$elasticY}px`
+      : "none"};
+  transition: ${({ $elasticDragging }) =>
+    $elasticDragging
+      ? "none"
+      : "translate 240ms cubic-bezier(0.22, 1, 0.36, 1)"};
   scroll-behavior: ${({ $smoothScroll }) =>
     $smoothScroll ? "smooth" : "auto"};
 
@@ -194,7 +212,7 @@ const Thumb = styled.div.attrs<{
     `}
 `;
 
-export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
+const ScrollAreaImpl = forwardRef<HTMLDivElement, ScrollAreaProps>(
   function ScrollArea(
     {
       children,
@@ -219,11 +237,24 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
     const dragAxisRef = useRef<DragAxis>(null);
     const dragStartPointerRef = useRef(0);
     const dragStartScrollRef = useRef(0);
+    const dragRtlRef = useRef(false);
 
     const [isHovered, setIsHovered] = useState(false);
     const [isScrolling, setIsScrolling] = useState(false);
     const [isDraggingX, setIsDraggingX] = useState(false);
     const [isDraggingY, setIsDraggingY] = useState(false);
+    // Elastic overscroll offset (px) applied to the viewport while the
+    // thumb is dragged past either end; springs back to 0 on release.
+    const [elasticX, setElasticX] = useState(0);
+    const [elasticY, setElasticY] = useState(0);
+    // Wheel-spring latches (one per axis end) + timers for the release.
+    const latchXRef = useRef(createElasticLatch());
+    const latchYRef = useRef(createElasticLatch());
+    const latchRefFor = useCallback(
+      (axis: "x" | "y") =>
+        axis === "y" ? latchYRef.current : latchXRef.current,
+      [],
+    );
 
     const [metrics, setMetrics] = useState({
       scrollTop: 0,
@@ -289,24 +320,37 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       }
     }, []);
 
+    // Visibility state lives in a ref so scheduleHide never reads stale
+    // hover/drag flags (the leave handler used to bail out because the
+    // state update hadn't flushed, leaving the scrollbar stuck visible).
+    const visibilityRef = useRef({
+      alwaysShow: alwaysShowScrollbar,
+      hovered: false,
+      draggingX: false,
+      draggingY: false,
+    });
+    useLayoutEffect(() => {
+      visibilityRef.current = {
+        alwaysShow: alwaysShowScrollbar,
+        hovered: isHovered,
+        draggingX: isDraggingX,
+        draggingY: isDraggingY,
+      };
+    }, [alwaysShowScrollbar, isDraggingX, isDraggingY, isHovered]);
+
     const scheduleHide = useCallback(() => {
       clearHideTimer();
 
-      if (alwaysShowScrollbar || isHovered || isDraggingX || isDraggingY) {
+      const { alwaysShow, hovered, draggingX, draggingY } =
+        visibilityRef.current;
+      if (alwaysShow || hovered || draggingX || draggingY) {
         return;
       }
 
       hideTimerRef.current = window.setTimeout(() => {
         setIsScrolling(false);
       }, autoHideDelay);
-    }, [
-      autoHideDelay,
-      alwaysShowScrollbar,
-      clearHideTimer,
-      isDraggingX,
-      isDraggingY,
-      isHovered,
-    ]);
+    }, [autoHideDelay, clearHideTimer]);
 
     const handleScroll = useCallback(
       (event: UIEvent<HTMLDivElement>) => {
@@ -369,12 +413,14 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
     }, [alwaysShowScrollbar, isDraggingX, isDraggingY, isHovered, isScrolling]);
 
     const handleMouseEnter = useCallback(() => {
+      visibilityRef.current.hovered = true;
       clearHideTimer();
       setIsHovered(true);
       setIsScrolling(true);
     }, [clearHideTimer]);
 
     const handleMouseLeave = useCallback(() => {
+      visibilityRef.current.hovered = false;
       setIsHovered(false);
       scheduleHide();
     }, [scheduleHide]);
@@ -390,10 +436,13 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         dragStartPointerRef.current = axis === "y" ? clientY : clientX;
         dragStartScrollRef.current =
           axis === "y" ? el.scrollTop : getNormalizedScrollLeft(el);
+        dragRtlRef.current = isRtlElement(el);
 
         if (axis === "y") {
+          visibilityRef.current.draggingY = true;
           setIsDraggingY(true);
         } else {
+          visibilityRef.current.draggingX = true;
           setIsDraggingX(true);
         }
 
@@ -410,6 +459,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       }
 
       const axis = dragAxisRef.current;
+      const rtl = dragRtlRef.current;
 
       if (axis === "y") {
         const delta = event.clientY - dragStartPointerRef.current;
@@ -418,9 +468,14 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
           verticalTrackLength - verticalThumbLength,
           1,
         );
-
-        el.scrollTop =
+        const target =
           dragStartScrollRef.current + (delta / thumbScrollable) * scrollable;
+
+        // "instant" overrides the CSS smooth behavior: with smoothing on,
+        // every write restarts an animation and the viewport perpetually
+        // chases the pointer instead of tracking it 1:1.
+        el.scrollTo({ top: clamp(target, 0, scrollable), behavior: "instant" });
+        setElasticY(elasticResist(target, scrollable));
       } else {
         const delta = event.clientX - dragStartPointerRef.current;
         const scrollable = el.scrollWidth - el.clientWidth;
@@ -428,26 +483,183 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
           horizontalTrackLength - horizontalThumbLength,
           1,
         );
+        const target =
+          dragStartScrollRef.current + (delta / thumbScrollable) * scrollable;
 
-        setNormalizedScrollLeft(
-          el,
-          dragStartScrollRef.current + (delta / thumbScrollable) * scrollable,
-        );
+        const clamped = clamp(target, 0, scrollable);
+        // scrollTo's left is in native scrollLeft terms (negative in
+        // RTL), so flip the sign there; the elastic sign flips too.
+        el.scrollTo({
+          left: rtl ? -clamped : clamped,
+          behavior: "instant",
+        });
+        const resisted = elasticResist(target, scrollable);
+        setElasticX(rtl ? -resisted : resisted);
       }
 
       updateMetrics();
     };
 
-    const stopDrag = () => {
+    const stopDrag = useCallback(() => {
       dragAxisRef.current = null;
+      visibilityRef.current.draggingX = false;
+      visibilityRef.current.draggingY = false;
       setIsDraggingX(false);
       setIsDraggingY(false);
+      // Spring back: transition (below) animates the offset to 0.
+      setElasticX(0);
+      setElasticY(0);
       scheduleHide();
-    };
+    }, [scheduleHide]);
 
-    useWindowEvent("pointermove", handlePointerMove);
-    useWindowEvent("pointerup", stopDrag);
-    useWindowEvent("pointercancel", stopDrag);
+    const isDragging = isDraggingX || isDraggingY;
+    useWindowEvent("pointermove", handlePointerMove, isDragging);
+    useWindowEvent("pointerup", stopDrag, isDragging);
+    useWindowEvent("pointercancel", stopDrag, isDragging);
+
+    // Wheel elastic overscroll: the first wheel gesture that pushes past
+    // an end plays the spring once; it stays latched while pinned at the
+    // end and re-arms after scrolling away and back (see createElasticLatch).
+    // Excess delta accumulates across the gesture's edge events (events
+    // ≤120ms apart) so the spring's peak scales with fling strength, then
+    // releases when the gesture pauses.
+    const springTimerRef = useRef<number | null>(null);
+    const springAccumRef = useRef<{
+      axis: "x" | "y";
+      edge: "start" | "end";
+      overscroll: number;
+      lastAt: number;
+    } | null>(null);
+
+    const fireWheelSpring = useCallback((axis: "x" | "y", peak: number) => {
+      if (springTimerRef.current !== null) {
+        window.clearTimeout(springTimerRef.current);
+      }
+      if (axis === "y") {
+        setElasticY(peak);
+      } else {
+        setElasticX(peak);
+      }
+      springTimerRef.current = window.setTimeout(() => {
+        springTimerRef.current = null;
+        springAccumRef.current = null;
+        if (axis === "y") {
+          setElasticY(0);
+        } else {
+          setElasticX(0);
+        }
+      }, 60);
+    }, []);
+
+    const pushWheelOverscroll = useCallback(
+      (axis: "x" | "y", edge: "start" | "end", excess: number, max: number) => {
+        const now = performance.now();
+        const accum = springAccumRef.current;
+        const continuing =
+          accum !== null &&
+          accum.axis === axis &&
+          accum.edge === edge &&
+          now - accum.lastAt <= 120;
+
+        // A fresh gesture must win its latch; a continuing one grows it.
+        if (!continuing && !latchRefFor(axis).tryFire(edge)) {
+          return;
+        }
+
+        const overscroll = (continuing ? accum.overscroll : 0) + excess;
+        springAccumRef.current = { axis, edge, overscroll, lastAt: now };
+
+        let peak = elasticResist(
+          edge === "end" ? max + overscroll : -overscroll,
+          max,
+        );
+        if (
+          axis === "x" &&
+          viewportRef.current &&
+          isRtlElement(viewportRef.current)
+        ) {
+          peak = -peak;
+        }
+        fireWheelSpring(axis, peak);
+      },
+      [fireWheelSpring, latchRefFor],
+    );
+
+    const handleWheel = useCallback(
+      (event: WheelEvent) => {
+        const el = viewportRef.current;
+        if (!el) {
+          return;
+        }
+
+        const maxY = el.scrollHeight - el.clientHeight;
+        const deltaY = event.deltaY;
+        if (maxY > 0 && deltaY !== 0) {
+          if (deltaY > 0 && el.scrollTop >= maxY - 1) {
+            pushWheelOverscroll("y", "end", deltaY, maxY);
+          } else if (deltaY < 0 && el.scrollTop <= 1) {
+            pushWheelOverscroll("y", "start", -deltaY, maxY);
+          }
+        }
+
+        const maxX = el.scrollWidth - el.clientWidth;
+        const deltaX = event.deltaX;
+        if (maxX > 0 && deltaX !== 0) {
+          const rtl = isRtlElement(el);
+          const signed = rtl ? -deltaX : deltaX;
+          const pos = getNormalizedScrollLeft(el);
+          if (signed > 0 && pos >= maxX - 1) {
+            pushWheelOverscroll("x", "end", signed, maxX);
+          } else if (signed < 0 && pos <= 1) {
+            pushWheelOverscroll("x", "start", -signed, maxX);
+          }
+        }
+      },
+      [pushWheelOverscroll],
+    );
+
+    // Re-arm each edge once the position has left it.
+    const { scrollTop: metricScrollTop, scrollLeft: metricScrollLeft } =
+      metrics;
+    useEffect(() => {
+      const el = viewportRef.current;
+      if (!el) {
+        return;
+      }
+      const maxY = el.scrollHeight - el.clientHeight;
+      const maxX = el.scrollWidth - el.clientWidth;
+      if (maxY > 0) {
+        if (metricScrollTop < maxY - 1) {
+          latchYRef.current.rearm("end");
+        }
+        if (metricScrollTop > 1) {
+          latchYRef.current.rearm("start");
+        }
+      }
+      if (maxX > 0) {
+        if (metricScrollLeft < maxX - 1) {
+          latchXRef.current.rearm("end");
+        }
+        if (metricScrollLeft > 1) {
+          latchXRef.current.rearm("start");
+        }
+      }
+    }, [metricScrollLeft, metricScrollTop]);
+
+    useEffect(() => {
+      const el = viewportRef.current;
+      if (!el) {
+        return;
+      }
+      el.addEventListener("wheel", handleWheel, { passive: true });
+      return () => {
+        el.removeEventListener("wheel", handleWheel);
+        if (springTimerRef.current !== null) {
+          window.clearTimeout(springTimerRef.current);
+          springTimerRef.current = null;
+        }
+      };
+    }, [handleWheel]);
 
     return (
       <Root
@@ -462,6 +674,10 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       >
         <Viewport
           ref={viewportRef}
+          // A scrollable region with no focusable descendants must itself
+          // be keyboard-focusable (axe scrollable-region-focusable);
+          // only add the tab stop when it actually overflows.
+          tabIndex={verticalOverflow || horizontalOverflow ? 0 : undefined}
           onScroll={handleScroll}
           $smoothScroll={smoothScroll}
           $maxHeight={maxHeight}
@@ -470,6 +686,9 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
           $hasVerticalScrollbar={verticalOverflow}
           $hasHorizontalScrollbar={horizontalOverflow}
           $scrollbarSize={scrollbarSize}
+          $elasticX={elasticX}
+          $elasticY={elasticY}
+          $elasticDragging={isDraggingX || isDraggingY}
         >
           {children}
         </Viewport>
@@ -521,3 +740,7 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
     );
   },
 );
+
+export const ScrollArea = memo(ScrollAreaImpl);
+
+ScrollArea.displayName = "ScrollArea";

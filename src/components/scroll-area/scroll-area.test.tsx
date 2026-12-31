@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createRef } from "react";
 import { vi } from "vitest";
 
@@ -58,5 +58,33 @@ describe("ScrollArea Tests", () => {
     expect(getComputedStyle(ref.current as HTMLDivElement).scrollBehavior).toBe(
       "smooth",
     );
+  });
+
+  it("shows the scrollbar on scroll and auto-hides after the delay", async () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <ScrollArea ref={ref} autoHideDelay={60}>
+        <div style={{ height: 1000 }}>Tall content</div>
+      </ScrollArea>,
+    );
+
+    const viewport = ref.current as HTMLDivElement;
+    Object.defineProperties(viewport, {
+      scrollHeight: { value: 1000, configurable: true },
+      clientHeight: { value: 200, configurable: true },
+    });
+    fireEvent.scroll(viewport);
+    // The thumb (presentation role) is inside a track whose opacity
+    // tracks visibility.
+    const track = viewport.parentElement?.querySelector('[role="presentation"]')
+      ?.parentElement as HTMLElement | null;
+    expect(track).not.toBeNull();
+    expect(track?.style.opacity).toBe("1");
+
+    fireEvent.mouseLeave(viewport.parentElement as HTMLElement);
+
+    await waitFor(() => {
+      expect(track?.style.opacity).toBe("0");
+    });
   });
 });
