@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -105,6 +105,36 @@ describe("SavedViewsMenu", () => {
     await user.click(screen.getByRole("button", { name: "Delete By name" }));
 
     expect(handleDelete).toHaveBeenCalledWith("1");
+  });
+
+  it("commits a rename on blur and discards it on Escape", async () => {
+    const handleRename = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <SavedViewsMenu<State>
+        views={views}
+        onSelect={vi.fn()}
+        onRename={handleRename}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /views/i }));
+    await user.click(screen.getByRole("button", { name: "Rename By date" }));
+    const input = screen.getByRole("textbox", { name: "Rename By date" });
+    await user.clear(input);
+    await user.type(input, "Blurred name");
+    fireEvent.blur(input);
+
+    expect(handleRename).toHaveBeenCalledWith("2", "Blurred name");
+
+    await user.click(screen.getByRole("button", { name: "Rename By name" }));
+    const input2 = screen.getByRole("textbox", { name: "Rename By name" });
+    await user.clear(input2);
+    await user.type(input2, "Discarded{Escape}");
+    fireEvent.blur(input2);
+
+    expect(handleRename).toHaveBeenCalledTimes(1);
   });
 
   it("resets to the default view", async () => {

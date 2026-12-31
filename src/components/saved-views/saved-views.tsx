@@ -3,9 +3,10 @@ import { InputField } from "components/input-field";
 import { Button } from "components/molecules/button";
 import { Popover } from "components/popover";
 import { Body, Label } from "components/typography";
+import { Focus, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Gap } from "foundation/spacing";
-import { ReactElement, useState } from "react";
+import { ReactElement, useCallback, useRef, useState } from "react";
 import { styled } from "styled-components";
 
 import { SavedView } from "./use-saved-views";
@@ -37,7 +38,7 @@ const ViewList = styled.div`
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 240px;
+  max-height: ${Gap.xxl};
   overflow-y: auto;
 `;
 
@@ -47,6 +48,15 @@ const ViewRow = styled.div<{ $active: boolean }>`
   gap: 2px;
   padding: 2px;
   border-radius: ${Radii.sm};
+  background: ${({ $active }) =>
+    $active ? Surface.Selected.Soft : "transparent"};
+
+  /* Visible keyboard focus inside the row (the row itself isn't
+     focusable, so the ring must come from its controls). */
+  &:focus-within {
+    outline: 2px solid ${Focus.Default};
+    outline-offset: -2px;
+  }
 `;
 
 const SaveRow = styled.div`
@@ -83,34 +93,57 @@ export function SavedViewsMenu<TState>({
   const [draftName, setDraftName] = useState("");
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState("");
+  // Guards the blur-commit against Escape/Enter handling in the same
+  // tick, where the renamingId state update hasn't flushed yet.
+  const renameCancelledRef = useRef(false);
+  const renameCommittedRef = useRef(false);
 
-  const close = () => {
+  const close = useCallback(() => {
     setOpen(false);
     setRenamingId(null);
     setDraftName("");
-  };
+  }, []);
 
-  const handleSave = () => {
+  const handleSave = useCallback(() => {
     if (!onSave || !draftName.trim()) {
       return;
     }
 
     onSave(draftName.trim());
     setDraftName("");
-  };
+  }, [draftName, onSave]);
 
-  const startRename = (view: SavedView<TState>) => {
+  const startRename = useCallback((view: SavedView<TState>) => {
+    renameCancelledRef.current = false;
+    renameCommittedRef.current = false;
     setRenamingId(view.id);
     setRenameDraft(view.name);
-  };
+  }, []);
 
-  const commitRename = () => {
+  const commitRename = useCallback(() => {
+    if (renameCommittedRef.current || renameCancelledRef.current) {
+      return;
+    }
+    renameCommittedRef.current = true;
+
     if (renamingId && onRename) {
-      onRename(renamingId, renameDraft);
+      onRename(renamingId, renameDraft.trim() || renameDraft);
     }
 
     setRenamingId(null);
-  };
+  }, [onRename, renameDraft, renamingId]);
+
+  const handleOpenChange = useCallback((nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      // Closing discards an in-progress rename (Escape/outside-click
+      // close the popover, unmounting the input and firing blur —
+      // flag first so that blur can't commit the draft).
+      renameCancelledRef.current = true;
+      setRenamingId(null);
+      setDraftName("");
+    }
+  }, []);
 
   const content = (
     <Panel>
@@ -136,11 +169,25 @@ export function SavedViewsMenu<TState>({
                   onChange={(event) => setRenameDraft(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {
+                      event.preventDefault();
                       commitRename();
                     }
 
                     if (event.key === "Escape") {
+                      // Cancel: flag it synchronously so the blur that
+                      // follows can't commit the draft. (With Popover's
+                      // default closeOnEscape, Escape is stopped at the
+                      // document capture phase and closes the popover
+                      // instead — handleOpenChange flags cancellation
+                      // there too.)
+                      event.preventDefault();
+                      renameCancelledRef.current = true;
                       setRenamingId(null);
+                    }
+                  }}
+                  onBlur={() => {
+                    if (renamingId === view.id) {
+                      commitRename();
                     }
                   }}
                 />
@@ -202,6 +249,7 @@ export function SavedViewsMenu<TState>({
             onChange={(event) => setDraftName(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
+                event.preventDefault();
                 handleSave();
               }
             }}
@@ -235,7 +283,7 @@ export function SavedViewsMenu<TState>({
   return (
     <Popover
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
       trigger={
         <Button
           variant="outline"

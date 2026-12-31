@@ -87,6 +87,67 @@ describe("useSavedViews", () => {
     expect(restored.current.views[0].name).toBe("Persisted");
   });
 
+  it("drops malformed and duplicate stored entries on restore", () => {
+    window.localStorage.setItem(
+      "views-test",
+      JSON.stringify([
+        { id: "a", name: "A", state: stateA, createdAt: 1 },
+        { id: "a", name: "A duplicate", state: stateA, createdAt: 2 },
+        { id: "b", name: "B", createdAt: 3 }, // missing state
+        "not an object",
+        { id: "c", name: "C", state: stateB, createdAt: 4 },
+      ]),
+    );
+
+    const { result } = renderHook(() =>
+      useSavedViews<State>({ storageKey: "views-test" }),
+    );
+
+    expect(result.current.views.map((view) => view.id)).toEqual(["a", "c"]);
+  });
+
+  it("survives corrupt stored JSON", () => {
+    window.localStorage.setItem("views-test", "{not json");
+
+    const { result } = renderHook(() =>
+      useSavedViews<State>({ storageKey: "views-test" }),
+    );
+
+    expect(result.current.views).toEqual([]);
+  });
+
+  it("keeps both saves when called twice in one batch", () => {
+    const { result } = renderHook(() => useSavedViews<State>());
+
+    act(() => {
+      result.current.saveView("One", stateA);
+      result.current.saveView("Two", stateB);
+    });
+
+    expect(result.current.views.map((view) => view.name)).toEqual([
+      "One",
+      "Two",
+    ]);
+  });
+
+  it("clears the active id when a controlled parent removes the view", () => {
+    const views: SavedView<State>[] = [
+      { id: "a", name: "A", state: stateA, createdAt: 1 },
+    ];
+    const { result, rerender } = renderHook(
+      ({ currentViews }: { currentViews: SavedView<State>[] }) =>
+        useSavedViews<State>({ views: currentViews }),
+      { initialProps: { currentViews: views } },
+    );
+
+    act(() => result.current.applyView("a"));
+    expect(result.current.activeViewId).toBe("a");
+
+    rerender({ currentViews: [] });
+    expect(result.current.activeViewId).toBeUndefined();
+    expect(result.current.activeView).toBeUndefined();
+  });
+
   it("reports changes without owning the state when controlled", () => {
     const onViewsChange = vi.fn();
     const views: SavedView<State>[] = [

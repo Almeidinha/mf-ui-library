@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export type SavedView<TState> = {
   id: string;
@@ -34,7 +34,29 @@ let savedViewCounter = 0;
 
 function createViewId(): string {
   savedViewCounter += 1;
+  // crypto.randomUUID when available (collision-safe across tabs);
+  // timestamp+counter fallback otherwise.
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
   return `view-${Date.now().toString(36)}-${savedViewCounter}`;
+}
+
+function isSavedView<TState>(value: unknown): value is SavedView<TState> {
+  if (value === null || typeof value !== "object") {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+
+  return (
+    typeof candidate.id === "string" &&
+    candidate.id !== "" &&
+    typeof candidate.name === "string" &&
+    typeof candidate.createdAt === "number" &&
+    Number.isFinite(candidate.createdAt) &&
+    "state" in candidate
+  );
 }
 
 function readStoredViews<TState>(
@@ -53,7 +75,22 @@ function readStoredViews<TState>(
 
     const parsed: unknown = JSON.parse(raw);
 
-    return Array.isArray(parsed) ? (parsed as SavedView<TState>[]) : undefined;
+    if (!Array.isArray(parsed)) {
+      return undefined;
+    }
+
+    // Drop malformed entries instead of trusting the whole blob: a
+    // corrupted/hand-edited value shouldn't crash rendering, and one
+    // bad row shouldn't discard the valid ones.
+    const valid = parsed.filter(isSavedView<TState>);
+    const seen = new Set<string>();
+    return valid.filter((view) => {
+      if (seen.has(view.id)) {
+        return false;
+      }
+      seen.add(view.id);
+      return true;
+    });
   } catch {
     return undefined;
   }
@@ -66,12 +103,12 @@ function readStoredViews<TState>(
 export function useSavedViews<TState>({
   storageKey,
   views: controlledViews,
-  defaultViews = [],
+  defaultViews,
   onViewsChange,
   onApply,
 }: UseSavedViewsOptions<TState> = {}): UseSavedViewsResult<TState> {
   const [internalViews, setInternalViews] = useState<SavedView<TState>[]>(
-    () => readStoredViews<TState>(storageKey) ?? defaultViews,
+    () => readStoredViews<TState>(storageKey) ?? defaultViews ?? [],
   );
   const [activeViewId, setActiveViewId] = useState<string | undefined>(
     undefined,
@@ -92,15 +129,43 @@ export function useSavedViews<TState>({
     }
   }, [internalViews, isControlled, storageKey]);
 
+  // Latest-value ref so the callbacks below stay identity-stable while
+  // always operating on the current views/callbacks.
+  const latestRef = useRef({ views, isControlled, onViewsChange, onApply });
+  useEffect(() => {
+    latestRef.current = { views, isControlled, onViewsChange, onApply };
+  });
+
   const commitViews = useCallback(
-    (nextViews: SavedView<TState>[]) => {
-      if (!isControlled) {
+    (
+      updater:
+        | SavedView<TState>[]
+        | ((current: SavedView<TState>[]) => SavedView<TState>[]),
+    ) => {
+      const {
+        views: currentViews,
+        isControlled: controlled,
+        onViewsChange: notify,
+      } = latestRef.current;
+      const nextViews =
+        typeof updater === "function"
+          ? (updater as (current: SavedView<TState>[]) => SavedView<TState>[])(
+              currentViews,
+            )
+          : updater;
+
+      // Update the ref synchronously so back-to-back commits in the same
+      // batch build on each other instead of the pre-batch list.
+      latestRef.current = { ...latestRef.current, views: nextViews };
+
+      if (!controlled) {
         setInternalViews(nextViews);
       }
 
-      onViewsChange?.(nextViews);
+      notify?.(nextViews);
+      return nextViews;
     },
-    [isControlled, onViewsChange],
+    [],
   );
 
   const saveView = useCallback(
@@ -118,20 +183,20 @@ export function useSavedViews<TState>({
         createdAt: Date.now(),
       };
 
-      commitViews([...views, view]);
+      commitViews((current) => [...current, view]);
 
       return view;
     },
-    [commitViews, views],
+    [commitViews],
   );
 
   const updateView = useCallback(
     (id: string, state: TState) => {
-      commitViews(
-        views.map((view) => (view.id === id ? { ...view, state } : view)),
+      commitViews((current) =>
+        current.map((view) => (view.id === id ? { ...view, state } : view)),
       );
     },
-    [commitViews, views],
+    [commitViews],
   );
 
   const renameView = useCallback(
@@ -142,52 +207,78 @@ export function useSavedViews<TState>({
         return;
       }
 
-      commitViews(
-        views.map((view) =>
+      commitViews((current) =>
+        current.map((view) =>
           view.id === id ? { ...view, name: trimmedName } : view,
         ),
       );
     },
-    [commitViews, views],
+    [commitViews],
   );
 
   const deleteView = useCallback(
     (id: string) => {
-      commitViews(views.filter((view) => view.id !== id));
+      commitViews((current) => current.filter((view) => view.id !== id));
       setActiveViewId((current) => (current === id ? undefined : current));
     },
-    [commitViews, views],
+    [commitViews],
   );
 
-  const applyView = useCallback(
-    (id: string) => {
-      const view = views.find((item) => item.id === id);
+  const applyView = useCallback((id: string) => {
+    const { views: currentViews, onApply: apply } = latestRef.current;
+    const view = currentViews.find((item) => item.id === id);
 
-      if (!view) {
-        return;
-      }
+    if (!view) {
+      return;
+    }
 
-      setActiveViewId(id);
-      onApply?.(view);
-    },
-    [onApply, views],
-  );
+    setActiveViewId(id);
+    apply?.(view);
+  }, []);
 
   const clearActiveView = useCallback(() => {
     setActiveViewId(undefined);
   }, []);
 
-  const activeView = views.find((view) => view.id === activeViewId);
+  // A controlled parent may remove/replace views externally; keep the
+  // active id honest instead of pointing at a view that no longer exists.
+  const resolvedActiveViewId = useMemo(() => {
+    if (
+      activeViewId !== undefined &&
+      !views.some((view) => view.id === activeViewId)
+    ) {
+      return undefined;
+    }
+    return activeViewId;
+  }, [activeViewId, views]);
 
-  return {
-    views,
-    activeViewId,
-    activeView,
-    saveView,
-    updateView,
-    renameView,
-    deleteView,
-    applyView,
-    clearActiveView,
-  };
+  const activeView = useMemo(
+    () => views.find((view) => view.id === resolvedActiveViewId),
+    [views, resolvedActiveViewId],
+  );
+
+  return useMemo<UseSavedViewsResult<TState>>(
+    () => ({
+      views,
+      activeViewId: resolvedActiveViewId,
+      activeView,
+      saveView,
+      updateView,
+      renameView,
+      deleteView,
+      applyView,
+      clearActiveView,
+    }),
+    [
+      views,
+      resolvedActiveViewId,
+      activeView,
+      saveView,
+      updateView,
+      renameView,
+      deleteView,
+      applyView,
+      clearActiveView,
+    ],
+  );
 }
