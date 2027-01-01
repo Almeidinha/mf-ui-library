@@ -167,6 +167,62 @@ describe("SegmentedControl Tests", () => {
     );
   });
 
+  it("keeps the group keyboard-reachable when the selected option is disabled", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <SegmentedControl
+        aria-label="Period"
+        options={options}
+        defaultValue="month"
+      />,
+    );
+
+    // Month is selected but disabled: it stays checked, yet the tab stop
+    // lands on the first enabled option (Day) so the group is reachable.
+    expect(screen.getByRole("radio", { name: "Month" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveAttribute(
+      "tabindex",
+      "0",
+    );
+
+    await user.tab();
+    expect(screen.getByRole("radio", { name: "Day" })).toHaveFocus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+
+  it("focuses options whose values contain quotes or brackets", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <SegmentedControl
+        aria-label="Period"
+        options={[
+          { value: 'da"y', label: "Day" },
+          { value: "we]ek", label: "Week" },
+        ]}
+        defaultValue='da"y'
+      />,
+    );
+
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(screen.getByRole("radio", { name: "Week" })).toHaveFocus();
+  });
+
   it("ignores clicks when disabled", async () => {
     const user = userEvent.setup();
     const handleChange = vi.fn();
