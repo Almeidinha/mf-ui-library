@@ -210,6 +210,10 @@ export function toKey(value: unknown): string | number {
   return stableStringify(value);
 }
 
+/**
+ * @deprecated Kept for internal callers; prefer getInlineMenuOffset, which
+ * measures the trigger instead of guessing its height with magic numbers.
+ */
 export const topPosition = ({
   menuPosition,
   menuHeight,
@@ -233,7 +237,129 @@ export const topPosition = ({
   return "4px";
 };
 
+export type InlineMenuPosition = "top" | "bottom";
+
+export interface InlineMenuOffsetResult {
+  /** CSS `top` offset for the inline menu wrapper. */
+  top: string;
+  /** The side actually used (after auto-flip). */
+  effectivePosition: InlineMenuPosition;
+}
+
+/**
+ * Computes the inline menu's vertical offset from the measured trigger
+ * rect, so the gap matches at both sides (4px by default) instead of
+ * relying on guessed trigger heights. For "auto", opens below unless
+ * there isn't room, then flips above (and vice versa for explicit sides
+ * with insufficient room only in auto mode — explicit top/bottom win).
+ */
+export function getInlineMenuOffset(args: {
+  anchorRect: Pick<DOMRect, "top" | "bottom">;
+  menuHeight: number;
+  preferred: "top" | "bottom" | "auto";
+  gap?: number;
+  viewportPadding?: number;
+}): InlineMenuOffsetResult {
+  const {
+    anchorRect,
+    menuHeight,
+    preferred,
+    gap = 4,
+    viewportPadding = 8,
+  } = args;
+  const viewportHeight =
+    typeof window !== "undefined" ? window.innerHeight : Infinity;
+
+  const spaceBelow = viewportHeight - viewportPadding - anchorRect.bottom;
+
+  let effective: InlineMenuPosition;
+  if (preferred === "top") {
+    effective = "top";
+  } else if (preferred === "bottom") {
+    effective = "bottom";
+  } else {
+    effective = spaceBelow >= menuHeight + gap ? "bottom" : "top";
+  }
+
+  if (effective === "bottom") {
+    return { top: `${gap}px`, effectivePosition: "bottom" };
+  }
+
+  // Top: lift by menu height + measured trigger height + gap, so the
+  // panel's bottom edge sits `gap` above the trigger's top edge.
+  const triggerHeight = anchorRect.bottom - anchorRect.top;
+  return {
+    top: `${-(menuHeight + triggerHeight + gap)}px`,
+    effectivePosition: "top",
+  };
+}
+
 export const getOptionState = (
   active?: boolean,
   selected?: boolean,
 ): OptionItemState => (active ? "active" : selected ? "selected" : "default");
+
+/** Indexes of the options that can be highlighted/selected (not disabled). */
+export function getEnabledOptionIndexes<T>(
+  options: readonly IOption<T>[],
+): number[] {
+  const indexes: number[] = [];
+  options.forEach((option, index) => {
+    if (!option.disabled) {
+      indexes.push(index);
+    }
+  });
+  return indexes;
+}
+
+/**
+ * Next highlighted index when stepping `direction` (+1/-1) through the
+ * enabled options, wrapping around. Returns undefined when nothing is
+ * enabled. When `current` is undefined or points at a disabled/missing
+ * option, starts from the first (down) or last (up) enabled option.
+ */
+export function getNextEnabledIndex<T>(
+  options: readonly IOption<T>[],
+  current: number | undefined,
+  direction: 1 | -1,
+): number | undefined {
+  const enabled = getEnabledOptionIndexes(options);
+
+  if (enabled.length === 0) {
+    return undefined;
+  }
+
+  const position = current === undefined ? -1 : enabled.indexOf(current);
+
+  if (position === -1) {
+    if (current === undefined) {
+      return direction === 1 ? enabled[0] : enabled[enabled.length - 1];
+    }
+
+    // Current points at a disabled (or removed) option: step to the next
+    // enabled one in the direction of travel, wrapping around.
+    for (let step = 1; step <= options.length; step += 1) {
+      const candidate =
+        (current + direction * step + options.length) % options.length;
+      if (!options[candidate].disabled) {
+        return candidate;
+      }
+    }
+    return undefined;
+  }
+
+  return enabled[(position + direction + enabled.length) % enabled.length];
+}
+
+/** First (or last) enabled option index, for Home/End and open seeding. */
+export function getEdgeEnabledIndex<T>(
+  options: readonly IOption<T>[],
+  edge: "first" | "last",
+): number | undefined {
+  const enabled = getEnabledOptionIndexes(options);
+  return enabled.length === 0
+    ? undefined
+    : edge === "first"
+      ? enabled[0]
+      : enabled[enabled.length - 1];
+}

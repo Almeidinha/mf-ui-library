@@ -1,17 +1,16 @@
 import { IconMinor } from "components/icon";
 import { DirectionalIcon } from "components/shared-styled-components";
-import { Label } from "components/typography";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { is, isNilOrEmpty } from "helpers/safe-navigation";
 import { CSSProperties, ReactNode, Ref, useCallback } from "react";
 import { styled } from "styled-components";
 
-import { CheckIcon, OptionItem } from "./option-primitives";
+import { CheckIcon, OptionItem, SelectLabel } from "./option-primitives";
 import { getOptionState } from "./option-state";
 import { MenuLabelComponent, MenuOptionData } from "./types";
 
-const ValueLabel = styled(Label)`
+const ValueLabel = styled(SelectLabel)`
   padding-inline-start: ${Padding.xs};
 `;
 

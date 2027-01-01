@@ -92,6 +92,10 @@ export const SelectLabel = styled(Label)`
   text-overflow: ellipsis;
   user-select: none;
   box-sizing: border-box;
+  /* Label renders a <label> element, which defaults to a text cursor and
+     would override the row's pointer. Inherit so the whole row (label
+     included) shows pointer (or not-allowed when disabled). */
+  cursor: inherit;
 `;
 
 export const CheckIcon = styled(IconMinor.Check)`

@@ -21,6 +21,12 @@ describe("Select Tests", () => {
     },
   ];
 
+  const optionsWithDisabled = [
+    { label: "Brasil", value: "BR" },
+    { label: "Canada", value: "CA", disabled: true },
+    { label: "Mexico", value: "MX" },
+  ];
+
   it("should render the Select", () => {
     const { container } = render(
       <>
@@ -279,5 +285,109 @@ describe("Select Tests", () => {
 
     const newPlaceHolder = screen.queryByText("Type something");
     expect(newPlaceHolder).toBeNull();
+  });
+
+  it("renders errorText below and wires aria attributes", () => {
+    render(
+      <Select
+        label="Country"
+        options={options}
+        errorText="Please choose a country"
+      />,
+    );
+
+    const combobox = screen.getByRole("combobox", { name: "Country" });
+    const errorId = combobox.getAttribute("aria-errormessage");
+
+    expect(screen.getByText("Please choose a country")).toBeInTheDocument();
+    expect(combobox).toHaveAttribute("aria-invalid", "true");
+    expect(errorId).toBeTruthy();
+    expect(combobox.getAttribute("aria-describedby")).toContain(errorId);
+    expect(document.getElementById(errorId ?? "")).toHaveTextContent(
+      "Please choose a country",
+    );
+  });
+
+  it("portals the menu by default", async () => {
+    const user = userEvent.setup();
+
+    render(<Select label="Country" options={options} />);
+
+    await user.click(screen.getByRole("combobox", { name: "Country" }));
+
+    const listbox = await screen.findByRole("listbox");
+    // Portaled menus live directly under document.body, not inside the
+    // select container.
+    expect(listbox.closest(".select")).toBeNull();
+    expect(document.body.contains(listbox)).toBe(true);
+  });
+
+  it("never selects a disabled option by click or keyboard", async () => {
+    const handleChange = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <Select
+        label="Country"
+        options={optionsWithDisabled}
+        onChange={handleChange}
+      />,
+    );
+
+    const combobox = screen.getByRole("combobox", { name: "Country" });
+    await user.click(combobox);
+
+    // Mouse: clicking the disabled row does nothing.
+    const canada = await screen.findByRole("option", { name: /Canada/ });
+    await user.click(canada);
+    expect(handleChange).not.toHaveBeenCalled();
+
+    // Keyboard: arrows skip Canada, Enter commits Mexico.
+    await user.keyboard("{ArrowDown}");
+    expect(combobox).toHaveAttribute(
+      "aria-activedescendant",
+      expect.stringMatching(/option-0$/),
+    );
+    await user.keyboard("{ArrowDown}");
+    expect(combobox).toHaveAttribute(
+      "aria-activedescendant",
+      expect.stringMatching(/option-2$/),
+    );
+    await user.keyboard("{Enter}");
+
+    expect(handleChange).toHaveBeenCalledWith(
+      "MX",
+      expect.objectContaining({ label: "Mexico" }),
+    );
+  });
+
+  it("toggles multi selections in the legacy MenuList", async () => {
+    const handleSelect = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <Select
+        label="Country"
+        multi
+        options={options}
+        value={["BR"]}
+        menuComponent={MenuList}
+        onChange={handleSelect}
+      />,
+    );
+
+    const combobox = screen.getByRole("combobox", { name: "Country" });
+    await user.click(combobox);
+
+    const brasil = await screen.findByRole("option", { name: /Brasil/ });
+    // fireEvent: the Slide enter animation keeps pointer-events:none in
+    // jsdom, which user-event rightly rejects.
+    fireEvent.click(brasil);
+
+    // Already selected -> removed, not duplicated.
+    expect(handleSelect).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ label: "Brasil" }),
+    );
   });
 });

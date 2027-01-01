@@ -43,10 +43,21 @@ interface SelectCommonProps<T> {
   iconPosition?: "left" | "right";
   disabled?: boolean;
   invalid?: boolean;
+  /**
+   * Validation message rendered below the control. Implies `invalid`
+   * and wires aria-invalid/aria-describedby/aria-errormessage.
+   * Prefer this over `errors` for a single message.
+   */
+  errorText?: string;
   errors?: { message: string }[];
   rowHeight?: number;
   menuHeight?: number;
-  menuPosition?: "top" | "bottom";
+  /**
+   * Preferred vertical position of the menu. "auto" opens below and
+   * flips above when there is no room below (portaled menus flip via
+   * AnchoredLayer fallbacks; inline menus flip by measured space).
+   */
+  menuPosition?: "top" | "bottom" | "auto";
   menuTitle?: string;
   label?: string;
   labelPosition?: "top" | "side";
@@ -55,6 +66,11 @@ interface SelectCommonProps<T> {
   maxLength?: number;
   multiLevel?: boolean;
 
+  /**
+   * When false (default), the menu is portaled to document.body (or
+   * portalContainer), escaping overflow clipping and enabling CSS-anchor
+   * following/flipping. Set true to render the menu inline.
+   */
   disablePortal?: boolean;
   portalContainer?: HTMLElement;
   portalPlacement?: Placement;
@@ -103,6 +119,8 @@ export type IValueProps<T> = {
 
   disabled?: boolean;
   invalid?: boolean;
+  /** Single validation message (see SelectCommonProps.errorText). */
+  errorText?: string;
   errors?: { message: string }[];
   search?: string;
   open: boolean;
@@ -138,12 +156,19 @@ export interface IMenuContainerProps extends HTMLAttributes<HTMLDivElement> {
   className?: string;
   menuTop?: number;
   menuHeight?: RectSize;
-  menuPosition?: "top" | "bottom";
+  /**
+   * Preferred vertical position of the menu. "auto" opens below and
+   * flips above when there is no room below (portaled menus flip via
+   * AnchoredLayer fallbacks; inline menus flip by measured space).
+   */
+  menuPosition?: "top" | "bottom" | "auto";
   invalid?: boolean;
   labelPosition?: string;
   label?: string;
   children?: React.ReactNode;
   disableInlinePosition?: boolean;
+  /** Measured CSS top offset for inline placement; overrides topPosition. */
+  inlineTop?: string;
   onRef?(el: HTMLDivElement | undefined): void;
   onClick?(this: void, el: React.MouseEvent<HTMLDivElement>): void;
   listboxId?: string;
@@ -204,7 +229,12 @@ export type MenuComponentProps<T> = {
   multi?: boolean;
   rowHeight?: number;
   menuHeight?: number;
-  menuPosition?: "top" | "bottom";
+  /**
+   * Preferred vertical position of the menu. "auto" opens below and
+   * flips above when there is no room below (portaled menus flip via
+   * AnchoredLayer fallbacks; inline menus flip by measured space).
+   */
+  menuPosition?: "top" | "bottom" | "auto";
 
   invalid?: boolean;
   selectedIndex?: number;
@@ -233,7 +263,12 @@ export type MenuComponentProps<T> = {
 };
 
 export interface IPosition {
-  menuPosition?: "top" | "bottom";
+  /**
+   * Preferred vertical position of the menu. "auto" opens below and
+   * flips above when there is no room below (portaled menus flip via
+   * AnchoredLayer fallbacks; inline menus flip by measured space).
+   */
+  menuPosition?: "top" | "bottom" | "auto";
   menuHeight?: RectSize;
   label?: string;
   labelPosition?: string;
@@ -255,6 +290,7 @@ export const DEFAULT_PLACEHOLDER = "Select Something";
 export const menuPositionType = {
   TOP: "top",
   BOTTOM: "bottom",
+  AUTO: "auto",
 } as const;
 export type menuPositionType =
   (typeof menuPositionType)[keyof typeof menuPositionType];

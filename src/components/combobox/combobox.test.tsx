@@ -191,13 +191,16 @@ describe("Combobox Tests", () => {
     );
   });
 
-  it("animates the menu in inline mode", async () => {
+  it("portals and animates the menu by default", async () => {
     const user = userEvent.setup();
     render(<Combobox label="Fruit" options={options} />);
 
     await user.click(screen.getByRole("combobox", { name: "Fruit" }));
 
     const listbox = await screen.findByRole("listbox");
+    // No disablePortal prop: the menu is portaled by default (like Select)
+    // and lives outside the combobox root.
+    expect(listbox.closest("[data-mf-combobox]")).toBeNull();
     expect(hasAnimationApplied(listbox)).toBe(true);
   });
 

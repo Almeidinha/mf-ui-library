@@ -10,6 +10,8 @@ export const Motion = {
     emphasized: "cubic-bezier(0.16, 1, 0.3, 1)",
     decelerate: "cubic-bezier(0, 0, 0.2, 1)",
     accelerate: "cubic-bezier(0.4, 0, 1, 1)",
+    /* Symmetric ease-in-out (matches the Transition/Slide default). */
+    easeInOut: "cubic-bezier(0.42, 0, 0.58, 1)",
     linear: "linear",
   },
 } as const;

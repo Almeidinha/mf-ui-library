@@ -214,14 +214,16 @@ plus any custom properties, which are forwarded to custom label components.
     clearable: false,
     disabled: false,
     invalid: false,
+    errorText: "",
     menuPosition: "bottom",
+    // (portalPlacement intentionally unset: placement derives from menuPosition)
     labelPosition: "top",
     iconPosition: "right",
     placeholder: "Select something...",
     emptyText: "Nothing found here...",
-    disablePortal: true,
+    disablePortal: false,
     portalContainer: undefined,
-    portalPlacement: "bottom-start",
+    portalPlacement: undefined,
     portalOffset: 4,
     viewportPadding: 8,
     matchAnchorWidth: true,
@@ -309,11 +311,22 @@ plus any custom properties, which are forwarded to custom label components.
         },
       },
     },
+    errorText: {
+      description:
+        "Validation message rendered below the control. Implies the invalid state. (The legacy errors[] prop still works for multiple messages.)",
+      control: "text",
+      table: {
+        category: "State",
+        defaultValue: {
+          summary: "undefined",
+        },
+      },
+    },
     menuPosition: {
       description:
-        "Preferred vertical position of the menu relative to the field.",
+        'Preferred vertical position of the menu relative to the field. "auto" opens below by default and flips above when there is no room below (portal mode flips via CSS anchor fallbacks; inline mode flips by measuring available space).',
       control: "radio",
-      options: ["top", "bottom"],
+      options: ["bottom", "top", "auto"],
       table: {
         category: "Layout",
         defaultValue: {
@@ -362,20 +375,37 @@ plus any custom properties, which are forwarded to custom label components.
       },
     },
     disablePortal: {
-      description: "Renders the menu inline instead of using a portal.",
+      description:
+        "Renders the menu inline instead of using a portal. Defaults to false (portaled), which escapes overflow clipping and enables CSS-anchor following/flipping; set true to render inline.",
+      control: "boolean",
       table: {
         category: "Portal",
         defaultValue: {
-          summary: "true",
+          summary: "false",
         },
       },
     },
     portalPlacement: {
-      description: "Placement used for the menu when it is portaled.",
+      description:
+        "Placement used for the menu when it is portaled. Leave undefined to derive it from menuPosition (bottom → bottom-start, top → top-start); the portaled menu also flips automatically when there is no room on the preferred side.",
+      control: { type: "select" },
+      options: [
+        undefined,
+        "bottom-start",
+        "bottom",
+        "bottom-end",
+        "top-start",
+        "top",
+        "top-end",
+        "right-start",
+        "right",
+        "left-start",
+        "left",
+      ],
       table: {
         category: "Portal",
         defaultValue: {
-          summary: "bottom-start",
+          summary: "undefined (derived from menuPosition)",
         },
       },
     },

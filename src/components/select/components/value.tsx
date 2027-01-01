@@ -309,6 +309,7 @@ const ValueImpl = <T,>({
   multiLevel,
   focused,
   invalid,
+  errorText,
   errors,
   loading,
   label,
@@ -336,6 +337,19 @@ const ValueImpl = <T,>({
   const searchRef = useRef<HTMLSpanElement>(null);
   const [searchText, setSearchText] = useState("");
   const isMulti = is(multi);
+
+  // errorText (single-message API) merges into the legacy errors[] list;
+  // both imply the invalid state and share one describedby target.
+  const hasErrorText = isDefined(errorText) && !isEmpty(errorText);
+  const resolvedInvalid = is(invalid) || hasErrorText;
+  const allErrors = hasErrorText
+    ? [...safeArray(errors), { message: errorText ?? "" }]
+    : errors;
+  const errorId = hasErrorText ? `${listboxId}-error` : undefined;
+  const describedBy =
+    [ariaDescribedBy, ...(hasErrorText && allErrors ? [errorId] : [])]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const isSearchable = is(searchable);
   const isSimpleSingle = !isMulti && !is(multiLevel);
 
@@ -507,7 +521,7 @@ const ValueImpl = <T,>({
         data-role="value"
         className="select-value"
         disabled={disabled}
-        $invalid={invalid}
+        $invalid={resolvedInvalid}
         $menuIsOpen={open}
         tabIndex={0}
         onClick={onContainerClick}
@@ -522,6 +536,8 @@ const ValueImpl = <T,>({
         aria-controls={is(open) ? listboxId : undefined}
         aria-activedescendant={is(open) ? activeOptionId : undefined}
         aria-disabled={disabled}
+        aria-invalid={resolvedInvalid || undefined}
+        aria-errormessage={hasErrorText ? errorId : undefined}
         aria-busy={loading || undefined}
         aria-label={
           ariaLabel ??
@@ -530,7 +546,7 @@ const ValueImpl = <T,>({
             : "Select")
         }
         aria-labelledby={ariaLabelledBy ?? labelId}
-        aria-describedby={ariaDescribedBy}
+        aria-describedby={describedBy}
       >
         <ValueWrapper
           $label={label}
@@ -578,8 +594,16 @@ const ValueImpl = <T,>({
         </ValueRight>
       </ValueContainer>
 
-      {safeArray(errors).map((e) => (
-        <ErrorMessage $visible={!open} key={e.message}>
+      {safeArray(allErrors).map((e, index) => (
+        <ErrorMessage
+          $visible={!open}
+          key={e.message}
+          id={
+            hasErrorText && index === safeArray(allErrors).length - 1
+              ? errorId
+              : undefined
+          }
+        >
           <IconMinor.CircleExclamation />
           <Body>{e.message}</Body>
         </ErrorMessage>

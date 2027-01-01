@@ -13,7 +13,7 @@ import {
   isNil,
   safeArray,
 } from "helpers/safe-navigation";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { JSX, memo, useCallback, useEffect, useRef } from "react";
 import { styled } from "styled-components";
 
 import {
@@ -112,30 +112,19 @@ type RowProps<T> = Omit<MenuComponentProps<T>, "onSelect" | "open"> & {
   handleClick: (option: IOption<T>) => void;
 };
 
-const Row = <T,>({
+const RowImpl = <T,>({
   index,
   value,
-  multi,
   options = [],
   handleClick,
   getOptionKey,
   listboxId,
 }: RowProps<T>) => {
-  const hasIcon = safeArray(options).some((option) =>
-    isDefined(option["icon"]),
-  );
-
-  const currentValue = useMemo<T[]>(() => {
-    if (is(multi) && Array.isArray(value)) {
-      return value;
-    }
-    if (isNil(value) || Array.isArray(value)) {
-      return [];
-    }
-    return [value];
-  }, [value, multi]);
-
   const option = options[index];
+  const optionKey = getOptionKey(option.value);
+  const isSelected = Array.isArray(value)
+    ? value.some((val) => getOptionKey(val) === optionKey)
+    : isDefined(value) && getOptionKey(value) === optionKey;
 
   return (
     <MenuRow
@@ -143,33 +132,30 @@ const Row = <T,>({
       align="center"
       id={listboxId ? `${listboxId}-option-${index}` : undefined}
       role="option"
-      aria-selected={currentValue.some(
-        (val) => getOptionKey(val) === getOptionKey(option.value),
-      )}
+      aria-selected={isSelected}
       aria-disabled={option.disabled || undefined}
-      $active={currentValue.some(
-        (val) => getOptionKey(val) === getOptionKey(option.value),
-      )}
-      onClick={() => handleClick(option)}
+      $active={isSelected}
+      onClick={() => {
+        if (!option.disabled) {
+          handleClick(option);
+        }
+      }}
     >
-      <If is={hasIcon}>{option["icon"]}</If>
+      <If is={isDefined(option["icon"])}>{option["icon"]}</If>
       <ValueWrapper>
         <OptionLabel>{option.label}</OptionLabel>
         <If is={option["helperText"]}>
           <OptionLabel muted>{option["helperText"]}</OptionLabel>
         </If>
       </ValueWrapper>
-      {maybeRender(
-        currentValue.some(
-          (val) => getOptionKey(val) === getOptionKey(option.value),
-        ),
-        <CheckIcon />,
-      )}
+      {maybeRender(isSelected, <CheckIcon />)}
     </MenuRow>
   );
 };
 
-export const MenuList = <T,>({
+const Row = memo(RowImpl) as <T>(props: RowProps<T>) => JSX.Element;
+
+const MenuListImpl = <T,>({
   open,
   value,
   selectedIndex,
@@ -197,13 +183,23 @@ export const MenuList = <T,>({
 
   const handleClick = useCallback(
     (option: IOption<T>) => {
-      const newValue =
-        Array.isArray(value) && is(multi)
-          ? [...value, option.value]
-          : option.value;
-      onSelect(newValue, option);
+      if (option.disabled) {
+        return;
+      }
+
+      if (Array.isArray(value) && is(multi)) {
+        const key = getOptionKey(option.value);
+        const exists = value.some((v) => getOptionKey(v) === key);
+        const newValue = exists
+          ? value.filter((v) => getOptionKey(v) !== key)
+          : [...value, option.value];
+        onSelect(newValue, option);
+        return;
+      }
+
+      onSelect(option.value, option);
     },
-    [multi, onSelect, value],
+    [getOptionKey, multi, onSelect, value],
   );
 
   useEffect(() => {
@@ -217,7 +213,10 @@ export const MenuList = <T,>({
 
   if (safeOptions.length === 0) {
     return (
-      <EmptyOptionItem $menuPosition={menuPosition} role="presentation">
+      <EmptyOptionItem
+        $menuPosition={menuPosition === "top" ? "top" : "bottom"}
+        role="presentation"
+      >
         <SelectLabel>
           <p>{defaultTo(emptyText, DEFAULT_EMPTY_TEXT)}</p>
         </SelectLabel>
@@ -247,3 +246,7 @@ export const MenuList = <T,>({
     </MenuListFrame>
   );
 };
+
+export const MenuList = memo(MenuListImpl) as <T>(
+  props: MenuComponentProps<T>,
+) => JSX.Element;

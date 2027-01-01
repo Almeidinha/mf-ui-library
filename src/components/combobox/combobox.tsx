@@ -20,6 +20,7 @@ import {
   ReactNode,
   useCallback,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -62,6 +63,10 @@ export type ComboboxProps<T> = {
   id?: string;
   className?: string;
   menuMaxHeight?: number;
+  /**
+   * When false (default), the menu is portaled and follows/flips via CSS
+   * anchor positioning. Set true to render the menu inline.
+   */
   disablePortal?: boolean;
   "aria-label"?: string;
   renderOption?: (option: ComboboxOption<T>) => ReactNode;
@@ -74,10 +79,15 @@ const Root = styled.div`
 
 // Enter-only: the panel mounts on open in both inline and portal modes, so
 // animating the panel itself keeps both paths working without exit state.
+// Distance/duration/easing match Select's Slide (8px / 180ms / ease-in-out)
+// so both menus open with the same glide; the emphasized curve at 120ms
+// over 4px covered a third of its travel in the first frame and read as a
+// snap, and the ease-out standard curve still front-loaded ~60% of the
+// travel into the first quarter.
 const menuIn = keyframes`
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-8px);
   }
   to {
     opacity: 1;
@@ -85,7 +95,24 @@ const menuIn = keyframes`
   }
 `;
 
-const MenuPanel = styled.div<{ $inline: boolean; $maxHeight: number }>`
+// When the portaled menu flips above the anchor, it should rise from
+// below (closer to the anchor) instead of sliding down past its place.
+const menuInUp = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
+const MenuPanel = styled.div<{
+  $inline: boolean;
+  $maxHeight: number;
+  $above?: boolean;
+}>`
   box-sizing: border-box;
   padding: ${Padding.xxs};
   background: ${Surface.Default.Default};
@@ -96,7 +123,11 @@ const MenuPanel = styled.div<{ $inline: boolean; $maxHeight: number }>`
   overflow-y: auto;
   z-index: ${ZIndex.menu};
   transform-origin: top;
-  animation: ${menuIn} ${Motion.duration.fast} ${Motion.easing.emphasized};
+  /* The panel only exists while open, so priming the compositor layer for
+     the enter animation is cheap (Select's Slide does the same). */
+  will-change: transform, opacity;
+  animation: ${({ $above }) => ($above ? menuInUp : menuIn)}
+    ${Motion.duration.base} ${Motion.easing.easeInOut};
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
@@ -165,7 +196,9 @@ export function Combobox<T>({
   id,
   className,
   menuMaxHeight = 280,
-  disablePortal = true,
+  // Portal by default (like Select): escapes overflow clipping and gets
+  // CSS-anchor follow/flip. Set disablePortal to render inline instead.
+  disablePortal = false,
   "aria-label": ariaLabel,
   renderOption,
 }: ComboboxProps<T>): ReactElement {
@@ -419,6 +452,28 @@ export function Combobox<T>({
   const anchorRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useMergedRefs<HTMLDivElement>(anchorRef, clickOutsideRef);
 
+  // AnchoredLayer flips the portaled menu above the anchor near the
+  // viewport bottom; measure the placed panel so the enter animation
+  // rises from below instead of sliding down. Layout effect flushes
+  // before paint, so the correct keyframes apply on the first frame.
+  const menuPanelRef = useRef<HTMLDivElement | null>(null);
+  const [menuAbove, setMenuAbove] = useState(false);
+  useLayoutEffect(() => {
+    if (!isOpen || disablePortal) {
+      return;
+    }
+
+    const anchorEl = anchorRef.current;
+    const panelEl = menuPanelRef.current;
+    if (!anchorEl || !panelEl) {
+      return;
+    }
+
+    const anchorRect = anchorEl.getBoundingClientRect();
+    const panelRect = panelEl.getBoundingClientRect();
+    setMenuAbove(panelRect.bottom <= anchorRect.top + 1);
+  }, [isOpen, disablePortal]);
+
   const activeOption = filteredOptions[activeIndex];
   const activeOptionId =
     isOpen && activeOption ? `${listboxId}-option-${activeIndex}` : undefined;
@@ -481,6 +536,8 @@ export function Combobox<T>({
       >
         {isOpen ? (
           <MenuPanel
+            ref={menuPanelRef}
+            $above={menuAbove}
             id={listboxId}
             role={hasOptions ? "listbox" : undefined}
             aria-label={

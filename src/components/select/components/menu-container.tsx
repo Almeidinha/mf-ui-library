@@ -15,21 +15,24 @@ interface IMenuWrapperProps {
   $labelPosition?: IMenuContainerProps["labelPosition"];
   $invalid?: boolean;
   $disableInlinePosition?: boolean;
+  /** Measured inline offset (from getInlineMenuOffset); wins over topPosition. */
+  $inlineTop?: string;
 }
 
 const MenuWrapper = styled.div<IMenuWrapperProps>`
   z-index: ${ZIndex.dropdown};
   position: relative;
   background: ${Surface.Default.Default};
-  top: ${({ $disableInlinePosition, ...props }) =>
+  top: ${({ $disableInlinePosition, $inlineTop, ...props }) =>
     $disableInlinePosition
       ? "auto"
-      : topPosition({
+      : ($inlineTop ??
+        topPosition({
           menuPosition: props.$menuPosition,
           menuHeight: props.$menuHeight,
           label: props.$label,
           labelPosition: props.$labelPosition,
-        })};
+        }))};
   box-sizing: border-box;
 
   .menu-list {
@@ -78,6 +81,7 @@ export const MenuContainer = forwardRef<HTMLDivElement, IMenuContainerProps>(
       className,
       style,
       disableInlinePosition,
+      inlineTop,
       listboxId,
       multi,
       ...rest
@@ -101,6 +105,7 @@ export const MenuContainer = forwardRef<HTMLDivElement, IMenuContainerProps>(
         $labelPosition={labelPosition}
         $invalid={invalid}
         $disableInlinePosition={disableInlinePosition}
+        $inlineTop={inlineTop}
         data-role="menu"
         className={composeClassName}
         onClick={onClick}

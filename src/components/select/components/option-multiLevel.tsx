@@ -1,5 +1,5 @@
 import { MenuOption } from "components/menu-core/menu-option";
-import { Label } from "components/typography";
+import { SelectLabel } from "components/menu-core/option-primitives";
 import { Padding } from "foundation/spacing";
 import { JSX, memo } from "react";
 import { styled } from "styled-components";
@@ -19,7 +19,7 @@ type OptionMultiLevelComponentProps<T> = {
   onReturn?: () => void;
 };
 
-const ValueLabel = styled(Label)`
+const ValueLabel = styled(SelectLabel)`
   padding-inline-start: ${Padding.xs};
 `;
 
