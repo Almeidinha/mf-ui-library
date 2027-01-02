@@ -4,6 +4,10 @@ import styled from "styled-components";
 
 import { Skeleton, SkeletonProps } from "./skeleton";
 
+type SkeletonStoryArgs = SkeletonProps & {
+  preset?: "single" | "card";
+};
+
 const StoryLayout = styled.div`
   display: grid;
   min-height: 200px;
@@ -38,12 +42,15 @@ const meta = {
         component: `
 The Skeleton component renders placeholder shapes while content is loading.
 
+Use the story's \`preset\` control to switch between a single skeleton
+(driven by the props below) and a composite card layout.
+
 ---
 
 ## How to use
 
 \`\`\`tsx
-import { Skeleton } from "./index";
+import { Skeleton } from "@almeidinha/mf-ui/skeleton";
 
 <Skeleton variant="text" width="100%" />
 \`\`\`
@@ -52,14 +59,23 @@ import { Skeleton } from "./index";
     },
   },
   args: {
+    preset: "single",
     variant: "text",
     animation: "wave",
     width: "100%",
     height: undefined,
-    className: undefined,
-    style: undefined,
   },
   argTypes: {
+    preset: {
+      description:
+        "Story-only preset: 'single' renders one skeleton from the props below; 'card' renders a composite loading card (animation still applies).",
+      control: { type: "radio" },
+      options: ["single", "card"],
+      table: {
+        category: "Demo",
+        defaultValue: { summary: "single" },
+      },
+    },
     variant: {
       control: { type: "radio" },
       options: ["text", "circular", "rectangular", "rounded"],
@@ -80,7 +96,8 @@ import { Skeleton } from "./index";
     },
     width: {
       control: "text",
-      description: "Explicit width for the skeleton.",
+      description:
+        "Explicit width for the skeleton. Bare/invalid values fall back per variant (text: 100%, circular: height or 40px). Circular with no size renders a 40px square.",
       table: {
         category: "Layout",
         defaultValue: { summary: "100% for text" },
@@ -88,59 +105,49 @@ import { Skeleton } from "./index";
     },
     height: {
       control: "text",
-      description: "Explicit height for the skeleton.",
+      description:
+        "Explicit height for the skeleton. Circular mirrors the width when only one dimension is given; rectangular/rounded need an explicit height (auto collapses to 0).",
       table: {
         category: "Layout",
         defaultValue: { summary: "1em for text" },
       },
     },
-    className: {
-      control: false,
-      table: { disable: true },
-    },
-    style: {
-      control: false,
-      table: { disable: true },
-    },
   },
-} satisfies Meta<SkeletonProps>;
+} satisfies Meta<SkeletonStoryArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: function Render(args) {
+export const Default: Story = {
+  render: function Render(args: SkeletonStoryArgs) {
+    const { preset, ...rest } = args;
+
+    if (preset === "card") {
+      return (
+        <Card>
+          <AvatarRow>
+            <Skeleton {...rest} variant="circular" width={48} height={48} />
+            <div>
+              <Skeleton {...rest} variant="text" width="42%" />
+              <Skeleton {...rest} variant="text" width="68%" />
+            </div>
+          </AvatarRow>
+          <Skeleton {...rest} variant="rounded" width="100%" height={140} />
+          <Skeleton {...rest} variant="text" width="95%" />
+          <Skeleton {...rest} variant="text" width="88%" />
+          <Skeleton {...rest} variant="text" width="54%" />
+        </Card>
+      );
+    }
+
     return (
       <StoryLayout>
         <Body>
           Use skeleton placeholders to preserve layout rhythm while data is
           loading.
         </Body>
-        <Skeleton {...args} />
+        <Skeleton {...rest} />
       </StoryLayout>
-    );
-  },
-};
-
-export const ContentPreview: Story = {
-  args: {
-    animation: "pulse",
-  },
-  render: function Render(args) {
-    return (
-      <Card>
-        <AvatarRow>
-          <Skeleton {...args} variant="circular" width={48} height={48} />
-          <div>
-            <Skeleton {...args} variant="text" width="42%" />
-            <Skeleton {...args} variant="text" width="68%" />
-          </div>
-        </AvatarRow>
-        <Skeleton {...args} variant="rounded" width="100%" height={140} />
-        <Skeleton {...args} variant="text" width="95%" />
-        <Skeleton {...args} variant="text" width="88%" />
-        <Skeleton {...args} variant="text" width="54%" />
-      </Card>
     );
   },
 };

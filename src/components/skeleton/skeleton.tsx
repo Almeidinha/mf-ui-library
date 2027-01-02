@@ -1,18 +1,17 @@
 import { Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { toCssSize } from "helpers/css-helpers";
-import React from "react";
+import { forwardRef, HTMLAttributes } from "react";
 import { css, keyframes, styled } from "styled-components";
 
 type SkeletonVariant = "text" | "circular" | "rectangular" | "rounded";
 type SkeletonAnimation = "pulse" | "wave" | false;
 
-export type SkeletonProps = {
+export type SkeletonProps = HTMLAttributes<HTMLSpanElement> & {
   variant?: SkeletonVariant;
   animation?: SkeletonAnimation;
   width?: number | string;
   height?: number | string;
-  className?: string;
-  style?: React.CSSProperties;
 };
 
 const pulse = keyframes`
@@ -37,36 +36,33 @@ const wave = keyframes`
 `;
 
 const BORDER_RADIUS: Record<SkeletonVariant, string> = {
-  text: "4px",
-  circular: "50%",
-  rectangular: "4px",
-  rounded: "8px",
+  text: Radii.sm,
+  circular: Radii.circle,
+  rectangular: Radii.sm,
+  rounded: Radii.lg,
 };
 
 const SkeletonRoot = styled.span<{
   $variant: SkeletonVariant;
   $animation: SkeletonAnimation;
-  $width?: number | string;
-  $height?: number | string;
+  $width: string;
+  $height: string;
 }>`
   position: relative;
   display: block;
   overflow: hidden;
   background-color: ${Surface.Neutral.Default};
-  width: ${({ $width, $variant }) =>
-    toCssSize($width) || ($variant === "text" ? "100%" : undefined)};
-  height: ${({ $height, $variant }) =>
-    toCssSize($height) || ($variant === "text" ? "1em" : undefined)};
+  width: ${({ $width }) => $width};
+  height: ${({ $height }) => $height};
   border-radius: ${({ $variant }) => BORDER_RADIUS[$variant]};
 
-  ${({ $variant, $height }) =>
+  ${({ $variant }) =>
     $variant === "text" &&
     css`
       transform: scale(1, 0.6);
       transform-origin: 0 60%;
       margin-top: 0;
       margin-bottom: 0;
-      height: ${toCssSize($height) || "1em"};
     `}
 
   ${({ $animation }) =>
@@ -102,23 +98,49 @@ const SkeletonRoot = styled.span<{
   }
 `;
 
-export const Skeleton = ({
-  variant = "text",
-  animation = "wave",
-  width = "100%",
-  height = variant === "text" ? "1em" : undefined,
-  className,
-  style,
-}: SkeletonProps) => {
-  return (
-    <SkeletonRoot
-      aria-hidden="true"
-      $variant={variant}
-      $animation={animation}
-      $width={width}
-      $height={height}
-      className={className}
-      style={style}
-    />
-  );
-};
+/** Invalid sizes (negative, non-finite, empty) resolve to undefined so the
+ *  variant fallback applies instead of emitting dropped invalid CSS. */
+function validSize(value?: number | string): string | undefined {
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 0 ? `${value}px` : undefined;
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed !== "" && !trimmed.startsWith("-")
+      ? toCssSize(trimmed)
+      : undefined;
+  }
+
+  return undefined;
+}
+
+export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(
+  function Skeleton(
+    { variant = "text", animation = "wave", width, height, ...rest },
+    ref,
+  ) {
+    const resolvedWidth =
+      validSize(width) ??
+      (variant === "circular" ? (validSize(height) ?? "40px") : "100%");
+    const resolvedHeight =
+      validSize(height) ??
+      (variant === "text"
+        ? "1em"
+        : variant === "circular"
+          ? (validSize(width) ?? "40px")
+          : "auto");
+
+    return (
+      <SkeletonRoot
+        {...rest}
+        ref={ref}
+        aria-hidden="true"
+        $variant={variant}
+        $animation={animation}
+        $width={resolvedWidth}
+        $height={resolvedHeight}
+      />
+    );
+  },
+);
