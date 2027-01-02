@@ -19,14 +19,64 @@ describe("Stepper Tests", () => {
   });
 
   it("marks only the active step with aria-current", () => {
-    render(<Stepper steps={steps} activeStep={1} />);
+    const { container } = render(<Stepper steps={steps} activeStep={1} />);
 
-    const current = screen
-      .getAllByRole("button")
-      .filter((button) => button.getAttribute("aria-current") === "step");
+    const current = container.querySelectorAll('[aria-current="step"]');
 
     expect(current).toHaveLength(1);
     expect(current[0]).toHaveTextContent("Details");
+  });
+
+  it("renders steps as non-interactive divs without onStepClick", () => {
+    render(<Stepper steps={steps} activeStep={1} />);
+
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("shows a check for steps before the active one without completed flags", () => {
+    render(<Stepper steps={steps} activeStep={1} />);
+
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("✓");
+    expect(items[1]).not.toHaveTextContent("✓");
+  });
+
+  it("does not warn about duplicate keys for repeated labels", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Stepper
+        steps={[{ label: "Step" }, { label: "Step" }, { label: "Step" }]}
+        activeStep={0}
+      />,
+    );
+
+    const keyWarnings = errorSpy.mock.calls.filter((call) =>
+      String(call[0]).includes("same key"),
+    );
+    expect(keyWarnings).toHaveLength(0);
+    errorSpy.mockRestore();
+  });
+
+  it("marks every step completed when activeStep equals the step count", () => {
+    const { container } = render(
+      <Stepper steps={steps} activeStep={steps.length} />,
+    );
+
+    const items = screen.getAllByRole("listitem");
+    items.forEach((item) => {
+      expect(item).toHaveTextContent("✓");
+    });
+    expect(container.querySelector('[aria-current="step"]')).toBeNull();
+  });
+
+  it("falls back to the first step for a non-finite activeStep", () => {
+    const { container } = render(
+      <Stepper steps={steps} activeStep={Number.NaN} />,
+    );
+
+    expect(container.querySelector('[aria-current="step"]')).toHaveTextContent(
+      "Account",
+    );
   });
 
   it("only lets you click reachable steps in linear mode", async () => {

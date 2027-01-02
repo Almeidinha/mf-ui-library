@@ -1,20 +1,9 @@
-import "components/molecules";
-import "components/typography";
-import "foundation/spacing";
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
-import React from "react";
 
-import { Spinner } from "./spinner";
+import { Spinner, SpinnerProps } from "./spinner";
 
-type Size = "small" | "medium" | "large";
-
-type SpinStoryArgs = React.ComponentProps<typeof Spinner> & {
-  size?: Size;
-};
-
-const meta: Meta<SpinStoryArgs> = {
+const meta = {
   title: "Components/Spinner",
   component: Spinner,
   parameters: {
@@ -27,22 +16,28 @@ Spinners are used to notify users that their action is being processed.
 ## How to Use
 
 \`\`\`tsx
-import { Spinner } from './index'
+import { Spinner } from "@almeidinha/mf-ui/spinner";
 
 <Spinner />
 \`\`\`
 
-\`\`\`
+By default the spinner announces "Loading" via \`role="status"\`. Pass
+\`label=""\` (or \`aria-hidden\`) to make it decorative when surrounding text
+already conveys the loading state.
         `,
       },
     },
   },
   args: {
     size: "medium",
+    label: "Loading",
+    onPrimary: false,
+    onCritical: false,
   },
   argTypes: {
     size: {
-      description: "Sets the rendered spinner size for this demo wrapper.",
+      description:
+        "Spinner size. Takes precedence over the deprecated small/medium/large flags.",
       options: ["small", "medium", "large"],
       control: { type: "radio" },
       table: {
@@ -52,8 +47,21 @@ import { Spinner } from './index'
         },
       },
     },
+    label: {
+      description:
+        'Accessible label announced via role="status". Empty string makes the spinner decorative (aria-hidden, no role).',
+      control: { type: "text" },
+      table: {
+        category: "Content",
+        defaultValue: {
+          summary: "Loading",
+        },
+      },
+    },
     onPrimary: {
-      description: "Adjusts spinner contrast for use on primary surfaces.",
+      description:
+        "Adjusts spinner contrast for use on primary surfaces. onCritical wins when both are set.",
+      control: { type: "boolean" },
       table: {
         category: "Appearance",
         defaultValue: {
@@ -62,7 +70,9 @@ import { Spinner } from './index'
       },
     },
     onCritical: {
-      description: "Adjusts spinner contrast for use on critical surfaces.",
+      description:
+        "Adjusts spinner contrast for use on critical surfaces. Wins over onPrimary.",
+      control: { type: "boolean" },
       table: {
         category: "Appearance",
         defaultValue: {
@@ -70,22 +80,19 @@ import { Spinner } from './index'
         },
       },
     },
+    small: { control: false, table: { disable: true } },
+    medium: { control: false, table: { disable: true } },
+    large: { control: false, table: { disable: true } },
   },
-} satisfies Meta<SpinStoryArgs>;
+} satisfies Meta<SpinnerProps>;
 
 export default meta;
-type Story = StoryObj<SpinStoryArgs>;
+type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
-  parameters: {
-    previewTabs: { canvas: { hidden: true } },
-  },
-  render: ({ ...args }) => {
-    const size = args.size ? { [args.size]: true } : {};
-    return (
-      <Flex style={{ height: 50, alignItems: "center" }}>
-        <Spinner {...args} {...size} />
-      </Flex>
-    );
-  },
+export const Default: Story = {
+  render: (args) => (
+    <Flex style={{ height: 50, alignItems: "center" }}>
+      <Spinner {...args} />
+    </Flex>
+  ),
 };

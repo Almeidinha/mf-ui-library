@@ -44,6 +44,48 @@ describe("Sparkline Tests", () => {
     expect(path?.getAttribute("d")).not.toContain("NaN");
   });
 
+  it("drops non-finite data points instead of poisoning the path", () => {
+    const { container } = render(
+      <Sparkline data={[1, Number.NaN, Infinity, 3]} />,
+    );
+
+    const d = container.querySelector("path")?.getAttribute("d") ?? "";
+
+    expect(d).not.toContain("NaN");
+    expect(d).not.toContain("Infinity");
+    // Only the two finite points remain: one moveto, one lineto.
+    expect(d.match(/L/g)).toHaveLength(1);
+  });
+
+  it("falls back to default dimensions for invalid sizes", () => {
+    const { container } = render(
+      <Sparkline data={[1, 2]} width={Number.NaN} height={-5} />,
+    );
+
+    const svg = container.querySelector("svg");
+    expect(svg).toHaveAttribute("width", "120");
+    expect(svg).toHaveAttribute("height", "32");
+    expect(svg).toHaveAttribute("viewBox", "0 0 120 32");
+    expect(container.querySelector("path")?.getAttribute("d")).not.toContain(
+      "NaN",
+    );
+  });
+
+  it("renders a dot for a single data point", () => {
+    const { container } = render(<Sparkline data={[5]} />);
+
+    expect(container.querySelector("circle")).toBeInTheDocument();
+    expect(container.querySelectorAll("path")).toHaveLength(0);
+  });
+
+  it("forwards refs and svg attributes", () => {
+    const ref = { current: null as SVGSVGElement | null };
+    render(<Sparkline data={[1, 2]} ref={ref} data-testid="spark" />);
+
+    expect(ref.current?.tagName).toBe("svg");
+    expect(screen.getByTestId("spark")).toBe(ref.current);
+  });
+
   it("applies size and color", () => {
     const { container } = render(
       <Sparkline data={[1, 2]} width={80} height={20} color="#ff0000" />,

@@ -1,16 +1,16 @@
+import { VisuallyHidden } from "components/shared-styled-components";
 import { Skeleton } from "components/skeleton";
 import { Borders, Icons, Surface, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { shadowSm } from "foundation/shadows";
 import { Gap, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
-import { FC } from "helpers/generic-types";
-import { ReactNode } from "react";
+import { forwardRef, HTMLAttributes, ReactNode } from "react";
 import { styled } from "styled-components";
 
 export type StatCardTrend = "up" | "down" | "flat";
 
-export type StatCardProps = {
+export type StatCardProps = HTMLAttributes<HTMLDivElement> & {
   label: string;
   value: ReactNode;
   /** Change indicator, e.g. "+12.4%". */
@@ -20,10 +20,13 @@ export type StatCardProps = {
   positiveTrend?: "up" | "down";
   description?: ReactNode;
   icon?: ReactNode;
-  /** Extra content below the description, e.g. a sparkline or link. */
+  /**
+   * Extra content below the description, e.g. a sparkline or link.
+   * Hidden while `loading` (the footer is usually data-driven too);
+   * the description stays visible as static context.
+   */
   footer?: ReactNode;
   loading?: boolean;
-  className?: string;
 };
 
 type DeltaTone = "positive" | "negative" | "neutral";
@@ -107,47 +110,61 @@ const Footer = styled.div`
   margin-top: ${Gap.xxs};
 `;
 
-export const StatCard: FC<StatCardProps> = ({
-  label,
-  value,
-  delta,
-  trend,
-  positiveTrend = "up",
-  description,
-  icon,
-  footer,
-  loading = false,
-  className,
-}) => {
-  return (
-    <Root className={className} aria-busy={loading || undefined}>
-      <Header>
-        <LabelText>{label}</LabelText>
-        {icon ? <IconFrame aria-hidden="true">{icon}</IconFrame> : null}
-      </Header>
-
-      {loading ? (
-        <>
-          <Skeleton variant="text" width="60%" height={26} />
-          <Skeleton variant="text" width="40%" />
-        </>
-      ) : (
-        <>
-          <Value>{value}</Value>
-
-          {delta !== undefined ? (
-            <DeltaRow $tone={getDeltaTone(trend, positiveTrend)}>
-              {trend ? (
-                <span aria-hidden="true">{TREND_SYMBOL[trend]}</span>
-              ) : null}
-              {delta}
-            </DeltaRow>
-          ) : null}
-        </>
-      )}
-
-      {description ? <Description>{description}</Description> : null}
-      {footer ? <Footer>{footer}</Footer> : null}
-    </Root>
-  );
+const TREND_SR_TEXT: Record<StatCardTrend, string> = {
+  up: "Trending up:",
+  down: "Trending down:",
+  flat: "No change:",
 };
+
+export const StatCard = forwardRef<HTMLDivElement, StatCardProps>(
+  function StatCard(
+    {
+      label,
+      value,
+      delta,
+      trend,
+      positiveTrend = "up",
+      description,
+      icon,
+      footer,
+      loading = false,
+      ...rest
+    },
+    ref,
+  ) {
+    return (
+      <Root {...rest} ref={ref} aria-busy={loading || undefined}>
+        <Header>
+          <LabelText>{label}</LabelText>
+          {icon ? <IconFrame aria-hidden="true">{icon}</IconFrame> : null}
+        </Header>
+
+        {loading ? (
+          <>
+            <Skeleton variant="text" width="60%" height={26} />
+            <Skeleton variant="text" width="40%" />
+          </>
+        ) : (
+          <>
+            <Value>{value}</Value>
+
+            {delta !== undefined ? (
+              <DeltaRow $tone={getDeltaTone(trend, positiveTrend)}>
+                {trend ? (
+                  <>
+                    <span aria-hidden="true">{TREND_SYMBOL[trend]}</span>
+                    <VisuallyHidden>{TREND_SR_TEXT[trend]}</VisuallyHidden>
+                  </>
+                ) : null}
+                {delta}
+              </DeltaRow>
+            ) : null}
+          </>
+        )}
+
+        {description ? <Description>{description}</Description> : null}
+        {!loading && footer ? <Footer>{footer}</Footer> : null}
+      </Root>
+    );
+  },
+);

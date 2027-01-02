@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Container } from "components/layout";
+import { useArgs } from "storybook/internal/preview-api";
 
-import { StepItem, Stepper } from "./stepper";
+import { StepItem, Stepper, StepperProps } from "./stepper";
 
 const baseSteps: StepItem[] = [
   {
@@ -13,6 +14,7 @@ const baseSteps: StepItem[] = [
     label: "Create an ad group",
     optional: "Optional",
     description: "Define your audience and placements",
+    content: "Audience and placement settings appear here in vertical mode.",
   },
   {
     label: "Create an ad",
@@ -52,10 +54,12 @@ const meta: Meta<typeof Stepper> = {
       },
     },
     activeStep: {
-      description: "Zero-based index of the currently active step.",
+      description:
+        "Zero-based index of the currently active step. Set it to the number of steps (3) to preview the completed-flow state: every step shows done and none is current.",
+      control: { type: "number", min: 0, max: 3 },
       table: {
         category: "State",
-        defaultValue: { summary: "0" },
+        defaultValue: { summary: "1 (demo)" },
       },
     },
     orientation: {
@@ -85,10 +89,12 @@ const meta: Meta<typeof Stepper> = {
       },
     },
     onStepClick: {
-      description: "Called when a clickable step is selected.",
+      description:
+        "Called when a clickable step is selected. Wired in the story to update activeStep — without it, steps render as non-interactive divs.",
       control: false,
       table: {
         category: "Events",
+        disable: true,
       },
     },
     className: {
@@ -110,18 +116,25 @@ export default meta;
 
 type Story = StoryObj<typeof Stepper>;
 
-export const Horizontal: Story = {
+export const Default: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Default horizontal stepper layout for linear progress across a sequence.",
+          "Horizontal stepper for linear progress across a sequence. Click a reachable step to navigate (wired to the activeStep control); switch orientation to vertical to see step content.",
       },
     },
   },
-  render: (args) => (
-    <Container>
-      <Stepper {...args} />
-    </Container>
-  ),
+  render: function Render(args) {
+    const [, updateArgs] = useArgs<StepperProps>();
+
+    return (
+      <Container>
+        <Stepper
+          {...args}
+          onStepClick={(index) => updateArgs({ activeStep: index })}
+        />
+      </Container>
+    );
+  },
 };

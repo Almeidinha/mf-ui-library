@@ -1,14 +1,13 @@
 import { PropsWithChildren, RequireOnlyOne } from "@helpers";
 
-const enum SpinnerSize {
-  Small = 1,
-  Medium = 2,
-  Large = 4,
-}
+export type SpinnerSize = "small" | "medium" | "large";
 
 type SpinnerSizeFlags<T> = {
+  /** @deprecated Use the `size` prop instead. */
   small?: T;
+  /** @deprecated Use the `size` prop instead. */
   medium?: T;
+  /** @deprecated Use the `size` prop instead. */
   large?: T;
 };
 
@@ -17,25 +16,29 @@ export type SpinnerSizeProps = Partial<
 > &
   PropsWithChildren;
 
-const SpinnerValues = {
-  [SpinnerSize.Small]: "18px",
-  [SpinnerSize.Medium]: "40px",
-  [SpinnerSize.Large]: "60px",
+const SpinnerValues: Record<SpinnerSize, string> = {
+  small: "18px",
+  medium: "40px",
+  large: "60px",
 };
 
-function getSpinnerSizeFromProps(props: SpinnerSizeProps): SpinnerSize {
-  if (props.small) {
-    return SpinnerSize.Small;
+export function getValuesBySize(props: {
+  small?: boolean;
+  medium?: boolean;
+  large?: boolean;
+  size?: SpinnerSize;
+}): string {
+  if (props.size && props.size in SpinnerValues) {
+    return SpinnerValues[props.size];
   }
-  if (props.medium) {
-    return SpinnerSize.Medium;
-  }
-  if (props.large) {
-    return SpinnerSize.Large;
-  }
-  return SpinnerSize.Medium;
-}
 
-export function getValuesBySize(props: SpinnerSizeProps): string {
-  return SpinnerValues[getSpinnerSizeFromProps(props)];
+  if (props.small) {
+    return SpinnerValues.small;
+  }
+
+  if (props.large) {
+    return SpinnerValues.large;
+  }
+
+  return SpinnerValues.medium;
 }

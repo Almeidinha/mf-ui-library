@@ -1,10 +1,11 @@
 import { Flex } from "components/layout";
-import { Borders, Surface, TextColors } from "foundation/colors";
+import { Borders, Focus, Surface, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Gap, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { clamp } from "helpers/numbers";
-import React from "react";
+import { safeArray } from "helpers/safe-navigation";
+import React, { forwardRef, HTMLAttributes } from "react";
 import { css, styled } from "styled-components";
 
 type StepStatus = "inactive" | "active" | "completed" | "error";
@@ -21,14 +22,17 @@ export type StepItem = {
   icon?: React.ReactNode;
 };
 
-export type StepperProps = {
+export type StepperProps = HTMLAttributes<HTMLDivElement> & {
   steps: StepItem[];
+  /**
+   * Zero-based index of the current step. Pass `steps.length` to mark
+   * the flow complete: every step renders completed and none is current.
+   */
   activeStep: number;
   orientation?: StepperOrientation;
   alternativeLabel?: boolean;
   nonLinear?: boolean;
   onStepClick?: (stepIndex: number) => void;
-  className?: string;
   "aria-label"?: string;
 };
 
@@ -44,7 +48,7 @@ const Root = styled(Flex)<{
       ? css`
           flex-direction: row;
           align-items: ${$alternativeLabel ? "flex-start" : "center"};
-          gap: ${$alternativeLabel ? Gap.none : Gap.none};
+          gap: ${Gap.none};
         `
       : css`
           flex-direction: column;
@@ -55,25 +59,17 @@ const Root = styled(Flex)<{
 
 const StepRoot = styled(Flex)<{
   $orientation: StepperOrientation;
-  $alternativeLabel: boolean;
 }>`
   position: relative;
   min-width: 0;
 
-  ${({ $orientation, $alternativeLabel }) =>
+  ${({ $orientation }) =>
     $orientation === "horizontal"
-      ? $alternativeLabel
-        ? css`
-            flex: 1 1 0;
-            flex-direction: column;
-            align-items: stretch;
-          `
-        : css`
-            flex: 1 1 0;
-            min-width: 0;
-            flex-direction: column;
-            align-items: stretch;
-          `
+      ? css`
+          flex: 1 1 0;
+          flex-direction: column;
+          align-items: stretch;
+        `
       : css`
           flex-direction: row;
           align-items: flex-start;
@@ -140,7 +136,7 @@ const StepTrigger = styled.button<{
         `}
 
   &:focus-visible {
-    outline: 2px solid ${Borders.Highlight.Default};
+    outline: 2px solid ${Focus.Default};
     outline-offset: 4px;
     border-radius: ${Radii.lg};
   }
@@ -166,8 +162,11 @@ const AlternativeConnector = styled.div<{
   min-width: 0;
   height: 2px;
   visibility: ${({ $hidden }) => ($hidden ? "hidden" : "visible")};
+  /* Connector fills at surface tints were ~1.2:1 against page
+     backgrounds — completed vs pending was indistinguishable. Use
+     text-strength tokens (GREEN[700] / GRAY[500], both >4.5:1). */
   background: ${({ $completed }) =>
-    $completed ? Surface.Success.Default : Surface.Default.Active};
+    $completed ? TextColors.Success : Borders.Default.Active};
 `;
 
 const AlternativeIconWrap = styled(Flex)`
@@ -202,7 +201,10 @@ const IconCircle = styled.div<{
       case "completed":
         return css`
           background: ${Surface.Success.Default};
-          border-color: ${Borders.Success.Active};
+          /* GREEN[700]: the success border token (GREEN[500]) is only
+             ~2.4:1 against page backgrounds, below the 3:1 needed for
+             the circle edge to read as a graphical object. */
+          border-color: ${TextColors.Success};
           color: ${TextColors.Default};
         `;
       case "active":
@@ -220,8 +222,11 @@ const IconCircle = styled.div<{
       default:
         return css`
           background: ${Surface.Default.Default};
-          border-color: ${Borders.Default.Default};
-          color: ${TextColors.Default};
+          /* GRAY[500] border + muted number: GRAY[300] was ~1.4:1 against
+             page backgrounds (circle nearly invisible) and the dark
+             number made upcoming steps compete with the active one. */
+          border-color: ${Borders.Default.Active};
+          color: ${TextColors.Muted};
         `;
     }
   }}
@@ -235,8 +240,11 @@ const HorizontalConnector = styled.div<{
   align-self: center;
   height: 2px;
   margin: 0 12px;
+  /* Connector fills at surface tints were ~1.2:1 against page
+     backgrounds — completed vs pending was indistinguishable. Use
+     text-strength tokens (GREEN[700] / GRAY[500], both >4.5:1). */
   background: ${({ $completed }) =>
-    $completed ? Surface.Success.Default : Surface.Default.Active};
+    $completed ? TextColors.Success : Borders.Default.Active};
 `;
 
 const VerticalConnector = styled.div<{
@@ -245,8 +253,11 @@ const VerticalConnector = styled.div<{
   width: 2px;
   min-height: 32px;
   margin-top: 8px;
+  /* Connector fills at surface tints were ~1.2:1 against page
+     backgrounds — completed vs pending was indistinguishable. Use
+     text-strength tokens (GREEN[700] / GRAY[500], both >4.5:1). */
   background: ${({ $completed }) =>
-    $completed ? Surface.Success.Default : Surface.Default.Active};
+    $completed ? TextColors.Success : Borders.Default.Active};
 `;
 
 const LabelBlock = styled(Flex)<{
@@ -278,7 +289,11 @@ const Label = styled.span<{
   overflow-wrap: anywhere;
   font-weight: ${({ $status }) => ($status === "active" ? 700 : 600)};
   color: ${({ $status }) =>
-    $status === "error" ? TextColors.Critical : TextColors.Default};
+    $status === "error"
+      ? TextColors.Critical
+      : $status === "inactive"
+        ? TextColors.Muted
+        : TextColors.Default};
 `;
 
 const OptionalText = styled.span`
@@ -311,7 +326,10 @@ function getStepStatus(
   if (step.error) {
     return "error";
   }
-  if (step.completed) {
+  // Steps before the active one count as completed even without the
+  // explicit flag, matching the connector coloring (which is
+  // index-based) — otherwise the icon shows a number on a "done" segment.
+  if (step.completed || index < activeStep) {
     return "completed";
   }
   if (index === activeStep) {
@@ -335,19 +353,9 @@ function isStepDisabled(
   return index > activeStep;
 }
 
-function getStepKey(step: StepItem, index: number) {
-  if (typeof step.label === "string" || typeof step.label === "number") {
-    return `step-${step.label}`;
-  }
-
-  if (
-    typeof step.description === "string" ||
-    typeof step.description === "number"
-  ) {
-    return `step-${step.description}`;
-  }
-
-  return `step-item-${index + 1}`;
+function getStepKey(index: number) {
+  // Index-based: label-derived keys collide when labels repeat or change.
+  return `step-${index}`;
 }
 
 function DefaultStepIcon({
@@ -366,121 +374,113 @@ function DefaultStepIcon({
   return <span aria-hidden="true">{index + 1}</span>;
 }
 
-export const Stepper = ({
-  steps,
-  activeStep,
-  orientation = "horizontal",
-  alternativeLabel = false,
-  nonLinear = false,
-  onStepClick,
-  className,
-  "aria-label": ariaLabel = "Progress",
-}: StepperProps) => {
-  const safeActiveStep = clamp(activeStep, 0, Math.max(steps.length - 1, 0));
+export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
+  function Stepper(
+    {
+      steps,
+      activeStep,
+      orientation = "horizontal",
+      alternativeLabel = false,
+      nonLinear = false,
+      onStepClick,
+      className,
+      "aria-label": ariaLabel = "Progress",
+      ...rest
+    },
+    ref,
+  ) {
+    const safeSteps = safeArray(steps).filter(Boolean);
+    const safeOrientation: StepperOrientation =
+      orientation === "vertical" ? "vertical" : "horizontal";
+    // Upper bound is steps.length (not length - 1): activeStep ===
+    // steps.length is the completed-flow state (all steps done, none
+    // current), mirroring the MUI convention.
+    const safeActiveStep = clamp(activeStep, 0, Math.max(safeSteps.length, 0));
 
-  return (
-    <Root
-      className={className}
-      $orientation={orientation}
-      $alternativeLabel={alternativeLabel}
-      aria-label={ariaLabel}
-      role="list"
-    >
-      {steps.map((step, index) => {
-        const status = getStepStatus(step, index, safeActiveStep);
-        const disabled = isStepDisabled(step, index, safeActiveStep, nonLinear);
-        const clickable = typeof onStepClick === "function";
-        const isLast = index === steps.length - 1;
-        const showVerticalContent =
-          orientation === "vertical" &&
-          index === safeActiveStep &&
-          step.content;
+    return (
+      <Root
+        {...rest}
+        ref={ref}
+        className={className}
+        $orientation={safeOrientation}
+        $alternativeLabel={alternativeLabel}
+        aria-label={ariaLabel}
+        role="list"
+      >
+        {safeSteps.map((step, index) => {
+          const status = getStepStatus(step, index, safeActiveStep);
+          const disabled = isStepDisabled(
+            step,
+            index,
+            safeActiveStep,
+            nonLinear,
+          );
+          const clickable = typeof onStepClick === "function";
+          const isLast = index === safeSteps.length - 1;
+          const showVerticalContent =
+            safeOrientation === "vertical" &&
+            index === safeActiveStep &&
+            step.content;
 
-        const triggerProps = {
-          type: "button" as const,
-          onClick: () => {
-            if (!disabled && onStepClick) {
-              onStepClick(index);
-            }
-          },
-          "aria-current":
-            index === safeActiveStep ? ("step" as const) : undefined,
-          "aria-disabled": disabled || undefined,
-          tabIndex: disabled ? -1 : 0,
-        };
+          // Steps are only real buttons when the consumer handles clicks.
+          // Without onStepClick they render as plain divs so keyboard users
+          // don't tab through dead controls (aria-current still applies).
+          const triggerProps = {
+            ...(clickable
+              ? {
+                  type: "button" as const,
+                  onClick: () => {
+                    if (!disabled && onStepClick) {
+                      onStepClick(index);
+                    }
+                  },
+                  "aria-disabled": disabled || undefined,
+                  tabIndex: disabled ? -1 : 0,
+                }
+              : {}),
+            "aria-current":
+              index === safeActiveStep ? ("step" as const) : undefined,
+          };
 
-        const stepKey = getStepKey(step, index);
+          const stepKey = getStepKey(index);
 
-        const stepNode = (
-          <StepRoot
-            $orientation={orientation}
-            $alternativeLabel={alternativeLabel}
-            role="listitem"
-          >
-            {orientation === "horizontal" ? (
-              alternativeLabel ? (
-                <HorizontalHeader $alternativeLabel>
-                  <StepTrigger
-                    {...triggerProps}
-                    $clickable={clickable}
-                    $disabled={disabled}
-                    $alternativeLabel
-                  >
-                    <AlternativeVisualRow>
-                      <AlternativeConnector
-                        $hidden={index === 0}
-                        $completed={index <= safeActiveStep - 1}
-                      />
-
-                      <AlternativeIconWrap>
-                        <IconCircle $status={status}>
-                          {step.icon ?? (
-                            <DefaultStepIcon index={index} status={status} />
-                          )}
-                        </IconCircle>
-                      </AlternativeIconWrap>
-
-                      <AlternativeConnector
-                        $hidden={isLast}
-                        $completed={Boolean(
-                          step.completed || index < safeActiveStep,
-                        )}
-                      />
-                    </AlternativeVisualRow>
-
-                    <LabelBlock
-                      column
+          const stepNode = (
+            <StepRoot $orientation={safeOrientation} role="listitem">
+              {safeOrientation === "horizontal" ? (
+                alternativeLabel ? (
+                  <HorizontalHeader $alternativeLabel>
+                    <StepTrigger
+                      {...triggerProps}
+                      as={clickable ? undefined : "div"}
+                      $clickable={clickable}
+                      $disabled={disabled}
                       $alternativeLabel
-                      $orientation="horizontal"
                     >
-                      <Label $status={status}>{step.label}</Label>
-                      {step.optional ? (
-                        <OptionalText>{step.optional}</OptionalText>
-                      ) : null}
-                      {step.description ? (
-                        <Description>{step.description}</Description>
-                      ) : null}
-                    </LabelBlock>
-                  </StepTrigger>
-                </HorizontalHeader>
-              ) : (
-                <HorizontalHeader $alternativeLabel={false}>
-                  <StepTrigger
-                    {...triggerProps}
-                    $clickable={clickable}
-                    $disabled={disabled}
-                    $alternativeLabel={false}
-                  >
-                    <HorizontalVisual>
-                      <IconCircle $status={status}>
-                        {step.icon ?? (
-                          <DefaultStepIcon index={index} status={status} />
-                        )}
-                      </IconCircle>
+                      <AlternativeVisualRow>
+                        <AlternativeConnector
+                          $hidden={index === 0}
+                          $completed={index <= safeActiveStep - 1}
+                        />
+
+                        <AlternativeIconWrap>
+                          <IconCircle $status={status}>
+                            {step.icon ?? (
+                              <DefaultStepIcon index={index} status={status} />
+                            )}
+                          </IconCircle>
+                        </AlternativeIconWrap>
+
+                        <AlternativeConnector
+                          $hidden={isLast}
+                          $completed={Boolean(
+                            step.completed || index < safeActiveStep,
+                          )}
+                        />
+                      </AlternativeVisualRow>
 
                       <LabelBlock
                         column
-                        $alternativeLabel={false}
+                        $alternativeLabel
                         $orientation="horizontal"
                       >
                         <Label $status={status}>{step.label}</Label>
@@ -491,72 +491,109 @@ export const Stepper = ({
                           <Description>{step.description}</Description>
                         ) : null}
                       </LabelBlock>
-                    </HorizontalVisual>
-                  </StepTrigger>
-                </HorizontalHeader>
-              )
-            ) : (
-              <VerticalHeader>
-                <StepTrigger
-                  {...triggerProps}
-                  $clickable={clickable}
-                  $disabled={disabled}
-                  $alternativeLabel={false}
-                >
-                  <VerticalVisual column>
-                    <IconCircle $status={status}>
-                      {step.icon ?? (
-                        <DefaultStepIcon index={index} status={status} />
-                      )}
-                    </IconCircle>
+                    </StepTrigger>
+                  </HorizontalHeader>
+                ) : (
+                  <HorizontalHeader $alternativeLabel={false}>
+                    <StepTrigger
+                      {...triggerProps}
+                      as={clickable ? undefined : "div"}
+                      $clickable={clickable}
+                      $disabled={disabled}
+                      $alternativeLabel={false}
+                    >
+                      <HorizontalVisual>
+                        <IconCircle $status={status}>
+                          {step.icon ?? (
+                            <DefaultStepIcon index={index} status={status} />
+                          )}
+                        </IconCircle>
 
-                    {!isLast ? (
-                      <VerticalConnector
-                        $completed={Boolean(
-                          step.completed || index < safeActiveStep,
-                        )}
-                      />
-                    ) : null}
-                  </VerticalVisual>
-
-                  <LabelBlock
-                    column
+                        <LabelBlock
+                          column
+                          $alternativeLabel={false}
+                          $orientation="horizontal"
+                        >
+                          <Label $status={status}>{step.label}</Label>
+                          {step.optional ? (
+                            <OptionalText>{step.optional}</OptionalText>
+                          ) : null}
+                          {step.description ? (
+                            <Description>{step.description}</Description>
+                          ) : null}
+                        </LabelBlock>
+                      </HorizontalVisual>
+                    </StepTrigger>
+                  </HorizontalHeader>
+                )
+              ) : (
+                <VerticalHeader>
+                  <StepTrigger
+                    {...triggerProps}
+                    as={clickable ? undefined : "div"}
+                    $clickable={clickable}
+                    $disabled={disabled}
                     $alternativeLabel={false}
-                    $orientation="vertical"
                   >
-                    <Label $status={status}>{step.label}</Label>
-                    {step.optional ? (
-                      <OptionalText>{step.optional}</OptionalText>
-                    ) : null}
-                    {step.description ? (
-                      <Description>{step.description}</Description>
-                    ) : null}
-                  </LabelBlock>
-                </StepTrigger>
-              </VerticalHeader>
-            )}
+                    <VerticalVisual column>
+                      <IconCircle $status={status}>
+                        {step.icon ?? (
+                          <DefaultStepIcon index={index} status={status} />
+                        )}
+                      </IconCircle>
 
-            {showVerticalContent ? (
-              <VerticalContent>{step.content}</VerticalContent>
-            ) : null}
-          </StepRoot>
-        );
+                      {!isLast ? (
+                        <VerticalConnector
+                          $completed={Boolean(
+                            step.completed || index < safeActiveStep,
+                          )}
+                        />
+                      ) : null}
+                    </VerticalVisual>
 
-        if (orientation === "horizontal" && !alternativeLabel && !isLast) {
-          return (
-            <React.Fragment key={stepKey}>
-              {stepNode}
-              <HorizontalConnector
-                $completed={Boolean(
-                  steps[index + 1]?.completed || index < safeActiveStep,
-                )}
-              />
-            </React.Fragment>
+                    <LabelBlock
+                      column
+                      $alternativeLabel={false}
+                      $orientation="vertical"
+                    >
+                      <Label $status={status}>{step.label}</Label>
+                      {step.optional ? (
+                        <OptionalText>{step.optional}</OptionalText>
+                      ) : null}
+                      {step.description ? (
+                        <Description>{step.description}</Description>
+                      ) : null}
+                    </LabelBlock>
+                  </StepTrigger>
+                </VerticalHeader>
+              )}
+
+              {showVerticalContent ? (
+                <VerticalContent>{step.content}</VerticalContent>
+              ) : null}
+            </StepRoot>
           );
-        }
 
-        return React.cloneElement(stepNode, { key: stepKey });
-      })}
-    </Root>
-  );
-};
+          if (
+            safeOrientation === "horizontal" &&
+            !alternativeLabel &&
+            !isLast
+          ) {
+            return (
+              <React.Fragment key={stepKey}>
+                {stepNode}
+                <HorizontalConnector
+                  $completed={Boolean(
+                    safeSteps[index + 1]?.completed || index < safeActiveStep,
+                  )}
+                />
+              </React.Fragment>
+            );
+          }
+
+          return React.cloneElement(stepNode, { key: stepKey });
+        })}
+      </Root>
+    );
+  },
+);
