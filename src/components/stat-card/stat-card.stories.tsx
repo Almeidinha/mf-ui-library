@@ -133,12 +133,6 @@ the props below) and a dashboard row of four cards.
       },
     },
   },
-} satisfies Meta<StatCardStoryArgs>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
   render: function Render(args: StatCardStoryArgs) {
     const { preset, ...rest } = args;
 
@@ -184,4 +178,9 @@ export const Default: Story = {
 
     return <StatCard {...rest} />;
   },
-};
+} satisfies Meta<StatCardStoryArgs>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;

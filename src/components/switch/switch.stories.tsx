@@ -108,12 +108,6 @@ checkbox input; the ref forwards to that input too).
       },
     },
   },
-} satisfies Meta<SwitchProps>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
   render: function Render(args) {
     const [{ checked }, updateArgs] = useArgs<SwitchProps>();
     return (
@@ -124,4 +118,9 @@ export const Default: Story = {
       />
     );
   },
-};
+} satisfies Meta<SwitchProps>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;

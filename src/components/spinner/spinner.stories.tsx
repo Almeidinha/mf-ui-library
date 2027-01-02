@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Flex } from "components/layout";
 
 import { Spinner, SpinnerProps } from "./spinner";
 
@@ -84,15 +83,10 @@ already conveys the loading state.
     medium: { control: false, table: { disable: true } },
     large: { control: false, table: { disable: true } },
   },
+  render: (args) => <Spinner {...args} />,
 } satisfies Meta<SpinnerProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  render: (args) => (
-    <Flex style={{ height: 50, alignItems: "center" }}>
-      <Spinner {...args} />
-    </Flex>
-  ),
-};
+export const Default = {} satisfies Story;

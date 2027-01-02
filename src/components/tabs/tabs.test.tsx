@@ -135,6 +135,51 @@ describe("Tabs", () => {
     );
   });
 
+  it("generates unique tab ids per instance by default", () => {
+    render(
+      <>
+        <Tabs selected={0}>
+          <Tabs.TabList>
+            <Tab>One</Tab>
+          </Tabs.TabList>
+          <Tabs.Content>ONE</Tabs.Content>
+        </Tabs>
+        <Tabs selected={0}>
+          <Tabs.TabList>
+            <Tab>Two</Tab>
+          </Tabs.TabList>
+          <Tabs.Content>TWO</Tabs.Content>
+        </Tabs>
+      </>,
+    );
+
+    const ids = screen.getAllByRole("tab").map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("treats the Tabs selected index as authoritative over per-tab selected", () => {
+    render(
+      <Tabs selected={0}>
+        <Tabs.TabList>
+          <Tab selected={false}>One</Tab>
+          <Tab selected>Two</Tab>
+        </Tabs.TabList>
+        <Tabs.Content>ONE</Tabs.Content>
+        <Tabs.Content>TWO</Tabs.Content>
+      </Tabs>,
+    );
+
+    expect(screen.getByRole("tab", { name: "One" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "Two" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("ONE");
+  });
+
   it("wires up ids via idPrefix (aria-controls / aria-labelledby)", () => {
     render(
       <Tabs selected={0} idPrefix="mytabs">

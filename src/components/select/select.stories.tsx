@@ -439,12 +439,6 @@ plus any custom properties, which are forwarded to custom label components.
       },
     },
   },
-} satisfies Meta<typeof Select>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Docs: Story = {
   render: function Render(args) {
     const [sbArgs, sbUpdateArgs] = useArgs();
     const { value, multi } = sbArgs as unknown as ISelectProps<string>;
@@ -496,7 +490,12 @@ export const Docs: Story = {
       </Flex>
     );
   },
-};
+} satisfies Meta<typeof Select>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
 
 export const MultiLevel: Story = {
   render: function Render(args) {

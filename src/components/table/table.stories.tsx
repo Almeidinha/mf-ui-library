@@ -69,12 +69,6 @@ const meta = {
       control: false,
     },
   },
-} satisfies Meta<typeof Table>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
   render: () => {
     return (
       <Flex style={{ padding: "44px" }}>
@@ -99,7 +93,12 @@ export const Default: Story = {
       </Flex>
     );
   },
-};
+} satisfies Meta<typeof Table>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
 
 export const SpecialCellExample: Story = {
   render: function Render() {

@@ -54,11 +54,15 @@ const TabFrame = styled.div<{
     $secondary
       ? css`
           padding: ${Padding.xs} ${Padding.m};
-          border: ${$selected
-            ? "1px solid transparent"
-            : `1px solid ${Surface.Default.Active}`};
+          /* GRAY[500] border in both states: the previous transparent /
+             GRAY[200] borders measured ~1.2:1 against page backgrounds
+             (pill boundary invisible), and the GRAY[200] selected fill
+             was ~1.18:1 from the white unselected fill — the selected
+             state was nearly imperceptible. Pressed (GRAY[400]) fill +
+             defined border fixes both; label contrast stays ~5.9:1. */
+          border: 1px solid ${Borders.Default.Active};
           background: ${$selected
-            ? Surface.Default.Active
+            ? Surface.Neutral.Pressed
             : Surface.Default.Default};
           border-radius: 18px;
 
@@ -66,27 +70,30 @@ const TabFrame = styled.div<{
           css`
             &:hover {
               background: ${$selected
-                ? Surface.Default.Active
+                ? Surface.Neutral.Pressed
                 : Surface.Default.Hover};
             }
           `}
         `
       : css`
           padding: ${Padding.m};
+          /* BLUE[500] underline: Highlight.Default (BLUE[200]) measured
+             ~1.36:1 against page backgrounds — the selected indicator
+             was effectively invisible. */
           border-bottom: 3px solid
-            ${$selected ? Borders.Highlight.Default : "transparent"};
+            ${$selected ? Borders.Highlight.Active : "transparent"};
 
           /* extra focus affordance for primary tabs: underline even when not selected */
           &:focus-visible {
-            border-bottom-color: ${Borders.Highlight.Default};
+            border-bottom-color: ${Borders.Highlight.Active};
           }
 
           ${!$disabled &&
           css`
             &:hover {
               border-bottom-color: ${$selected
-                ? Borders.Highlight.Default
-                : Borders.Default.Muted};
+                ? Borders.Highlight.Active
+                : Borders.Default.Active};
             }
           `}
         `}

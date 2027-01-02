@@ -11,6 +11,7 @@ import React, {
   ReactElement,
   ReactNode,
   useCallback,
+  useId,
   useMemo,
 } from "react";
 import { styled } from "styled-components";
@@ -32,7 +33,6 @@ const TabList = styled(Flex)`
   }
 
   ${Tab} {
-    margin-bottom: -1px;
     flex-shrink: 0;
   }
 `;
@@ -44,7 +44,21 @@ const TabListSecondary = styled(TabList)`
 `;
 
 const TabListPrimary = styled(TabList)`
-  border-bottom: 1px solid ${Borders.Default.Muted};
+  /* Shrink-to-fit so the baseline ends at the last tab instead of
+     trailing across the whole component width past it. */
+  width: fit-content;
+
+  /* GRAY[400]: GRAY[200] measured ~1.18:1 against page backgrounds */
+  border-bottom: 1px solid ${Borders.Default.Dark};
+
+  /* Primary only: pull tabs down 1px so the indicator overlaps the
+     baseline. On secondary pills the negative margin pushed them 1px
+     past the scrollport bottom, and overflow-x:auto (which forces
+     overflow-y to compute to auto) sliced a flat chord off the pill
+     bottoms. */
+  ${Tab} {
+    margin-bottom: -1px;
+  }
 `;
 
 class Content extends StylableSlot {}
@@ -81,7 +95,7 @@ function decorateContent(
   child: ReactElement<React.HTMLAttributes<HTMLDivElement>>,
   args: { index: number; selected: number; idPrefix: string },
 ) {
-  const { index, selected, idPrefix = "tabs" } = args;
+  const { index, selected, idPrefix } = args;
   const isActive = index === selected;
 
   return React.cloneElement(child, {
@@ -105,9 +119,14 @@ export const Tabs: FC<TabsProps, SubComponents> = (props) => {
     onChange,
     secondary,
     activationMode = "auto",
-    idPrefix = "tabs",
+    idPrefix,
     ...rest
   } = props;
+
+  // Unique per instance by default: a shared "tabs" prefix made tab/panel
+  // ids collide when more than one Tabs lives on a page.
+  const generatedPrefix = useId().replace(/:/g, "");
+  const resolvedIdPrefix = idPrefix ?? `tabs-${generatedPrefix}`;
 
   const tabTotal = useMemo(() => {
     return Children.toArray(props.children)
@@ -156,7 +175,7 @@ export const Tabs: FC<TabsProps, SubComponents> = (props) => {
         return decorateContent(child, {
           index: idx,
           selected: safeSelected,
-          idPrefix,
+          idPrefix: resolvedIdPrefix,
         });
       }
 
@@ -171,7 +190,7 @@ export const Tabs: FC<TabsProps, SubComponents> = (props) => {
             index: idx,
             selected: safeSelected,
             secondary: !!secondary,
-            idPrefix,
+            idPrefix: resolvedIdPrefix,
             onChange: safeOnChange,
             activationMode,
           });
@@ -195,7 +214,7 @@ export const Tabs: FC<TabsProps, SubComponents> = (props) => {
   }, [
     props.children,
     className,
-    idPrefix,
+    resolvedIdPrefix,
     onTabListKeyDown,
     safeOnChange,
     safeSelected,
@@ -221,9 +240,10 @@ function decorateTab(
 ) {
   const { index, selected, secondary, idPrefix, onChange } = args;
 
-  const isSelected = is(tab.props.selected)
-    ? !!tab.props.selected
-    : index === selected;
+  // The Tabs-level `selected` index is authoritative: a per-tab
+  // `selected` prop would desync aria-selected from the panel that
+  // decorateContent shows for the same index.
+  const isSelected = index === selected;
 
   const id = tab.props.id ?? tabId(idPrefix, index);
   const controls = tab.props["aria-controls"] ?? panelId(idPrefix, index);

@@ -94,7 +94,18 @@ export function useRovingTabListKeyDown(options: RovingKeyDownOptions) {
 
       const activeEl = document.activeElement as HTMLElement | null;
       const focusedIndex = items.findIndex((t) => t === activeEl);
-      const baseIndex = focusedIndex >= 0 ? focusedIndex : selectedIndex;
+      // Fallback must map the global selected index into the filtered
+      // (enabled-only) list; using it raw breaks when disabled tabs
+      // precede the selected one.
+      const selectedFilteredIndex = items.findIndex(
+        (el) => getGlobalIndex(el) === selectedIndex,
+      );
+      const baseIndex =
+        focusedIndex >= 0
+          ? focusedIndex
+          : selectedFilteredIndex >= 0
+            ? selectedFilteredIndex
+            : 0;
 
       const isActivateKey = e.key === "Enter" || e.key === " ";
       const isNavKey =

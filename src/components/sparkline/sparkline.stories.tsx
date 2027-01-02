@@ -128,12 +128,6 @@ presets override \`showArea\`/dimensions.
       },
     },
   },
-} satisfies Meta<SparklineStoryArgs>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
   render: function Render(args: SparklineStoryArgs) {
     const { preset, ...rest } = args;
 
@@ -158,4 +152,9 @@ export const Default: Story = {
 
     return <Sparkline {...rest} />;
   },
-};
+} satisfies Meta<SparklineStoryArgs>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;

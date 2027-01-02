@@ -1,9 +1,14 @@
+import { Padding } from "@foundations";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CardFrame } from "components/shared-styled-components";
 import { Body } from "components/typography";
 import { useArgs } from "storybook/internal/preview-api";
+import styled from "styled-components";
 
 import { Tabs, TabsProps } from "./tabs";
+
+const ContentBody = styled(Body)`
+  padding: ${Padding.m} ${Padding.none};
+`;
 
 const meta = {
   title: "Components/Tabs",
@@ -20,26 +25,39 @@ const meta = {
   },
   argTypes: {
     idPrefix: {
-      description: "Prefix for the generated ids for tabs and panels.",
+      description:
+        "Prefix for the generated ids for tabs and panels. Defaults to a unique per-instance prefix (useId) so multiple Tabs on a page never collide.",
+      control: { type: "text" },
       table: {
+        category: "Data",
         type: { summary: "string" },
-        defaultValue: { summary: "tabs" },
+        defaultValue: { summary: "unique (useId)" },
       },
     },
     secondary: {
-      description: "Uses the secondary visual style for the tab list.",
+      description: "Uses the secondary (pill) visual style for the tab list.",
+      control: { type: "boolean" },
       table: {
+        category: "Appearance",
         defaultValue: { summary: "false" },
       },
     },
     selected: {
-      description: "Controlled index of the currently selected tab.",
-      table: { defaultValue: { summary: "0" } },
+      description:
+        "Controlled index of the currently selected tab. Authoritative over any per-tab selected prop.",
+      control: { type: "number" },
+      table: {
+        category: "State",
+        defaultValue: { summary: "0" },
+      },
     },
     onChange: {
       description:
         "Callback when the selected tab changes. Receives the new index.",
+      control: false,
       table: {
+        category: "Events",
+        disable: true,
         type: { summary: "(index: number) => void)" },
       },
     },
@@ -48,6 +66,7 @@ const meta = {
         "TabList, Tab, and Content children used to compose the tabs.",
       control: false,
       table: {
+        category: "Data",
         defaultValue: { summary: "undefined" },
       },
     },
@@ -57,53 +76,43 @@ const meta = {
       control: { type: "radio" },
       options: ["auto", "manual"],
       table: {
+        category: "Behavior",
         defaultValue: { summary: "auto" },
       },
     },
+  },
+  render: function Render(args) {
+    const [{ selected }, updateArgs] = useArgs<TabsProps>();
+    return (
+      <Tabs
+        {...args}
+        selected={selected}
+        onChange={(index) => updateArgs({ selected: index })}
+      >
+        <Tabs.TabList>
+          <Tabs.Tab>Tab 1</Tabs.Tab>
+          <Tabs.Tab>Tab 2</Tabs.Tab>
+          <Tabs.Tab disabled>Tab 3</Tabs.Tab>
+          <Tabs.Tab>Tab 4</Tabs.Tab>
+        </Tabs.TabList>
+        <Tabs.Content>
+          <ContentBody>Content 1</ContentBody>
+        </Tabs.Content>
+        <Tabs.Content>
+          <ContentBody>Content 2</ContentBody>
+        </Tabs.Content>
+        <Tabs.Content>
+          <ContentBody>Content 3</ContentBody>
+        </Tabs.Content>
+        <Tabs.Content>
+          <ContentBody>Content 4</ContentBody>
+        </Tabs.Content>
+      </Tabs>
+    );
   },
 } satisfies Meta<typeof Tabs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: function Render(args) {
-    const [{ selected }, updateArgs] = useArgs<TabsProps>();
-    return (
-      <CardFrame
-        style={{
-          padding: 8,
-          flexDirection: "column",
-          gap: 16,
-          width: "100%",
-          maxWidth: 350,
-        }}
-      >
-        <Tabs
-          {...args}
-          selected={selected}
-          onChange={(index) => updateArgs({ selected: index })}
-        >
-          <Tabs.TabList>
-            <Tabs.Tab>Tab 1</Tabs.Tab>
-            <Tabs.Tab>Tab 2</Tabs.Tab>
-            <Tabs.Tab disabled>Tab 3</Tabs.Tab>
-            <Tabs.Tab>Tab 4</Tabs.Tab>
-          </Tabs.TabList>
-          <Tabs.Content>
-            <Body>Content 1</Body>
-          </Tabs.Content>
-          <Tabs.Content>
-            <Body>Content 2</Body>
-          </Tabs.Content>
-          <Tabs.Content>
-            <Body>Content 3</Body>
-          </Tabs.Content>
-          <Tabs.Content>
-            <Body>Content 4</Body>
-          </Tabs.Content>
-        </Tabs>
-      </CardFrame>
-    );
-  },
-};
+export const Default = {} satisfies Story;

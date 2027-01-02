@@ -113,12 +113,6 @@ import { Skeleton } from "@almeidinha/mf-ui/skeleton";
       },
     },
   },
-} satisfies Meta<SkeletonStoryArgs>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
   render: function Render(args: SkeletonStoryArgs) {
     const { preset, ...rest } = args;
 
@@ -150,4 +144,9 @@ export const Default: Story = {
       </StoryLayout>
     );
   },
-};
+} satisfies Meta<SkeletonStoryArgs>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;
