@@ -4,34 +4,34 @@ import { Borders, Focus, Surface } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
-import { isDefined, isEmpty } from "helpers/safe-navigation";
+import { isDefined } from "helpers/safe-navigation";
 import { forwardRef, TextareaHTMLAttributes, useId } from "react";
 import { styled } from "styled-components";
 
 type TextAreaResize = "none" | "vertical" | "horizontal" | "both";
 
-const resizeMap: Record<TextAreaResize, string> = {
-  none: "none",
-  vertical: "vertical",
-  horizontal: "horizontal",
-  both: "both",
-};
+const RESIZE_VALUES: readonly TextAreaResize[] = [
+  "none",
+  "vertical",
+  "horizontal",
+  "both",
+];
 
 const TextAreaContainer = styled.div`
-  position: relative;
   width: 100%;
 `;
 
 const TextAreaFrame = styled.textarea<{
   $isInvalid: boolean;
-  $hasLabel: boolean;
+  $autoHeight: boolean;
   $resize: TextAreaResize;
 }>`
   ${TypographyStyles.Body};
   box-sizing: border-box;
   width: 100%;
-  min-height: 100px;
-  resize: ${({ $resize }) => resizeMap[$resize]};
+  /* rows sets an explicit height; don't let the 100px floor override it */
+  min-height: ${({ $autoHeight }) => ($autoHeight ? "auto" : "100px")};
+  resize: ${({ $resize }) => $resize};
   border-radius: ${Radii.md};
   border-width: 1px;
   border-style: solid;
@@ -39,10 +39,7 @@ const TextAreaFrame = styled.textarea<{
     $isInvalid ? Borders.Critical.Default : Borders.Default.Default};
   background: ${({ $isInvalid }) =>
     $isInvalid ? Surface.Critical.Muted : "transparent"};
-  padding: ${({ $hasLabel }) =>
-    $hasLabel
-      ? `${Padding.xl} ${Padding.m} ${Padding.s}`
-      : `${Padding.s} ${Padding.m}`};
+  padding: ${Padding.s} ${Padding.m};
 
   &:focus {
     outline: 2px solid
@@ -57,13 +54,14 @@ const TextAreaFrame = styled.textarea<{
   }
 `;
 
+// Static label above the field (like InputField labelPosition="top").
+// The previous absolutely-positioned in-field label overlapped scrolled
+// text: textarea content scrolls under it and the two garble together.
 const LabelFrame = styled(Label).attrs({ as: "label" })`
   ${TypographyStyles.Label};
-  position: absolute;
-  top: ${Padding.s};
-  inset-inline-start: ${Padding.m};
+  display: block;
+  margin-bottom: ${Padding.xs};
   line-height: 16px;
-  pointer-events: none;
 `;
 
 export type TextAreaProps = Omit<
@@ -86,14 +84,17 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
       invalid = false,
       errorText,
       resize = "none",
+      rows,
       onChange,
       ...domProps
     } = props;
 
     const generatedId = useId();
     const textAreaId = id ?? generatedId;
-    const hasErrorText = isDefined(errorText) && !isEmpty(errorText);
+    const hasLabel = isDefined(label) && label.trim() !== "";
+    const hasErrorText = isDefined(errorText) && errorText.trim() !== "";
     const resolvedInvalid = invalid || hasErrorText;
+    const resolvedResize = RESIZE_VALUES.includes(resize) ? resize : "none";
     const errorId = `${textAreaId}-error`;
     const describedBy =
       [domProps["aria-describedby"], hasErrorText ? errorId : undefined]
@@ -102,25 +103,26 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
 
     return (
       <TextAreaContainer>
-        {isDefined(label) && (
+        {hasLabel ? (
           <LabelFrame htmlFor={textAreaId} muted>
             {label}
           </LabelFrame>
-        )}
+        ) : null}
 
         <TextAreaFrame
           {...domProps}
           ref={ref}
           id={textAreaId}
+          rows={rows}
           $isInvalid={resolvedInvalid}
-          $hasLabel={isDefined(label)}
-          $resize={resize}
+          $autoHeight={isDefined(rows)}
+          $resize={resolvedResize}
           aria-invalid={resolvedInvalid ? true : domProps["aria-invalid"]}
           aria-describedby={describedBy}
           aria-errormessage={
             hasErrorText ? errorId : domProps["aria-errormessage"]
           }
-          aria-label={!label ? domProps["aria-label"] : undefined}
+          aria-label={!hasLabel ? domProps["aria-label"] : undefined}
           onChange={(e) => onChange?.(e.target.value)}
         />
         {hasErrorText ? (
