@@ -1,8 +1,3 @@
-import "components/layout";
-import "components/typography";
-import "foundation/spacing";
-import "react";
-
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useArgs } from "storybook/internal/preview-api";
 
@@ -16,7 +11,6 @@ const meta = {
     docs: {
       description: {
         component: `
-Alert Banners inform users about important changes or persistent conditions.
 Switches allow users to toggle a setting on or off.
 They are commonly used to control features, preferences, or system states that can be enabled or disabled.
 
@@ -25,13 +19,13 @@ They are commonly used to control features, preferences, or system states that c
 ## How to use
 
 \`\`\`tsx
-import { Switch } from './index'
+import { Switch } from "@almeidinha/mf-ui/switch";
 
-<Switch />
+<Switch label="Enable feature" helpText="This is a help text" />
 \`\`\`
 
-
-Extends \`HTMLAttributes<HTMLInputElement>\`
+Extends \`HTMLAttributes<HTMLInputElement>\` (forwarded to the underlying
+checkbox input; the ref forwards to that input too).
 
         `,
       },
@@ -39,74 +33,87 @@ Extends \`HTMLAttributes<HTMLInputElement>\`
   },
   args: {
     label: "Enable feature",
-    name: undefined,
-    id: undefined,
     checked: true,
-    defaultChecked: undefined,
     disabled: false,
-    onChange: (checked: boolean) =>
-      console.log("Switch is now", checked ? "ON" : "OFF"),
     helpText: "This is a help text",
   },
   argTypes: {
-    id: {
-      description:
-        "Optional id for the underlying input. Defaults to a generated id.",
-      table: {
-        defaultValue: { summary: "useId()" },
-      },
-    },
-    disabled: {
-      description: "Disables the switch and prevents interaction.",
-      table: {
-        defaultValue: { summary: "false" },
-      },
-    },
     checked: {
-      description: "Controlled checked state of the switch.",
+      description:
+        "Controlled checked state. Omit for uncontrolled usage (see defaultChecked).",
+      control: { type: "boolean" },
       table: {
-        defaultValue: { summary: "true" },
+        category: "State",
+        defaultValue: { summary: "undefined" },
       },
     },
     defaultChecked: {
       description:
-        "Use this prop to make the switch uncontrolled. It will manage its own state internally.",
+        "Initial checked state when uncontrolled. The story wires checked via onChange, so this has no visible effect here while checked is set.",
+      control: { type: "boolean" },
       table: {
+        category: "State",
         defaultValue: { summary: "undefined" },
+      },
+    },
+    disabled: {
+      description: "Disables the switch and prevents interaction.",
+      control: { type: "boolean" },
+      table: {
+        category: "State",
+        defaultValue: { summary: "false" },
       },
     },
     label: {
       description: "Visible label rendered next to the switch.",
+      control: { type: "text" },
       table: {
-        defaultValue: { summary: "Enable feature" },
-      },
-    },
-    name: {
-      description: "Name applied to the underlying input element.",
-      table: {
+        category: "Content",
         defaultValue: { summary: "undefined" },
       },
     },
     helpText: {
-      description: "Supporting helper text shown below the label.",
+      description:
+        "Supporting helper text shown below the label; wired to the input via aria-describedby.",
+      control: { type: "text" },
       table: {
-        defaultValue: { summary: "This is a help text" },
+        category: "Content",
+        defaultValue: { summary: "undefined" },
+      },
+    },
+    name: {
+      description: "Name applied to the underlying input element.",
+      control: { type: "text" },
+      table: {
+        category: "Data",
+        defaultValue: { summary: "undefined" },
+      },
+    },
+    id: {
+      description:
+        "Optional id for the underlying input. Defaults to a generated id.",
+      control: { type: "text" },
+      table: {
+        category: "Data",
+        defaultValue: { summary: "useId()" },
       },
     },
     onChange: {
       description:
         "Called with the next checked state when the switch changes.",
+      control: false,
       table: {
-        defaultValue: { summary: "undefined" },
+        category: "Events",
+        disable: true,
       },
     },
   },
-} satisfies Meta<typeof Switch>;
+} satisfies Meta<SwitchProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
+export const Default: Story = {
   render: function Render(args) {
     const [{ checked }, updateArgs] = useArgs<SwitchProps>();
     return (

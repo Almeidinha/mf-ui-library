@@ -1,12 +1,11 @@
 import { Body } from "components/typography";
-import { Focus, Surface } from "foundation/colors";
+import { Borders, Focus, Surface, TextColors } from "foundation/colors";
 import { Motion, transition } from "foundation/motion";
 import { Radii } from "foundation/radii";
 import { Margin } from "foundation/spacing";
-import { FC } from "helpers/generic-types";
 import { If } from "helpers/nothing";
 import { isDefined } from "helpers/safe-navigation";
-import React, { InputHTMLAttributes, useId } from "react";
+import React, { forwardRef, InputHTMLAttributes, useId } from "react";
 import { styled } from "styled-components";
 
 const Container = styled.label`
@@ -18,9 +17,10 @@ const Container = styled.label`
   cursor: pointer;
 `;
 
-const TextContainer = styled.div`
+const TextContainer = styled.div<{ $disabled?: boolean }>`
   min-width: 0;
   flex: 1;
+  opacity: ${({ $disabled }) => ($disabled ? 0.6 : 1)};
 `;
 
 const SwitchControl = styled.span`
@@ -40,11 +40,19 @@ const HiddenInput = styled.input`
   pointer-events: none;
 
   &:checked + span {
-    background-color: ${Surface.Success.Active};
+    /* GREEN[700]: Surface.Success.Active (GREEN[500]) measured only
+       ~2.4:1 against page backgrounds and ~2.5:1 under the white thumb,
+       below the 3:1 graphical-object threshold. */
+    background-color: ${TextColors.Success};
+    border-color: transparent;
   }
 
   &:checked + span::before {
-    transform: translateX(14px);
+    background-color: ${Surface.Default.Default};
+    /* 12px (was 14px): the 1px track border now lives inside the 34px
+       border-box track, so 2px inset + 1px border + 12px travel + 16px
+       thumb leaves a symmetric 3px gap on both sides. */
+    transform: translateX(12px);
   }
 
   &:disabled + span {
@@ -61,7 +69,12 @@ const HiddenInput = styled.input`
 const Slider = styled.span`
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
   cursor: pointer;
+  /* GRAY[200] fill alone was ~1.2:1 against page backgrounds (track
+     boundary invisible); the GRAY[500] border defines it at ~4.8:1 and
+     turns transparent when checked (see HiddenInput). */
+  border: 1px solid ${Borders.Default.Active};
   background-color: ${Surface.Neutral.Default};
   transition: ${transition("background-color", {
     duration: Motion.duration.fast,
@@ -72,16 +85,28 @@ const Slider = styled.span`
     content: "";
     position: absolute;
     inset-inline-start: ${Margin.xxxs};
-    bottom: ${Margin.xxxs};
+    /* 1px less than the side inset: compensates the track border so the
+       thumb keeps a symmetric 2px visual gap top/bottom (border-box). */
+    bottom: calc(${Margin.xxxs} - 1px);
     width: 16px;
     height: 16px;
     border-radius: ${Radii.circle};
-    background-color: ${Surface.Default?.Default ?? "#fff"};
+    /* GRAY[500] thumb on the GRAY[200] track (~3.9:1); a white thumb was
+       ~1.2:1 against the off track. Checked state overrides to white. */
+    background-color: ${Borders.Default.Active};
     transform: translateX(0);
     transition: ${transition("transform", {
       duration: Motion.duration.base,
       easing: Motion.easing.emphasized,
     })};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &::before {
+      transition: none;
+    }
   }
 `;
 
@@ -101,17 +126,24 @@ export type SwitchProps = Omit<
   ) => void;
 };
 
-export const Switch: FC<SwitchProps> = ({
-  id,
-  disabled = false,
-  label,
-  helpText,
-  checked,
-  onChange,
-  ...inputProps
-}) => {
+export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
+  {
+    id,
+    disabled = false,
+    label,
+    helpText,
+    checked,
+    onChange,
+    "aria-describedby": ariaDescribedBy,
+    ...inputProps
+  },
+  ref,
+) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const helpTextId = isDefined(helpText) ? `${inputId}-help` : undefined;
+  const describedBy =
+    [ariaDescribedBy, helpTextId].filter(Boolean).join(" ") || undefined;
 
   const handleToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
     onChange?.(event.target.checked, event);
@@ -122,10 +154,12 @@ export const Switch: FC<SwitchProps> = ({
   return (
     <Container htmlFor={inputId}>
       <If is={hasText}>
-        <TextContainer>
+        <TextContainer $disabled={disabled}>
           {isDefined(label) && <Body>{label}</Body>}
           {isDefined(helpText) && (
-            <HelpTextContainer muted>{helpText}</HelpTextContainer>
+            <HelpTextContainer muted id={helpTextId}>
+              {helpText}
+            </HelpTextContainer>
           )}
         </TextContainer>
       </If>
@@ -133,15 +167,17 @@ export const Switch: FC<SwitchProps> = ({
       <SwitchControl>
         <HiddenInput
           {...inputProps}
+          ref={ref}
           id={inputId}
           role="switch"
           type="checkbox"
           checked={checked}
           disabled={disabled}
+          aria-describedby={describedBy}
           onChange={handleToggle}
         />
         <Slider aria-hidden="true" />
       </SwitchControl>
     </Container>
   );
-};
+});
