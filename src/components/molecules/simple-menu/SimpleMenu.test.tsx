@@ -8,14 +8,16 @@ import { SimpleMenu, SimpleMenuItem, useSimpleMenuState } from "./index";
 function PortalMenuHarness({
   open = true,
   onClose,
+  usePortal,
 }: {
   open?: boolean;
   onClose?: () => void;
+  usePortal?: boolean;
 }) {
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   return (
-    <div>
+    <div data-testid="trigger-wrap">
       <button
         ref={(element) => {
           if (!element) {
@@ -46,7 +48,7 @@ function PortalMenuHarness({
       </button>
 
       <SimpleMenu
-        usePortal
+        usePortal={usePortal}
         open={open}
         anchorRef={triggerRef}
         onClose={onClose}
@@ -143,6 +145,25 @@ describe("SimpleMenu tests", () => {
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(trigger).toHaveFocus();
+  });
+
+  it("should portal by default when an anchorRef is given", async () => {
+    render(<PortalMenuHarness />);
+
+    const menu = await screen.findByRole("menu");
+
+    expect(screen.getByTestId("trigger-wrap")).not.toContainElement(menu);
+    expect(document.body).toContainElement(menu);
+  });
+
+  it("should not render an inline menu when open is false", () => {
+    render(
+      <SimpleMenu usePortal={false} open={false}>
+        <SimpleMenuItem>Profile</SimpleMenuItem>
+      </SimpleMenu>,
+    );
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
   it("should not render a portal menu when open is false", () => {

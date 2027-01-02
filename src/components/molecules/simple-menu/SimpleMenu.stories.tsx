@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Flex } from "components/layout";
 import { Button } from "components/molecules/button";
 import { Gap } from "foundation/spacing";
-import { If } from "helpers/nothing";
 import { useRef } from "react";
 
 import {
@@ -13,13 +12,11 @@ import {
 } from "./index";
 
 function DemoMenu(args: SimpleMenuProps) {
-  const { usePortal = false } = args;
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const { clickOutsideRef, isOpen, onItemSelect, toggle, close } =
     useSimpleMenuState({
       closeOnItemSelect: true,
     });
-  const isInline = !usePortal;
 
   return (
     <Flex ref={clickOutsideRef} column gap={Gap.s} style={{ minHeight: 120 }}>
@@ -34,23 +31,6 @@ function DemoMenu(args: SimpleMenuProps) {
           Toggle menu
         </Button>
 
-        <If is={Boolean(isOpen && isInline)}>
-          <SimpleMenu
-            {...args}
-            open={isOpen}
-            anchorRef={triggerRef}
-            onClose={close}
-          >
-            <SimpleMenuItem onClick={onItemSelect}>Open profile</SimpleMenuItem>
-            <SimpleMenuItem onClick={onItemSelect}>Duplicate</SimpleMenuItem>
-            <SimpleMenuItem destructive onClick={onItemSelect}>
-              Delete
-            </SimpleMenuItem>
-          </SimpleMenu>
-        </If>
-      </div>
-
-      <If is={Boolean(isOpen && !isInline)}>
         <SimpleMenu
           {...args}
           open={isOpen}
@@ -63,7 +43,7 @@ function DemoMenu(args: SimpleMenuProps) {
             Delete
           </SimpleMenuItem>
         </SimpleMenu>
-      </If>
+      </div>
     </Flex>
   );
 }
@@ -75,7 +55,7 @@ const meta: Meta<SimpleMenuProps> = {
     layout: "centered",
   },
   args: {
-    usePortal: false,
+    usePortal: true,
     width: 240,
     offset: 4,
     position: "bottom-end",
@@ -96,10 +76,11 @@ const meta: Meta<SimpleMenuProps> = {
     },
     usePortal: {
       description:
-        "Renders the menu in a portal and positions it from the trigger.",
+        "Renders the menu in a portal anchored to the trigger, escaping overflow clipping and flipping at viewport edges. Defaults to true; when no anchorRef is given the menu falls back to inline rendering. Set false to render inline (absolutely positioned against the nearest positioned ancestor).",
+      control: { type: "boolean" },
       table: {
-        category: "Behavior",
-        defaultValue: { summary: "false" },
+        category: "Portal",
+        defaultValue: { summary: "true" },
       },
     },
     width: {
@@ -130,13 +111,6 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Inline: Story = {
-  render: (args) => <DemoMenu {...args} usePortal={false} />,
-};
-
-export const PortalAnchored: Story = {
-  args: {
-    usePortal: true,
-  },
-  render: (args) => <DemoMenu {...args} usePortal />,
+export const Default: Story = {
+  render: (args) => <DemoMenu {...args} />,
 };

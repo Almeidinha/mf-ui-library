@@ -29,7 +29,6 @@ type SimpleMenuPosition =
 export type SimpleMenuProps = {
   children: ReactNode;
   className?: string;
-
   usePortal?: boolean;
   anchorRef?: RefObject<HTMLElement | null>;
   open?: boolean;
@@ -111,7 +110,7 @@ function toCssSize(value?: number | string, fallback = "240px") {
 export function SimpleMenu({
   children,
   className,
-  usePortal = false,
+  usePortal = true,
   anchorRef,
   open = true,
   onClose,
@@ -124,12 +123,19 @@ export function SimpleMenu({
   const menuId = useId();
 
   const resolvedWidth = toCssSize(width);
+  // A portal is anchored to anchorRef; without one (legacy bare usage)
+  // fall back to inline rendering instead of pinning to the corner.
+  const portal = usePortal && Boolean(anchorRef);
   const { handleKeyDown } = useMenuFocus({
     containerRef: frameRef,
     anchorRef,
     onClose,
-    enabled: usePortal && open,
+    enabled: open,
   });
+
+  if (!open) {
+    return null;
+  }
 
   const content = (
     <SimpleMenuFrame
@@ -140,7 +146,7 @@ export function SimpleMenu({
       role="menu"
       tabIndex={-1}
       onKeyDownCapture={handleKeyDown}
-      $inline={!usePortal}
+      $inline={!portal}
       $width={resolvedWidth}
       $zIndex={zIndex}
       $position={position}
@@ -149,12 +155,8 @@ export function SimpleMenu({
     </SimpleMenuFrame>
   );
 
-  if (!usePortal) {
+  if (!portal) {
     return content;
-  }
-
-  if (!open) {
-    return null;
   }
 
   return (
