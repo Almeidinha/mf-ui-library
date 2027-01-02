@@ -10,7 +10,8 @@ import { Button } from "components/molecules/button";
 import { VisuallyHidden } from "components/shared-styled-components";
 import { DataTableCellOverflow } from "components/table-core/types";
 import { Label } from "components/typography";
-import { Borders, Surface } from "foundation/colors";
+import { Borders, Focus, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { shadowMd } from "foundation/shadows";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
@@ -38,10 +39,7 @@ import {
 } from "../table-core/dataTableSizing";
 import type { DataTableSize } from "../table-core/types";
 
-type TableHeadSelectProps = Omit<
-  CheckboxProps<true>,
-  "indeterminate" | "size"
-> & {
+type TableHeadSelectProps = Omit<CheckboxProps<true>, "size"> & {
   dividerRight?: boolean;
   tableSize?: DataTableSize;
 };
@@ -117,7 +115,11 @@ export const Table = styled.table<{
   $cellBorders?: "all" | "horizontal";
   $width?: number | string;
   $minWidth?: number | string;
+  /** Corner radius for the bordered table (default Radii.md). Corner
+   *  cells clip to it; pass "0px" for flush/square corners. */
+  $radius?: string;
 }>`
+  --mf-table-corner-radius: ${({ $radius }) => $radius ?? Radii.md};
   width: ${({ $width }) =>
     $width ? (typeof $width === "number" ? `${$width}px` : $width) : "100%"};
   min-width: ${({ $minWidth }) =>
@@ -136,6 +138,50 @@ export const Table = styled.table<{
     $bordered
       ? css`
           ${shadowMd}
+          border-radius: var(--mf-table-corner-radius);
+
+          /* Clip corner cell backgrounds to the table radius. Row (tr)
+             striped/selected backgrounds show through transparent cells,
+             so corner td's inherit the row background for the clip to
+             apply to them. No overflow:hidden on the table itself: it
+             would break position:sticky cells (DataTable pinned
+             columns) whose scroll container is an ancestor. */
+          thead tr:first-child th:first-child {
+            border-top-left-radius: var(--mf-table-corner-radius);
+          }
+
+          thead tr:first-child th:last-child {
+            border-top-right-radius: var(--mf-table-corner-radius);
+          }
+
+          thead:last-child tr:last-child th:first-child {
+            border-bottom-left-radius: var(--mf-table-corner-radius);
+          }
+
+          thead:last-child tr:last-child th:last-child {
+            border-bottom-right-radius: var(--mf-table-corner-radius);
+          }
+
+          /* No-thead tables: the first tbody row is at the top edge. */
+          tbody:first-child tr:first-child td:first-child {
+            border-top-left-radius: var(--mf-table-corner-radius);
+            background-color: inherit;
+          }
+
+          tbody:first-child tr:first-child td:last-child {
+            border-top-right-radius: var(--mf-table-corner-radius);
+            background-color: inherit;
+          }
+
+          tbody:last-of-type tr:last-child td:first-child {
+            border-bottom-left-radius: var(--mf-table-corner-radius);
+            background-color: inherit;
+          }
+
+          tbody:last-of-type tr:last-child td:last-child {
+            border-bottom-right-radius: var(--mf-table-corner-radius);
+            background-color: inherit;
+          }
         `
       : ""}
 
@@ -296,14 +342,6 @@ const ActionsCell = styled.div<{ $isOpen: boolean }>`
   z-index: ${({ $isOpen }) => ($isOpen ? 20 : "auto")};
 `;
 
-const Menu = styled(SimpleMenu)`
-  width: max-content;
-  position: absolute;
-  top: calc(100% + 4px);
-  inset-inline-end: 0;
-  z-index: 31;
-`;
-
 const SortButton = styled(Button).attrs({
   type: "button",
   plain: true,
@@ -316,6 +354,13 @@ const SortButton = styled(Button).attrs({
   min-height: 32px;
   box-sizing: border-box;
   cursor: pointer;
+
+  /* all: unset above would otherwise erase the focus indicator. */
+  &:focus-visible {
+    outline: 2px solid ${Focus.Default};
+    outline-offset: 2px;
+    border-radius: ${Radii.lg};
+  }
 `;
 
 const HEADER_ICON: Record<SortDirection, ComponentType> = {
@@ -429,12 +474,24 @@ const TableHeadSelect: FC<TableHeadSelectProps> = function TableHeadSelect({
       getDataTableHeaderDividerInset(tableSize),
   };
 
+  // Tri-state contract: checked=true -> check, checked=false -> empty,
+  // checked=undefined -> indeterminate dash (partial selection). An
+  // explicit indeterminate prop always wins. (Previously indeterminate
+  // was forced, so the header could never show a check or an empty box.)
+  const { checked, indeterminate: indeterminateProp, ...checkboxRest } = rest;
+  const indeterminate = indeterminateProp ?? checked === undefined;
+
   return (
     <TableHeaderFrame
       style={{ ...cssVariables, ...style }}
       $dividerRight={dividerRight}
     >
-      <Checkbox aria-label="Select all rows" {...rest} indeterminate />
+      <Checkbox
+        aria-label="Select all rows"
+        {...checkboxRest}
+        checked={checked}
+        indeterminate={indeterminate}
+      />
     </TableHeaderFrame>
   );
 };
@@ -493,9 +550,10 @@ const TableCellActions: FC<ITableCellProps> = function TableCellActions({
   children,
   ...tdProps
 }: ITableCellProps) {
-  const { clickOutsideRef, isOpen, onItemSelect, toggle } = useSimpleMenuState({
-    closeOnItemSelect: true,
-  });
+  const { clickOutsideRef, close, isOpen, onItemSelect, toggle } =
+    useSimpleMenuState({
+      closeOnItemSelect: true,
+    });
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
 
@@ -543,16 +601,17 @@ const TableCellActions: FC<ITableCellProps> = function TableCellActions({
         </Button>
 
         <If is={isOpen}>
-          <Menu
+          <SimpleMenu
             usePortal
             open={isOpen}
             onClose={close}
             anchorRef={triggerRef}
             position="bottom-end"
+            width="max-content"
             zIndex={4000}
           >
             {items}
-          </Menu>
+          </SimpleMenu>
         </If>
       </ActionsCell>
     </TableBodyCell>

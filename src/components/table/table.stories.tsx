@@ -74,7 +74,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Docs: Story = {
+export const Default: Story = {
   render: () => {
     return (
       <Flex style={{ padding: "44px" }}>
@@ -238,7 +238,7 @@ export const ControlledCustomHookExample: Story = {
           />
         </ActionsWrapper>
 
-        <Table style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0 }}>
+        <Table $radius="0px">
           <TableHead>
             <TableRow>
               <TableHeaderCell

@@ -143,6 +143,7 @@ export function SimpleMenu({
       ref={frameRef}
       className={className}
       id={menuId}
+      data-mf-simple-menu=""
       role="menu"
       tabIndex={-1}
       onKeyDownCapture={handleKeyDown}
@@ -218,7 +219,14 @@ export function useSimpleMenuState(options?: UseSimpleMenuStateOptions) {
     [closeOnItemSelect],
   );
 
-  const ref = useOnClickOutside(() => {
+  const ref = useOnClickOutside((event) => {
+    // Portaled menus render outside the trigger wrapper in the DOM, so a
+    // mousedown on a menu item looks "outside" and would close (and
+    // unmount) the menu before the item's click ever fires. Exempt it.
+    const target = event.target as Element | null;
+    if (target?.closest?.("[data-mf-simple-menu]")) {
+      return;
+    }
     setIsOpen((prev) => (prev ? false : prev));
   });
 
