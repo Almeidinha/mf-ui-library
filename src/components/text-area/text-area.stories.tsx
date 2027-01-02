@@ -17,7 +17,7 @@ an optional label, an \`invalid\` state for validation feedback, configurable \`
 ## How to use
 
 \`\`\`tsx
-import { TextArea } from './index'
+import { TextArea } from "@almeidinha/mf-ui/text-area"
 
 <TextArea />
 \`\`\`
@@ -32,6 +32,7 @@ import { TextArea } from './index'
     invalid: false,
     value: "",
     resize: "none",
+    errorText: "",
     onChange: (value: string) => console.log("TextArea value:", value),
   },
   argTypes: {
@@ -62,7 +63,7 @@ import { TextArea } from './index'
       control: { type: "text" },
       table: {
         category: "State",
-        defaultValue: { summary: "undefined" },
+        defaultValue: { summary: "" },
       },
     },
     value: {
@@ -76,23 +77,21 @@ import { TextArea } from './index'
       description: "Controls whether the text area can be resized by the user.",
       control: { type: "radio" },
       options: ["none", "vertical", "horizontal", "both"],
-      table: { defaultValue: { summary: "none" } },
+      table: {
+        category: "Layout",
+        defaultValue: { summary: "none" },
+      },
     },
     onChange: {
       description:
-        "Called with the next string value whenever the text changes.",
+        "Called with the next string value whenever the text changes. (The story wires it to the controlled value below.)",
+      control: false,
       table: {
         category: "Events",
-        defaultValue: { summary: "undefined" },
+        disable: true,
       },
     },
   },
-} satisfies Meta<typeof TextArea>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Primary: Story = {
   render: function Render(args) {
     const [, updateArgs] = useArgs<TextAreaProps>();
 
@@ -102,4 +101,9 @@ export const Primary: Story = {
       </div>
     );
   },
-};
+} satisfies Meta<typeof TextArea>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default = {} satisfies Story;

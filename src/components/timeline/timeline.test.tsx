@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { vi } from "vitest";
 
 import { Timeline } from "./index";
 
@@ -42,6 +43,51 @@ describe("Timeline Tests", () => {
     );
 
     expect(screen.getByTestId("icon")).toBeInTheDocument();
+  });
+
+  it("exposes non-default status as visually-hidden text", () => {
+    render(
+      <Timeline
+        items={[
+          { title: "Done thing", status: "success" },
+          { title: "Plain thing" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("(success)")).toBeInTheDocument();
+    expect(screen.queryByText("(default)")).not.toBeInTheDocument();
+  });
+
+  it("does not warn about duplicate keys for repeated titles", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Timeline
+        items={[{ title: "Same" }, { title: "Same" }, { title: "Same" }]}
+      />,
+    );
+
+    const keyWarnings = errorSpy.mock.calls.filter((call) =>
+      String(call[0]).includes("same key"),
+    );
+    expect(keyWarnings).toHaveLength(0);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+    errorSpy.mockRestore();
+  });
+
+  it("renders an empty list for undefined items", () => {
+    render(<Timeline items={undefined as never} />);
+
+    expect(screen.getByRole("list", { name: "Timeline" })).toBeInTheDocument();
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
+
+  it("forwards refs and html attributes to the list", () => {
+    const ref = { current: null as HTMLOListElement | null };
+    render(<Timeline ref={ref} items={items} data-testid="tl" />);
+
+    expect(ref.current?.tagName).toBe("OL");
+    expect(screen.getByTestId("tl")).toBe(ref.current);
   });
 
   it("draws a connector between items but not after the last one", () => {

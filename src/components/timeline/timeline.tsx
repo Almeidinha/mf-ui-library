@@ -1,9 +1,10 @@
+import { VisuallyHidden } from "components/shared-styled-components";
 import { Borders, Surface, TextColors } from "foundation/colors";
 import { Radii } from "foundation/radii";
 import { Gap, Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
-import { FC } from "helpers/generic-types";
-import { ReactNode } from "react";
+import { safeArray } from "helpers/safe-navigation";
+import { forwardRef, HTMLAttributes, ReactNode } from "react";
 import { styled } from "styled-components";
 
 export type TimelineItemStatus =
@@ -14,34 +15,25 @@ export type TimelineItemStatus =
   | "critical";
 
 export type TimelineItem = {
-  /** Stable key. Falls back to a string title/timestamp, then the index. */
+  /**
+   * Stable key for reordering/filtering. Falls back to the item index —
+   * title/timestamp-derived keys collided on repeated titles.
+   */
   id?: string;
   title: ReactNode;
   description?: ReactNode;
   timestamp?: ReactNode;
+  /** Decorative marker content (rendered aria-hidden). */
   icon?: ReactNode;
   status?: TimelineItemStatus;
 };
 
 function getItemKey(item: TimelineItem, index: number): string {
-  if (item.id) {
-    return item.id;
-  }
-
-  if (typeof item.title === "string") {
-    return item.title;
-  }
-
-  if (typeof item.timestamp === "string") {
-    return item.timestamp;
-  }
-
-  return `timeline-item-${index}`;
+  return item.id ?? `timeline-item-${index}`;
 }
 
-export type TimelineProps = {
+export type TimelineProps = HTMLAttributes<HTMLOListElement> & {
   items: TimelineItem[];
-  className?: string;
   "aria-label"?: string;
 };
 
@@ -116,7 +108,8 @@ const Connector = styled.span`
   width: 2px;
   min-height: 12px;
   margin: 4px 0;
-  background: ${Borders.Default.Muted};
+  /* GRAY[400]: GRAY[200] measured ~1.18:1 against page backgrounds */
+  background: ${Borders.Default.Dark};
 `;
 
 const Content = styled.div`
@@ -152,41 +145,53 @@ const Description = styled.span`
   color: ${TextColors.Muted};
 `;
 
-export const Timeline: FC<TimelineProps> = ({
-  items,
-  className,
-  "aria-label": ariaLabel = "Timeline",
-}) => {
-  return (
-    <List className={className} aria-label={ariaLabel}>
-      {items.map((item, index) => {
-        const status = item.status ?? "default";
+export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
+  function Timeline(
+    { items, className, "aria-label": ariaLabel, ...rest },
+    ref,
+  ) {
+    const safeItems = safeArray(items).filter(Boolean);
 
-        return (
-          <ItemRow key={getItemKey(item, index)}>
-            <MarkerColumn>
-              <Marker $status={status} aria-hidden="true">
-                {item.icon ?? <Dot />}
-              </Marker>
-              {index < items.length - 1 ? (
-                <Connector aria-hidden="true" />
-              ) : null}
-            </MarkerColumn>
+    return (
+      <List
+        {...rest}
+        ref={ref}
+        className={className}
+        aria-label={ariaLabel ?? "Timeline"}
+      >
+        {safeItems.map((item, index) => {
+          const status: TimelineItemStatus =
+            item.status && STATUS_COLORS[item.status] ? item.status : "default";
 
-            <Content>
-              <Header>
-                <Title>{item.title}</Title>
-                {item.timestamp ? (
-                  <Timestamp>{item.timestamp}</Timestamp>
+          return (
+            <ItemRow key={getItemKey(item, index)}>
+              <MarkerColumn>
+                <Marker $status={status} aria-hidden="true">
+                  {item.icon ?? <Dot />}
+                </Marker>
+                {index < safeItems.length - 1 ? (
+                  <Connector aria-hidden="true" />
                 ) : null}
-              </Header>
-              {item.description ? (
-                <Description>{item.description}</Description>
-              ) : null}
-            </Content>
-          </ItemRow>
-        );
-      })}
-    </List>
-  );
-};
+              </MarkerColumn>
+
+              <Content>
+                <Header>
+                  <Title>{item.title}</Title>
+                  {status !== "default" ? (
+                    <VisuallyHidden>({status})</VisuallyHidden>
+                  ) : null}
+                  {item.timestamp ? (
+                    <Timestamp>{item.timestamp}</Timestamp>
+                  ) : null}
+                </Header>
+                {item.description ? (
+                  <Description>{item.description}</Description>
+                ) : null}
+              </Content>
+            </ItemRow>
+          );
+        })}
+      </List>
+    );
+  },
+);

@@ -1,6 +1,6 @@
 import { Flex } from "components/layout";
-import { Label } from "components/typography";
 import { Surface, TextColors } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { Padding } from "foundation/spacing";
 import { TypographyStyles } from "foundation/typography";
 import { FC, PropsWithChildren } from "helpers/generic-types";
@@ -20,12 +20,15 @@ const LabelFrame = styled(Flex)<{
   gap: 8px;
   padding: ${Padding.xxxs} ${Padding.xs} ${Padding.xxxs} ${Padding.xs};
   width: 100%;
-  border-radius: ${(props) => (props.$closable ? "4px 0px 0px 4px" : "4px")};
+  border-radius: ${(props) =>
+    props.$closable ? `${Radii.sm} 0px 0px ${Radii.sm}` : Radii.sm};
   word-break: break-all;
   ${TypographyStyles.Body}
 `;
 
-const LabelText = styled(Label)<{
+// A span, not the typography <label>: there is no form control for a
+// label element to label here, and font styling inherits from LabelFrame.
+const LabelText = styled.span<{
   $disabled: boolean;
 }>`
   color: ${(props) => (props.$disabled ? TextColors.Soft : TextColors.Default)};

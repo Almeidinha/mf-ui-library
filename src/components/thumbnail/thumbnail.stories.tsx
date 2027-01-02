@@ -7,6 +7,23 @@ const meta = {
   component: Thumbnail,
   parameters: {
     layout: "centered",
+    docs: {
+      description: {
+        component: `
+Square image thumbnail with primary/fallback sources. If the primary
+image fails to load, the fallback is shown; if both fail (or no fallback
+is given), an empty bordered box is rendered as a placeholder. Changing
+\`imageUrl\` retries the new source. The image fills the box
+(\`object-fit: cover\`).
+
+\`\`\`tsx
+import { Thumbnail } from "@almeidinha/mf-ui/thumbnail";
+
+<Thumbnail imageUrl={photoUrl} fallbackUrl={placeholderUrl} imageLabel="Portrait" />
+\`\`\`
+        `,
+      },
+    },
   },
   args: {
     imageUrl: "https://www.svgrepo.com/show/425238/users-avatar.svg",
@@ -51,13 +68,12 @@ const meta = {
       },
     },
   },
+  render: function Render(args) {
+    return <Thumbnail {...args} />;
+  },
 } satisfies Meta<typeof Thumbnail>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Primary: Story = {
-  render: function Render(args) {
-    return <Thumbnail {...args} />;
-  },
-};
+export const Default = {} satisfies Story;

@@ -54,6 +54,25 @@ describe("TextArea Component", () => {
     );
   });
 
+  it("treats an empty label as no label (aria-label still names the field)", () => {
+    const { container } = render(<TextArea label="" aria-label="Notes" />);
+
+    expect(screen.getByRole("textbox", { name: "Notes" })).toBeInTheDocument();
+    expect(container.querySelector("label")).not.toBeInTheDocument();
+  });
+
+  it("ignores a whitespace-only errorText", () => {
+    render(<TextArea errorText="   " />);
+
+    expect(screen.getByRole("textbox")).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("forwards rows to the textarea", () => {
+    render(<TextArea rows={3} />);
+
+    expect(screen.getByRole("textbox")).toHaveAttribute("rows", "3");
+  });
+
   it("should expose invalid state when invalid prop is true", () => {
     render(withThemeProvider(<TextArea invalid />));
 

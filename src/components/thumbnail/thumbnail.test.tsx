@@ -51,6 +51,74 @@ describe("Thumbnail Tests", () => {
     expect(screen.getByRole("img", { name: "Avatar" })).toBeInTheDocument();
   });
 
+  it("retries a new imageUrl after a previous failure", () => {
+    const { rerender } = render(
+      <Thumbnail
+        imageUrl="https://example.invalid/broken.svg"
+        fallbackUrl={IMG_URL}
+        imageLabel="Thumbnail"
+      />,
+    );
+
+    fireEvent.error(screen.getByRole("img", { name: "Thumbnail" }));
+    expect(screen.getByRole("img", { name: "Thumbnail" })).toHaveAttribute(
+      "src",
+      IMG_URL,
+    );
+
+    rerender(
+      <Thumbnail
+        imageUrl="https://example.com/new.svg"
+        fallbackUrl={IMG_URL}
+        imageLabel="Thumbnail"
+      />,
+    );
+
+    expect(screen.getByRole("img", { name: "Thumbnail" })).toHaveAttribute(
+      "src",
+      "https://example.com/new.svg",
+    );
+  });
+
+  it("renders an empty box when primary and fallback both fail", () => {
+    const { container } = render(
+      <Thumbnail
+        imageUrl="https://example.invalid/broken.svg"
+        fallbackUrl="https://example.invalid/also-broken.svg"
+        imageLabel="Thumbnail"
+      />,
+    );
+
+    fireEvent.error(screen.getByRole("img", { name: "Thumbnail" }));
+    fireEvent.error(screen.getByRole("img", { name: "Thumbnail" }));
+
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(container.firstChild).toBeInTheDocument();
+  });
+
+  it("falls back to medium for an invalid size", () => {
+    render(
+      <Thumbnail
+        imageUrl={IMG_URL}
+        // @ts-expect-error probing runtime guard
+        size="huge"
+        imageLabel="Thumbnail"
+      />,
+    );
+
+    expect(
+      screen.getByRole("img", { name: "Thumbnail" }).parentElement,
+    ).toHaveStyle("width: 60px");
+  });
+
+  it("forwards refs and html attributes to the box", () => {
+    const ref = { current: null as HTMLDivElement | null };
+    render(<Thumbnail ref={ref} imageUrl={IMG_URL} data-testid="thumb" />);
+
+    expect(ref.current?.tagName).toBe("DIV");
+    expect(screen.getByTestId("thumb")).toBe(ref.current);
+  });
+
   it("switches to fallbackUrl if the image fails to load", () => {
     render(
       <Thumbnail

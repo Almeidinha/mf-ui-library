@@ -1,5 +1,6 @@
 import { IconMinor } from "components/icon";
 import { Focus, Icons, Surface } from "foundation/colors";
+import { Radii } from "foundation/radii";
 import { FC } from "helpers/generic-types";
 import { is } from "helpers/safe-navigation";
 import React, { ButtonHTMLAttributes } from "react";
@@ -21,7 +22,7 @@ const ClosableWrapper = styled.button<{ $disabled: boolean }>`
 
   background: ${({ $disabled }) =>
     $disabled ? Surface.Neutral.Muted : Surface.Neutral.Default};
-  border-radius: 0px 4px 4px 0px;
+  border-radius: 0px ${Radii.sm} ${Radii.sm} 0px;
 
   ${({ $disabled }) =>
     !$disabled
@@ -38,7 +39,7 @@ const ClosableWrapper = styled.button<{ $disabled: boolean }>`
           svg path { fill: ${Icons.Pressed}; }
         }
 
-        &:focus {
+        &:focus-visible {
           outline: 2px solid ${Focus.Default};
           outline-offset: -2px;
         }
@@ -59,9 +60,9 @@ export const CloseButton: FC<CloseButtonProps> = ({
   const isDisabled = is(disabled);
 
   const handleClick: React.MouseEventHandler<HTMLButtonElement> = (e) => {
-    e.preventDefault();
     e.stopPropagation();
     if (isDisabled) {
+      e.preventDefault();
       return;
     }
     onClick?.(e);
